@@ -18,7 +18,7 @@ For the full research context see [TECHNICAL_RESEARCH.md](TECHNICAL_RESEARCH.md)
 | OS | Windows 11 Pro 64-bit (10.0.26300) | Windows 10+ supported per CEF |
 | RAM | ≥ 8 GB (16 GB installed) | CEF build requires ≥ 8 GB |
 | Disk | ≥ 60 GB free for source builds | C: has ~4.9 GB free — may need relocation |
-| Visual Studio | 2022 (17.13.4) with C++ workload | Build Tools sufficient; **VS 2022 BuildTools 17.14 install in progress** (VCTools workload) |
+| Visual Studio | 2022 (17.13.4) with C++ workload | Build Tools sufficient; **VS 2022 BuildTools 17.14 install attempted 2026-12-07** (winget `--force` reported "Successfully installed") — filesystem verification inconclusive; not yet confirmed present |
 | Windows SDK | 10.0.26100.7705 (CEF branch 7871) / 10.0.28000.2270 (branches ≥ 8037) | Via Visual Studio installer or standalone |
 | CMake | ≥ 3.25 | ✅ **Installed 2026-12-07** — CMake 4.4.4 (`C:\Program Files\CMake\bin\cmake.exe`) |
 | Ninja | latest | ✅ **Installed 2026-12-07** — Ninja 1.13.2 |
@@ -30,14 +30,14 @@ For the full research context see [TECHNICAL_RESEARCH.md](TECHNICAL_RESEARCH.md)
 
 Completed during Milestone 2 preparation (2026-12-07):
 
-1. Install **Visual Studio 2022 Build Tools** (or Visual Studio 2022) with the **Desktop development with C++** workload. *(In progress — official bootstrapper launched with `--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended`)*
+1. Install **Visual Studio 2022 Build Tools** (or Visual Studio 2022) with the **Desktop development with C++** workload. *(Attempted via winget 2026-12-07 — reported success, install location unconfirmed; not yet verified)*
 
 2. Install/verify the **Windows 10/11 SDK** component.
 
 3. Install **CMake** (3.25+) — ✅ installed (CMake 4.4.4).
 4. Install **Ninja** — ✅ installed (Ninja 1.13.2).
 5. Install a functioning **Python 3** installation — ✅ installed (Python 3.12.10; use `C:\Users\souli\AppData\Local\Programs\Python\Python312\python.exe`).
-6. Free disk space on a drive with ≥ 60 GB available (C: currently ~4.9 GB free).
+6. Free disk space on a drive with ≥ 60 GB available (C: currently ~4.3 GB free).
 
 Installers can be invoked via winget or the Microsoft Visual Studio Installer (`vs_installer.exe`).
 
@@ -78,8 +78,9 @@ cd C:\cef-builds\chromium\src\cef
 - Build requires ≥ 8 GB RAM and Ninja.
 - Newer branches default to Clang on Windows; GN for branches ≥ 2840.
 - CEF Windows deployment target: Windows 10+.
+- 2026-12-07: VS 2022 Build Tools automated install attempts (winget `--force`, bootstrapper, installer) inconclusive — no install artifacts verified on disk; treat C++ toolchain setup as pending until manually confirmed.
 
 ## 9. Changelog
 
 - 2026-12-07: Initial document created from Milestone 1 research.
-- 2026-12-07: Updated during Milestone 2 preparation — CMake 4.4.4, Ninja 1.13.2, Python 3.12 installed; VS 2022 BuildTools (VCTools) install in progress.
+- 2026-12-07: Updated during Milestone 2 preparation — CMake 4.4.4, Ninja 1.13.2, Python 3.12 installed; VS 2022 BuildTools (VCTools) install attempted via winget 2026-12-07 (reported success, unverified).
