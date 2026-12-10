@@ -1,0 +1,2 @@
+# One site host per line; blocking is disabled for these sites.
+# Example: news.example.com

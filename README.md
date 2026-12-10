@@ -4,9 +4,9 @@
 
 A standalone, speed-first, privacy-first Windows desktop browser built on Chromium.
 
-> **Status: Milestone 4 — Tab and group management COMPLETE.**
-> Native Views ASCII/retro chrome with real tab lifecycle, persistent custom groups (name/color/collapse), group-level close that preserves group identity, and session restore.
-> Next: Milestone 5 — Ad and tracker blocking.
+> **Status: Milestone 5 — Ad and tracker blocking COMPLETE (network-level).**
+> Requests are filtered in the browser process via `CefResourceRequestHandler::OnBeforeResourceLoad` (`RV_CANCEL`), with built-in ad/tracker rules, user-editable filter lists, per-site exceptions, malicious-domain protection, cosmetic CSS filtering and live counters.
+> Next: Milestone 6 — History Rules Engine.
 
 ---
 
@@ -20,19 +20,20 @@ A standalone, speed-first, privacy-first Windows desktop browser built on Chromi
 
 Visual direction: minimalist, white-first, clean typography, restrained color, subtle borders/shadows, compact controls, minimal animations. Avoids decorative Roman imagery; only a subtle, abstract wing-inspired mark may be explored later.
 
-## 2. Current phase: Milestone 5 — Ad and tracker blocking (next)
+## 2. Current phase: Milestone 6 — History Rules Engine (next)
 
-Milestone 4 (Tab and group management) is **complete** (2026-12-10).
+Milestone 5 (Ad and tracker blocking) is **complete** (2026-12-10).
 
-**Delivered in Milestone 4:**
+**Delivered in Milestone 5:**
 
-- Browser-side `TabManager` (`src/tabs/`) owns tab lifecycle, groups, session persistence and active-tab navigation routing.
-- Dynamic `TabStripView`: create/activate/close tabs, create groups, cycle group color, collapse/expand, and close all group tabs **without deleting the group**.
-- Multi-tab CEF Views: one `CefBrowserView` per tab, hidden/shown on activation; per-tab `MercuryClient`.
-- Session file (`session.txt`) restores groups (with color/collapse metadata) and tabs on restart. Provisional text format pending Milestone 9 SQLite migration.
-- Verified via UI Automation and screenshot: group creation, grouped tabs, collapse/expand, color change, close-group-tabs preserving the group, and restore after restart.
+- `src/adblock/AdBlockService` (browser-side, thread-safe): built-in ad and tracker domain rules, ABP-style user filter lists, `@@` exceptions, cosmetic `domain##selector` rules, per-site exceptions, malicious-domain list, counters and top-blocked-domain stats.
+- Network-level enforcement through `MercuryClient` → `CefRequestHandler::GetResourceRequestHandler` → `OnBeforeResourceLoad` returning `RV_CANCEL` before any bytes reach the renderer.
+- Cosmetic filtering injected as CSS on main-frame load completion.
+- Toolbar `[ADS:n]` and status `TRACKERS:n ADS:n` indicators update live on the UI thread via `CefPostTask`.
+- User-editable files in `config/` (filters, custom filters, site exceptions, malicious domains) deployed next to the executable.
+- Verified: test page requesting `doubleclick.net`, `adsrvr.org`, `google-analytics.com`, `hotjar.com` → all canceled, counters `[ADS:6]`, `TRACKERS:3 ADS:3`.
 
-**Next step:** network-level ad/tracker blocking with statistics and per-site exceptions.
+**Next step:** website-specific history controls (record/pause/auto-delete, domain and path rules).
 
 | # | Deliverable | Status |
 |---|-------------|--------|

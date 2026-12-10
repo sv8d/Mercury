@@ -6,6 +6,7 @@
 #include "include/views/cef_label_button.h"
 #include "include/views/cef_panel.h"
 #include "include/views/cef_textfield.h"
+#include "src/adblock/adblock_service.h"
 
 namespace mercury {
 namespace ui {
@@ -18,6 +19,9 @@ class ToolbarView {
 
   // Synchronizes the address field and indicators with the active tab.
   void Sync();
+
+  // Updates the blocked-request counter indicator.
+  void SetStats(const mercury::adblock::Stats& stats);
 
  private:
   CefRefPtr<CefPanel> view_;

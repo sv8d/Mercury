@@ -8,6 +8,7 @@
 #include "include/cef_command_line.h"
 #include "include/views/cef_window.h"
 #include "include/wrapper/cef_helpers.h"
+#include "src/adblock/adblock_service.h"
 #include "src/tabs/tab_manager.h"
 #include "src/ui/chrome_view.h"
 
@@ -57,6 +58,9 @@ void MercuryApp::OnContextInitialized() {
   if (url.empty()) {
     url = "https://example.com";
   }
+
+  // Built-in network-level ad/tracker blocking with optional user lists.
+  mercury::adblock::AdBlockService::Instance().Initialize(".");
 
   // TabManager owns tab lifecycle, groups and session persistence.
   TabManager::Instance().Initialize("session.txt", url);

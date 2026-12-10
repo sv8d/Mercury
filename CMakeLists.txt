@@ -22,6 +22,8 @@ set(MERCURY_SOURCES
   src/app/mercury_app.cc
   src/app/mercury_client.h
   src/app/mercury_client.cc
+  src/adblock/adblock_service.h
+  src/adblock/adblock_service.cc
   src/tabs/tab_manager.h
   src/tabs/tab_manager.cc
   src/ui/theme.h
@@ -52,6 +54,7 @@ target_link_libraries(mercury libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS}
 # Ship the Chromium runtime binaries and resources next to mercury.exe.
 COPY_FILES("mercury" "${CEF_BINARY_FILES}" "${CEF_BINARY_DIR}" "${CEF_TARGET_OUT_DIR}")
 COPY_FILES("mercury" "${CEF_RESOURCE_FILES}" "${CEF_RESOURCE_DIR}" "${CEF_TARGET_OUT_DIR}")
+COPY_FILES("mercury" "filters.txt;custom_filters.txt;site_exceptions.txt;malicious.txt" "${CMAKE_CURRENT_SOURCE_DIR}/config" "${CEF_TARGET_OUT_DIR}")
 
 # Sandbox support requires the LPAC ACL on the output directory.
 if(USE_SANDBOX)

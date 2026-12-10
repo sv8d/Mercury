@@ -1,0 +1,5 @@
+# MERCURY default filter list (user-editable).
+# Syntax: ABP-style network rules (||domain^), plain substrings, @@ exceptions.
+# Cosmetic rules: domain##css-selector
+# Example: ||ads.example.invalid^
+# Example: example.com##.promo-banner

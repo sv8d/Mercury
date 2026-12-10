@@ -1,0 +1,2 @@
+# One malicious domain per line; matching requests are always blocked.
+# Example: malware.test

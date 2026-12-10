@@ -4,6 +4,7 @@
 
 #include "include/cef_base.h"
 #include "include/views/cef_panel.h"
+#include "src/ui/status_view.h"
 #include "src/ui/tab_strip_view.h"
 #include "src/ui/toolbar_view.h"
 
@@ -25,7 +26,9 @@ class ChromeView {
   CefRefPtr<CefPanel> page_panel_;
   TabStripView tab_strip_;
   ToolbarView toolbar_;
+  StatusView status_;
   bool attached_to_manager_ = false;
+  bool attached_to_adblock_ = false;
 };
 
 }  // namespace ui

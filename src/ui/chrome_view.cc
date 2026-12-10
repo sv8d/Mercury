@@ -43,16 +43,26 @@ ChromeView::ChromeView() {
   layout->SetFlexForView(page_panel_, 1);
 
   root_->AddChildView(MakeDivider());
-  root_->AddChildView(StatusView::Create());
+  root_->AddChildView(status_.view());
 
   TabManager::Instance().SetOnChanged([this]() { Refresh(); });
   attached_to_manager_ = true;
+
+  mercury::adblock::AdBlockService::Instance().SetOnStatsChanged(
+      [this](const mercury::adblock::Stats& stats) {
+        toolbar_.SetStats(stats);
+        status_.SetStats(stats);
+      });
+  attached_to_adblock_ = true;
   Refresh();
 }
 
 ChromeView::~ChromeView() {
   if (attached_to_manager_) {
     TabManager::Instance().SetOnChanged(nullptr);
+  }
+  if (attached_to_adblock_) {
+    mercury::adblock::AdBlockService::Instance().SetOnStatsChanged(nullptr);
   }
 }
 

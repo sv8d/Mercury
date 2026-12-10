@@ -108,6 +108,13 @@ ToolbarView::ToolbarView() {
   Sync();
 }
 
+void ToolbarView::SetStats(const mercury::adblock::Stats& stats) {
+  const std::string text = "[ADS:" + std::to_string(stats.total()) + "]";
+  ads_->SetText(text);
+  ads_->SetAccessibleName(text + " ads and trackers blocked");
+  StyleButton(ads_, kAmber, kFontUICompact);
+}
+
 void ToolbarView::Sync() {
   TabManager::Tab* tab = TabManager::Instance().Find(
       TabManager::Instance().active_id());

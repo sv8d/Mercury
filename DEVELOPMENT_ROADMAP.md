@@ -1,7 +1,7 @@
 # MERCURY — Development Roadmap
 
 **Status:** Draft
-**Phase:** Milestone 4 — tab and group management (complete); Milestone 5 next
+**Phase:** Milestone 5 — ad and tracker blocking (complete); Milestone 6 next
 
 ---
 
@@ -13,7 +13,7 @@
 | 2 | Browser foundation | Minimal CEF host (C++), navigation, UI shell | ✅ Complete 2026-12-10 (MERCURY host builds and runs) |
 | 3 | Interface and design system | Visual language, components | ✅ Complete 2026-12-10 (native Views ASCII/retro chrome) |
 | 4 | Tab and group management | Groups, persistence | ✅ Complete 2026-12-10 (persistent groups + session restore) |
-| 5 | Ad and tracker blocking | Network + cosmetic + stats | Working testable app |
+| 5 | Ad and tracker blocking | Network + cosmetic + stats | ✅ Complete 2026-12-10 (RV_CANCEL network filtering, live counters) |
 | 6 | History Rules Engine | Pause/delete/rules | Working testable app |
 | 7 | Privacy and security engine | DoH, cookies, fingerprinting, permissions | Working testable app |
 | 8 | Performance manager | Suspension, throttling, restore | Working testable app |
@@ -48,9 +48,11 @@
 - Dynamic chrome rebuilds from browser-side state; session restored on restart.
 - Provisional text session format; SQLite migration tracked for Milestone 9.
 
-### Phase 4 — Ad and tracker blocking
+### Phase 4 — Ad and tracker blocking (complete)
 
-- Ad blocking service, filter lists, stats.
+- `AdBlockService` with built-in rules, custom lists, exceptions, cosmetic rules, malicious domains, stats.
+- Browser-side request cancellation before renderer delivery; live UI counters.
+- Verified against a local test page with known ad/tracker domains.
 
 ### Phase 5 — History Rules Engine
 

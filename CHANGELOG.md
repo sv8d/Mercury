@@ -77,6 +77,28 @@ All notable changes to the MERCURY engineering documentation and research delive
 
 - **Milestone 4 (Tab and group management) complete.** Milestone 5 (Ad and tracker blocking) is next.
 
+## [0.5.0] — 2026-12-10
+
+### Added
+
+- `src/adblock/AdBlockService` — built-in ad/tracker rules, ABP-style filter lists, `@@` exceptions, cosmetic rules, per-site exceptions, malicious-domain protection, stats and top-blocked domains.
+- Network-level blocking in `MercuryClient` via `CefRequestHandler`/`CefResourceRequestHandler::OnBeforeResourceLoad` (`RV_CANCEL`), with `request_initiator`/page URL context.
+- Cosmetic CSS injection on main-frame load completion.
+- Live `[ADS:n]` toolbar and `TRACKERS:n ADS:n` status counters (UI-thread updates via `CefPostTask`).
+- `config/` filter files deployed beside the executable.
+
+### Fixed during validation
+
+- Default rules stored ABP `||domain^` syntax while the matcher expected a bare domain, so nothing matched; default rules now store the bare domain with domain anchoring.
+
+### Verified
+
+- Local test page requesting `doubleclick.net`, `adsrvr.org`, `google-analytics.com`, `hotjar.com`: all requests canceled; counters updated (`[ADS:6]`, `TRACKERS:3 ADS:3`); hotjar redirect suppressed.
+
+### Status
+
+- **Milestone 5 (Ad and tracker blocking) complete.** Milestone 6 (History Rules Engine) is next.
+
 ## [Unreleased]
 
-- Pending: ad/tracker blocking; subsequent milestones.
+- Pending: history rules engine; subsequent milestones.
