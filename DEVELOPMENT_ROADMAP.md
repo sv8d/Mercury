@@ -1,7 +1,7 @@
 # MERCURY — Development Roadmap
 
 **Status:** Draft
-**Phase:** Milestone 7 — privacy and security engine (complete); Milestone 8 next
+**Phase:** Milestone 8 — performance manager (complete); Milestone 9 next
 
 ---
 
@@ -16,7 +16,7 @@
 | 5 | Ad and tracker blocking | Network + cosmetic + stats | ✅ Complete 2026-12-10 (RV_CANCEL network filtering, live counters) |
 | 6 | History Rules Engine | Pause/delete/rules | ✅ Complete 2026-12-10 (own store, domain/path rules, pause controls) |
 | 7 | Privacy and security engine | DoH, cookies, fingerprinting, permissions | ✅ Complete 2026-12-10 (HTTPS-first, cookie filter, fingerprint mitigation, permissions, private tabs) |
-| 8 | Performance manager | Suspension, throttling, restore | Working testable app |
+| 8 | Performance manager | Suspension, throttling, restore | ✅ Complete 2026-12-10 (lazy restore, tab suspension, live-tab budget) |
 | 9 | Database and session persistence | SQLite schema, sessions | Working testable app |
 | 10 | Testing and optimization | Automated tests, benchmarks | Working testable app |
 | 11 | Windows packaging and distribution | Installer, signing, update | Release candidate |
@@ -68,9 +68,11 @@
 - Config files `privacy.txt` / `permissions.txt`.
 - Verified HTTPS-first and private tabs end-to-end; cookie isolation verified (with the Chromium-default caveat documented).
 
-### Phase 7 — Performance manager
+### Phase 7 — Performance manager (complete)
 
-- Suspension, throttling, session restore.
+- Progressive restore and tab suspension with configurable policy.
+- Verified via trace instrumentation; forced-close and view-detach asserts resolved.
+- Remaining: explicit background throttling hints, benchmark suite (Milestone 10).
 
 ### Phase 8 — Database and session persistence
 

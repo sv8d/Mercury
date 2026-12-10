@@ -152,6 +152,29 @@ Pausing history never clears cookies or login state; the engine only manages MER
 
 - **Milestone 7 (Privacy and security engine) complete.** Milestone 8 (Performance manager) is next.
 
+## [0.8.0] — 2026-12-10
+
+### Added
+
+- `src/performance/PerformanceManager` with `config/performance.txt` (`tab_suspension`, `suspend_after_seconds`, `max_live_tabs`).
+- Progressive session restore: tab browsers are created lazily on first activation.
+- Tab suspension: hidden tabs past the idle threshold or over the live-tab budget are closed and detached; metadata survives and the tab reloads on activation.
+- `[TABS:live/total]` status indicator.
+
+### Fixed during validation
+
+- Removing a live browser view from the Views hierarchy asserts (API wrappers are not pointer-identical); attachment is now tracked with MERCURY-owned references.
+- Forced `CloseBrowser(true)` on a Views-hosted browser crashes; suspension now uses a deferred graceful `TryCloseBrowser`.
+
+### Verified
+
+- Trace-instrumented runs: suspension closes the hidden browser, detaches the view, preserves the tab and keeps the app alive.
+- Final build starts cleanly with lazy restore.
+
+### Status
+
+- **Milestone 8 (Performance manager) complete.** Milestone 9 (Database and session persistence) is next.
+
 ## [Unreleased]
 
-- Pending: performance manager; subsequent milestones.
+- Pending: SQLite persistence; subsequent milestones.

@@ -1,0 +1,11 @@
+# MERCURY performance configuration (user-editable).
+# Each line: <key> <value>
+
+# Suspend hidden tabs to free renderer memory; they reload on activation.
+tab_suspension on
+
+# A hidden tab older than this is suspended.
+suspend_after_seconds 60
+
+# Never keep more than this many live tabs (oldest hidden ones go first).
+max_live_tabs 4

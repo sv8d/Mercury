@@ -16,12 +16,14 @@ class StatusView {
   CefRefPtr<CefPanel> view() const { return view_; }
   void SetStats(const mercury::adblock::Stats& stats);
   void RefreshHistory();
+  void RefreshPerformance();
 
  private:
   CefRefPtr<CefPanel> view_;
   CefRefPtr<CefLabelButton> counters_;
   CefRefPtr<CefLabelButton> history_;
   CefRefPtr<CefLabelButton> history_temp_;
+  CefRefPtr<CefLabelButton> performance_;
 };
 
 }  // namespace ui

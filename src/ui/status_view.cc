@@ -3,6 +3,7 @@
 
 #include "include/views/cef_box_layout.h"
 #include "src/history/history_service.h"
+#include "src/tabs/tab_manager.h"
 #include "src/ui/theme.h"
 
 namespace mercury {
@@ -50,7 +51,12 @@ StatusView::StatusView() {
   counters_->SetHorizontalAlignment(CEF_HORIZONTAL_ALIGNMENT_RIGHT);
   view_->AddChildView(counters_);
 
+  performance_ = MakeButton("[TABS:0/0]", 90, nullptr, "Live tab count");
+  StyleButton(performance_, kTextMuted, kFontUICompact);
+  view_->AddChildView(performance_);
+
   RefreshHistory();
+  RefreshPerformance();
 }
 
 void StatusView::SetStats(const mercury::adblock::Stats& stats) {
@@ -82,6 +88,21 @@ void StatusView::RefreshHistory() {
   history_temp_->SetText(service.IsTemporarilyPaused() ? "[HIST:RESUME]"
                                                        : "[HIST:15m]");
   StyleButton(history_temp_, kAmber, kFontUICompact);
+}
+
+void StatusView::RefreshPerformance() {
+  if (!performance_) {
+    return;
+  }
+  TabManager& manager = TabManager::Instance();
+  const int total = static_cast<int>(manager.tabs().size());
+  const int suspended = manager.suspended_count();
+  const std::string text = "[TABS:" + std::to_string(total - suspended) + "/" +
+                           std::to_string(total) + "]";
+  performance_->SetText(text);
+  performance_->SetAccessibleName(text + " live tabs");
+  StyleButton(performance_, suspended > 0 ? kAmber : kTextMuted,
+              kFontUICompact);
 }
 
 }  // namespace ui

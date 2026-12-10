@@ -10,6 +10,7 @@
 #include "include/wrapper/cef_helpers.h"
 #include "src/adblock/adblock_service.h"
 #include "src/history/history_service.h"
+#include "src/performance/performance_manager.h"
 #include "src/privacy/privacy_engine.h"
 #include "src/tabs/tab_manager.h"
 #include "src/ui/chrome_view.h"
@@ -66,6 +67,9 @@ void MercuryApp::OnContextInitialized() {
 
   // MERCURY-owned history store and rules (never touches cookies).
   mercury::history::HistoryService::Instance().Initialize(".");
+
+  // Tab suspension / live-tab limits.
+  mercury::performance::PerformanceManager::Instance().Initialize(".");
 
   // TabManager owns tab lifecycle, groups and session persistence.
   TabManager::Instance().Initialize("session.txt", url);

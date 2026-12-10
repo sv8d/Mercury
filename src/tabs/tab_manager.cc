@@ -2,6 +2,7 @@
 #include "src/tabs/tab_manager.h"
 
 #include <algorithm>
+#include <ctime>
 #include <fstream>
 #include <iterator>
 #include <sstream>
@@ -10,6 +11,7 @@
 #include "include/cef_browser.h"
 #include "include/cef_app.h"
 #include "src/app/mercury_client.h"
+#include "src/performance/performance_manager.h"
 
 namespace {
 
@@ -40,6 +42,7 @@ void TabManager::Initialize(const std::string& session_file,
   if (tabs_.empty()) {
     CreateTab(fallback_url);
   } else {
+    // Progressive restore: only the first tab gets a browser immediately.
     active_id_ = tabs_.front().id;
     ShowActive();
     Notify();
@@ -81,16 +84,13 @@ int TabManager::CreateTab(const std::string& url, const std::string& group_id,
   tab.title = url;
   tab.group_id = group_id;
   tab.private_mode = private_mode;
+  tab.hidden_since = static_cast<int64_t>(std::time(nullptr));
   tab.client = new MercuryClient(tab.id);
-  CefBrowserSettings settings;
   // Private tabs use an off-the-record, in-memory request context.
-  CefRefPtr<CefRequestContext> context;
   if (private_mode) {
-    context = CefRequestContext::CreateContext(CefRequestContextSettings(),
-                                              nullptr);
+    tab.request_context = CefRequestContext::CreateContext(
+        CefRequestContextSettings(), nullptr);
   }
-  tab.view = CefBrowserView::CreateBrowserView(tab.client, url, settings,
-                                               nullptr, context, nullptr);
   tabs_.push_back(tab);
   active_id_ = tab.id;
   ShowActive();
@@ -126,10 +126,15 @@ void TabManager::ActivateTab(int id) {
   if (!Find(id) || active_id_ == id) {
     return;
   }
+  Tab* previous = Find(active_id_);
+  if (previous) {
+    previous->hidden_since = static_cast<int64_t>(std::time(nullptr));
+  }
   active_id_ = id;
   ShowActive();
   Notify();
   Save();
+  SweepSuspension();
 }
 
 void TabManager::SetTitle(int id, const std::string& title) {
@@ -228,6 +233,15 @@ void TabManager::OnBrowserClosing(int id) {
   if (!tab) {
     return;  // Close was initiated by TabManager::CloseTab.
   }
+
+  if (suspending_.erase(id) > 0) {
+    // Intentional suspension: keep the tab, drop its browser.
+    tab->browser_ready = false;
+    tab->view = nullptr;
+    Notify();
+    return;
+  }
+
   tab->browser_ready = false;
   tabs_.erase(std::find_if(tabs_.begin(), tabs_.end(),
                            [id](const Tab& t) { return t.id == id; }));
@@ -241,10 +255,101 @@ void TabManager::OnBrowserClosing(int id) {
 
 void TabManager::ShowActive() {
   for (Tab& tab : tabs_) {
+    const bool active = tab.id == active_id_;
+    if (active) {
+      EnsureView(tab);
+    }
     if (tab.view) {
-      tab.view->SetVisible(tab.id == active_id_);
+      tab.view->SetVisible(active);
     }
   }
+}
+
+bool TabManager::EnsureView(Tab& tab) {
+  if (tab.view) {
+    return true;
+  }
+  CefBrowserSettings settings;
+  tab.view = CefBrowserView::CreateBrowserView(tab.client, tab.url, settings,
+                                               nullptr, tab.request_context,
+                                               nullptr);
+  tab.suspended = false;
+  return tab.view != nullptr;
+}
+
+int TabManager::suspended_count() const {
+  int count = 0;
+  for (const Tab& tab : tabs_) {
+    if (tab.suspended) {
+      ++count;
+    }
+  }
+  return count;
+}
+
+void TabManager::SweepSuspension() {
+  auto& policy = mercury::performance::PerformanceManager::Instance();
+  if (!policy.tab_suspension()) {
+    return;
+  }
+
+  int live = 0;
+  std::vector<std::pair<int64_t, int>> candidates;
+  for (const Tab& tab : tabs_) {
+    if (tab.view) {
+      ++live;
+    }
+    if (tab.id != active_id_ && tab.view) {
+      candidates.push_back({tab.hidden_since, tab.id});
+    }
+  }
+  std::sort(candidates.begin(), candidates.end());
+
+  const int64_t now = static_cast<int64_t>(std::time(nullptr));
+  for (const auto& candidate : candidates) {
+    if (!policy.ShouldSuspend(candidate.first, now, live)) {
+      break;
+    }
+    SuspendTab(candidate.second);
+    --live;
+  }
+}
+
+namespace {
+
+// Defers browser teardown out of the current view-callback stack.
+class CloseBrowserTask : public CefTask {
+ public:
+  explicit CloseBrowserTask(CefRefPtr<CefBrowser> browser)
+      : browser_(browser) {}
+  void Execute() override {
+    if (browser_) {
+      browser_->GetHost()->TryCloseBrowser();
+    }
+  }
+
+ private:
+  CefRefPtr<CefBrowser> browser_;
+  IMPLEMENT_REFCOUNTING(CloseBrowserTask);
+};
+
+}  // namespace
+
+void TabManager::SuspendTab(int id) {
+  Tab* tab = Find(id);
+  if (!tab || !tab->view || tab->id == active_id_) {
+    return;
+  }
+  CefRefPtr<CefBrowser> browser = tab->view->GetBrowser();
+  if (!browser) {
+    return;
+  }
+  suspending_.insert(id);
+  tab->suspended = true;
+  tab->browser_ready = false;
+  // Tear the browser down first; the UI detaches the view afterwards.
+  // Forced close crashes Views-hosted browsers, so close gracefully.
+  CefPostTask(TID_UI, new CloseBrowserTask(browser));
 }
 
 void TabManager::Notify() {
@@ -274,11 +379,9 @@ void TabManager::Load(const std::string& session_file) {
       tab.group_id = p[2];
       tab.url = p[3];
       tab.title = p.size() >= 5 ? p[4] : p[3];
+      tab.hidden_since = static_cast<int64_t>(std::time(nullptr));
       tab.client = new MercuryClient(tab.id);
-      CefBrowserSettings settings;
-      tab.view = CefBrowserView::CreateBrowserView(tab.client, tab.url,
-                                                   settings, nullptr, nullptr,
-                                                   nullptr);
+      // Lazy restore: the browser view is created on first activation.
       tabs_.push_back(tab);
       next_id_ = std::max(next_id_, tab.id + 1);
     }

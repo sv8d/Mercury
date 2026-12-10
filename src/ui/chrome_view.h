@@ -2,6 +2,8 @@
 #ifndef MERCURY_UI_CHROME_VIEW_H_
 #define MERCURY_UI_CHROME_VIEW_H_
 
+#include <map>
+
 #include "include/cef_base.h"
 #include "include/views/cef_panel.h"
 #include "src/ui/status_view.h"
@@ -27,6 +29,7 @@ class ChromeView {
   TabStripView tab_strip_;
   ToolbarView toolbar_;
   StatusView status_;
+  std::map<int, CefRefPtr<CefView>> attached_views_;
   bool attached_to_manager_ = false;
   bool attached_to_adblock_ = false;
   bool attached_to_history_ = false;

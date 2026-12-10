@@ -4,9 +4,9 @@
 
 A standalone, speed-first, privacy-first Windows desktop browser built on Chromium.
 
-> **Status: Milestone 7 — Privacy and security engine COMPLETE.**
-> HTTPS-first (verified), third-party cookie filtering, canvas fingerprinting mitigation, DoH configuration, deny-by-default permission policy, private tabs (off-the-record, never persisted), sandboxed processes, and no telemetry/accounts.
-> Next: Milestone 8 — Performance manager.
+> **Status: Milestone 8 — Performance manager COMPLETE.**
+> Lazy (progressive) session restore, tab suspension with configurable idle threshold and live-tab budget, and an adaptive `[TABS:live/total]` indicator. Suspended tabs keep their metadata and reload on activation.
+> Next: Milestone 9 — Database and session persistence (SQLite).
 
 ---
 
@@ -20,22 +20,21 @@ A standalone, speed-first, privacy-first Windows desktop browser built on Chromi
 
 Visual direction: minimalist, white-first, clean typography, restrained color, subtle borders/shadows, compact controls, minimal animations. Avoids decorative Roman imagery; only a subtle, abstract wing-inspired mark may be explored later.
 
-## 2. Current phase: Milestone 8 — Performance manager (next)
+## 2. Current phase: Milestone 9 — Database and session persistence (next)
 
-Milestone 7 (Privacy and security engine) is **complete** (2026-12-10).
+Milestone 8 (Performance manager) is **complete** (2026-12-10).
 
-**Delivered in Milestone 7:**
+**Delivered in Milestone 8:**
 
-- `src/privacy/PrivacyEngine` with `config/privacy.txt` and `config/permissions.txt`:
-  - **HTTPS-first** for top-level navigations with one-shot http fallback. *Verified: `http://example.com` ended at `https://example.com/`.*
-  - **Third-party cookie filtering** via `CefCookieAccessFilter` on cross-site sub-resource requests (main-frame navigations stay first-party). *Verified: an iframe on `127.0.0.1:8001` embedded in `localhost:8000` could neither save nor send its cookie. Note: Chromium already restricts third-party cookies by default, so the marginal effect of the CEF-level filter could not be isolated in this environment.*
-  - **Fingerprint mitigation** injected at document start from the render process (`OnContextCreated`): canvas readback noise and reduced entropy. *Implemented; no automated behavioral assertion yet.*
-  - **DNS over HTTPS** applied through Chromium's `dns-over-https-mode`/`dns-over-https-templates` switches (template configurable). *Configured; not runtime-verified.*
-  - **Permissions denied by default** (`CefPermissionHandler`) with an explicit host allow-list for camera/microphone/geolocation/etc.
-  - **Private tabs** via `[PRIV]`: off-the-record in-memory request context, `(private)` label, never written to session. *Verified.*
-- Sandbox remains enabled (CEF sandbox + LPAC ACLs); no telemetry or accounts exist in the product.
+- `src/performance/PerformanceManager` with `config/performance.txt`: `tab_suspension`, `suspend_after_seconds` (default 60), `max_live_tabs` (default 4).
+- **Progressive session restore:** restored tabs hold metadata only; a browser view is created on first activation.
+- **Tab suspension:** hidden tabs past the idle threshold (or beyond the live-tab budget) have their browser closed and their view detached; the tab keeps its URL/title/group and reloads on activation.
+- Status indicator `[TABS:live/total]`.
+- Verified during development with trace instrumentation: suspension closed the hidden browser, detached its view, kept the tab, and the app stayed alive; forced close was replaced with a deferred graceful close after a CEF assertion.
 
-**Next step:** performance manager (tab suspension, background throttling, progressive restore).
+**Known limits:** background throttling relies on Chromium defaults (no explicit `WasHidden` call is made); the UIA test harness becomes stale after chrome rebuilds, so tab-activation checks are flaky by nature of the harness.
+
+**Next step:** SQLite-backed persistence for history, tabs, groups and settings (Milestone 9).
 
 | # | Deliverable | Status |
 |---|-------------|--------|

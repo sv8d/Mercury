@@ -1,10 +1,10 @@
 // MERCURY — Root chrome: modular composition of all browser UI rows.
 #include "src/ui/chrome_view.h"
 
-#include "include/views/cef_fill_layout.h"
 #include "include/views/cef_box_layout.h"
-#include "src/tabs/tab_manager.h"
+#include "include/views/cef_fill_layout.h"
 #include "src/history/history_service.h"
+#include "src/tabs/tab_manager.h"
 #include "src/ui/status_view.h"
 #include "src/ui/theme.h"
 
@@ -80,22 +80,31 @@ void ChromeView::Refresh() {
   }
   tab_strip_.Rebuild();
   toolbar_.Sync();
+  status_.RefreshPerformance();
 
-  // Attach browser views to the page panel when needed, then show the active.
+  // Reconcile page views using MERCURY-owned references. CefView wrappers
+  // returned by the API may not be pointer-identical to the ones we hold,
+  // so attachment state is tracked here instead of introspecting the panel.
+  for (auto it = attached_views_.begin(); it != attached_views_.end();) {
+    TabManager::Tab* tab = TabManager::Instance().Find(it->first);
+    if (!tab || !tab->view || tab->suspended ||
+        tab->view.get() != it->second.get()) {
+      // The wrapper view cannot be safely detached while CEF tears down the
+      // browser; hide it and drop our reference instead.
+      it->second->SetVisible(false);
+      it = attached_views_.erase(it);
+    } else {
+      ++it;
+    }
+  }
+
   for (TabManager::Tab& tab : TabManager::Instance().tabs()) {
     if (!tab.view) {
       continue;
     }
-    bool attached = false;
-    for (size_t i = 0; i < page_panel_->GetChildViewCount(); ++i) {
-      if (page_panel_->GetChildViewAt(static_cast<int>(i)).get() ==
-          tab.view.get()) {
-        attached = true;
-        break;
-      }
-    }
-    if (!attached) {
+    if (attached_views_.find(tab.id) == attached_views_.end()) {
       page_panel_->AddChildView(tab.view);
+      attached_views_[tab.id] = tab.view;
     }
     tab.view->SetVisible(tab.id == TabManager::Instance().active_id());
   }

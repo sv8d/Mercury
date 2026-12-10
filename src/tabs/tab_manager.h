@@ -1,9 +1,12 @@
-// MERCURY — Tab and persistent group management (Milestone 4).
+// MERCURY — Tab and persistent group management (Milestones 4 + 8).
 // Browser-side subsystem; the UI only observes and issues commands.
+// Tabs are restored lazily and hidden tabs can be suspended to free memory.
 #ifndef MERCURY_TABS_TAB_MANAGER_H_
 #define MERCURY_TABS_TAB_MANAGER_H_
 
+#include <cstdint>
 #include <functional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -28,15 +31,18 @@ class TabManager {
     std::string group_id;
     bool private_mode = false;
     bool browser_ready = false;
+    bool suspended = false;
+    int64_t hidden_since = 0;
     CefRefPtr<CefClient> client;
     CefRefPtr<CefBrowserView> view;
+    CefRefPtr<CefRequestContext> request_context;
   };
 
   using ChangeCallback = std::function<void()>;
 
   static TabManager& Instance();
 
-  // Loads persisted groups/tabs and creates their browser views.
+  // Loads persisted groups/tabs (browsers are created lazily).
   void Initialize(const std::string& session_file,
                   const std::string& fallback_url);
 
@@ -46,6 +52,7 @@ class TabManager {
   Tab* Find(int id);
   Group* FindGroup(const std::string& id);
   int active_id() const { return active_id_; }
+  int suspended_count() const;
   CefRefPtr<CefClient> ActiveClient();
 
   int CreateTab(const std::string& url,
@@ -72,6 +79,9 @@ class TabManager {
   void Save();
   void Notify();
   void ShowActive();
+  bool EnsureView(Tab& tab);
+  void SweepSuspension();
+  void SuspendTab(int id);
 
   std::vector<Tab> tabs_;
   std::vector<Group> groups_;
@@ -79,6 +89,7 @@ class TabManager {
   int next_id_ = 1;
   std::string session_file_;
   ChangeCallback on_changed_;
+  std::set<int> suspending_;
 };
 
 #endif  // MERCURY_TABS_TAB_MANAGER_H_
