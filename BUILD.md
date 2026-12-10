@@ -18,7 +18,7 @@ For the full research context see [TECHNICAL_RESEARCH.md](TECHNICAL_RESEARCH.md)
 | OS | Windows 11 Pro 64-bit (10.0.26300) | Windows 10+ supported per CEF |
 | RAM | ≥ 8 GB (16 GB installed) | CEF build requires ≥ 8 GB |
 | Disk | ≥ 60 GB free for source builds | C: has ~4.9 GB free — may need relocation |
-| Visual Studio | 2022 (17.13.4) with C++ workload | Build Tools sufficient; **VS 2022 BuildTools 17.14 install attempted 2026-12-07** (winget `--force` reported "Successfully installed") — filesystem verification inconclusive; not yet confirmed present |
+| Visual Studio | 2022 Build Tools 17.14.45 with C++ workload | ✅ **Installed at `X:\VSBuildTools`** — MSVC 14.44.35207 / `cl.exe` 19.44.35230.0 confirmed 2026-12-10 (winget chose X: due to low C: space) |
 | Windows SDK | 10.0.26100.7705 (CEF branch 7871) / 10.0.28000.2270 (branches ≥ 8037) | Via Visual Studio installer or standalone |
 | CMake | ≥ 3.25 | ✅ **Installed 2026-12-07** — CMake 4.4.4 (`C:\Program Files\CMake\bin\cmake.exe`) |
 | Ninja | latest | ✅ **Installed 2026-12-07** — Ninja 1.13.2 |
@@ -30,7 +30,7 @@ For the full research context see [TECHNICAL_RESEARCH.md](TECHNICAL_RESEARCH.md)
 
 Completed during Milestone 2 preparation (2026-12-07):
 
-1. Install **Visual Studio 2022 Build Tools** (or Visual Studio 2022) with the **Desktop development with C++** workload. *(Attempted via winget 2026-12-07 — reported success, install location unconfirmed; not yet verified)*
+1. Install **Visual Studio 2022 Build Tools** with the **Desktop development with C++** workload — ✅ **Installed** at `X:\VSBuildTools` (confirmed via `vswhere.exe`: instance `e852851a`, version 17.14.37906.3).
 
 2. Install/verify the **Windows 10/11 SDK** component.
 
@@ -41,31 +41,42 @@ Completed during Milestone 2 preparation (2026-12-07):
 
 Installers can be invoked via winget or the Microsoft Visual Studio Installer (`vs_installer.exe`).
 
-## 4. Engine acquisition (proposed)
+## 4. Engine acquisition (validated path)
 
-- CEF release branch: `7871` (CEF 150 / Chromium 150 LTS) — proposed baseline.
-- Tool: `cef-builds.spotifycdn.com` automated builder (`automate-git.py`):
+- CEF baseline: branch `7871`, version `150.0.25+g326fdac+chromium-150.0.7871.290`, stable channel.
+- Prebuilt "standard" binary distribution downloaded from `cef-builds.spotifycdn.com` to `X:\cef\cef_binary_150_windows64.tar.bz2` (347,147,113 bytes).
+- SHA1 verified: `d1da77c9b6675dde032d15b3b28748c1f2117d6a` (exact match to the CEF build index).
+- Extracted to `X:\cef\cef_binary_150.0.25+g326fdac+chromium-150.0.7871.290_windows64`.
+- Full source-build path via `automate-git.py --download-dir=<path> --branch=7871 --x64-build` remains available for future engine patching.
 
-```bash
-python automate-git.py --download-dir=<path> --branch=7871 --x64-build --no-update
+## 5. Build commands (validated)
+
+Validated helper script: `X:\cef\build_cefsimple.bat` — sets up MSVC x64 via `vcvars64.bat`, configures CMake with Ninja, builds `cefsimple`.
+
+```bat
+cmd.exe /c "X:\cef\build_cefsimple.bat"
 ```
 
-- Packaging: `make_distrib` (bat/sh), then CMake packaging.
+Equivalent manual commands:
 
-## 5. Build commands (proposed)
-
-```bash
-# after installs
-python automate-git.py --download-dir=C:\cef-builds --branch=7871 --x64-build
-cd C:\cef-builds\chromium\src\cef
-.\Release\make_distrib.bat   # or ./make_distrib.sh --ninja-build
+```bat
+call X:\VSBuildTools\VC\Auxiliary\Build\vcvars64.bat
+"C:\Program Files\CMake\bin\cmake.exe" -S "X:\cef\cef_binary_150.0.25+g326fdac+chromium-150.0.7871.290_windows64" -B "X:\cef\build_cefsimple" -G Ninja -DCMAKE_BUILD_TYPE=Release
+"C:\Program Files\CMake\bin\cmake.exe" --build "X:\cef\build_cefsimple" --target cefsimple
 ```
 
-## 6. First milestone verification
+Result 2026-12-10: **220/220 build steps succeeded, `BUILD_OK`**. Warnings observed (non-fatal): ATL not supported by VC install; Doxygen not installed.
 
-- Build produces a minimal CEF browser window (adapted from CEF simple browser).
-- Navigation works (about:blank, a test site).
-- No ad-blocking logic yet (Milestone 5).
+## 6. First milestone verification (validated 2026-12-10)
+
+- `cefsimple.exe` built at `X:\cef\build_cefsimple\tests\cefsimple\Release\cefsimple.exe` with all CEF runtime resources (libcef.dll, .pak files, locales).
+- Runtime smoke test: process launched with `https://example.com`; **6 processes** observed via Win32_Process:
+  - browser (`cefsimple.exe`, PID 2204)
+  - 2 renderers (`--type=renderer`)
+  - GPU (`--type=gpu-process`)
+  - 2 utility (`--type=utility`)
+- Test processes terminated after validation.
+- This confirms CEF's multi-process topology is functional on the target machine.
 
 ## 7. Out of scope for Milestone 2
 
@@ -84,3 +95,4 @@ cd C:\cef-builds\chromium\src\cef
 
 - 2026-12-07: Initial document created from Milestone 1 research.
 - 2026-12-07: Updated during Milestone 2 preparation — CMake 4.4.4, Ninja 1.13.2, Python 3.12 installed; VS 2022 BuildTools (VCTools) install attempted via winget 2026-12-07 (reported success, unverified).
+- 2026-12-10: Toolchain confirmed at `X:\VSBuildTools` (MSVC 14.44.35207). CEF 150.0.25 standard binary verified and extracted; `cefsimple` built (220/220) and runtime smoke test passed with multi-process topology. Validated setup/build commands documented.

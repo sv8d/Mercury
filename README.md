@@ -4,9 +4,9 @@
 
 A standalone, speed-first, privacy-first Windows desktop browser built on Chromium.
 
-> **Status: Architecture approved and in progress (Milestone 1 complete; Milestone 2 started).**
-> Architecture Decision ADR-0001 was accepted on 2026-12-07: CEF release branch `7871` (CEF 150 / Chromium 150 LTS) is the selected browser-engine baseline, pending build validation.
-> Implementation phase: **Milestone 2 — Browser foundation**.
+> **Status: Milestone 2 — Browser foundation (validation complete; integration in progress).**
+> Architecture Decision ADR-0001 accepted: CEF release branch `7871` (CEF 150 / Chromium 150 LTS) is the browser-engine baseline.
+> Validated 2026-12-10: MSVC 14.44 + CMake 4.4.4 + Ninja build CEF 150 `cefsimple` successfully; the binary starts with a full Chromium multi-process topology (browser, renderers, GPU, utility).
 
 ---
 
@@ -20,11 +20,18 @@ A standalone, speed-first, privacy-first Windows desktop browser built on Chromi
 
 Visual direction: minimalist, white-first, clean typography, restrained color, subtle borders/shadows, compact controls, minimal animations. Avoids decorative Roman imagery; only a subtle, abstract wing-inspired mark may be explored later.
 
-## 2. Current phase: Milestone 2 — Browser foundation (in progress)
+## 2. Current phase: Milestone 2 — Browser foundation (validation complete)
 
-The architecture research phase is complete and the architecture was approved on 2026-12-07 (ADR-0001: CEF branch `7871` / CEF 150 baseline).
+Architecture research is complete and approved (ADR-0001: CEF branch `7871` / CEF 150 baseline).
 
-The first execution task required the following outputs, delivered in this repository:
+**Validated on 2026-12-10:**
+
+- Toolchain: MSVC 19.44 / 14.44.35207 at `X:\VSBuildTools`, Windows SDK 10.0.26100.0, CMake 4.4.4, Ninja 1.13.2.
+- CEF binary: `150.0.25+g326fdac+chromium-150.0.7871.290` (stable, branch `7871`), SHA1 verified.
+- Build: CEF `cefsimple` target — 220/220 steps, `BUILD_OK`.
+- Runtime: `cefsimple.exe` launched; **6 processes**: browser, 2 renderers, GPU, 2 utility — Chromium multi-process topology confirmed.
+
+**Next step:** create MERCURY's own C++ browser host on top of this validated engine baseline.
 
 | # | Deliverable | Status |
 |---|-------------|--------|
@@ -37,7 +44,7 @@ The first execution task required the following outputs, delivered in this repos
 | 7 | Security and maintenance risks | ✅ Complete — approved 2026-12-07 |
 | 8 | Phased implementation roadmap | ✅ Complete — approved 2026-12-07 |
 
-**Next step:** install required build toolchain, then validate a minimal CEF browser host build.
+**Next step:** create MERCURY's own C++ browser host on top of this validated engine baseline.
 
 ## 3. Repository documentation map
 

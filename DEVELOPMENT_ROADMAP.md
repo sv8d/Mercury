@@ -1,7 +1,7 @@
 # MERCURY — Development Roadmap
 
 **Status:** Draft
-**Phase:** Milestone 1 — research
+**Phase:** Milestone 2 — browser foundation (validation complete)
 
 ---
 
@@ -9,8 +9,8 @@
 
 | # | Milestone | Focus | Gate |
 |---|-----------|-------|------|
-| 1 | Architecture research and validation | Deliver this documentation set; no code committed | **Pending approval** |
-| 2 | Browser foundation | Minimal CEF host (C++), navigation, UI shell | Working testable app |
+| 1 | Architecture research and validation | Deliver this documentation set; no code committed | ✅ Complete — approved 2026-12-07 (ADR-0001 accepted) |
+| 2 | Browser foundation | Minimal CEF host (C++), navigation, UI shell | 🟨 Engine/toolchain validated 2026-12-10; MERCURY host in progress |
 | 3 | Interface and design system | Visual language, components | Working testable app |
 | 4 | Tab and group management | Groups, persistence | Working testable app |
 | 5 | Ad and tracker blocking | Network + cosmetic + stats | Working testable app |
@@ -23,14 +23,16 @@
 
 ## 2. Phased implementation roadmap (derived mapping)
 
-### Phase 0 — Research and validation (current)
+### Phase 0 — Research and validation (complete)
 
 - Environment assessment, engine comparison, recommendations, documentation. ✅ (this phase)
 
-### Phase 1 — Browser foundation
+### Phase 1 — Browser foundation (validation complete; integration pending)
 
-- CEF integration (candidate branch TBD), minimal window, navigation, IPC.
-- Manual installs: VS2022 Build Tools + C++ workload, Windows SDK, CMake, Ninja, Python 3.
+- CEF integration baseline: branch `7871` (CEF 150.0.25 / Chromium 150.0.7871.290). ✅
+- Toolchain: MSVC 14.44.35207 (`X:\VSBuildTools`), Windows SDK 10.0.26100.0, CMake 4.4.4, Ninja 1.13.2. ✅
+- `cefsimple` build + multi-process runtime smoke test. ✅ (2026-12-10)
+- Pending: MERCURY-specific C++ browser host, navigation, UI shell.
 
 ### Phase 2 — Interface and design system
 

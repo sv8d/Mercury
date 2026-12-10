@@ -21,6 +21,20 @@ All notable changes to the MERCURY engineering documentation and research delive
 - Milestone 1 complete pending architecture approval.
 - No implementation code committed.
 
+## [0.2.0] — 2026-12-10
+
+### Added / validated
+
+- **Milestone 2 browser-foundation validation:** MSVC 14.44.35207 (`X:\VSBuildTools`), CMake 4.4.4, Ninja 1.13.2, Windows SDK 10.0.26100.0.
+- CEF binary distribution `150.0.25+g326fdac+chromium-150.0.7871.290` (branch `7871`, stable) downloaded, SHA1 verified, extracted to `X:\cef`.
+- `cefsimple` built from the CEF binary distribution: 220/220 build steps, `BUILD_OK`.
+- Runtime smoke test: `cefsimple.exe` started with multi-process topology — browser, 2 renderers, GPU, 2 utility processes. Test processes terminated after validation.
+- Build helper script: `X:\cef\build_cefsimple.bat` (MSVC vcvars64 → CMake/Ninja → cefsimple).
+
+### Status
+
+- Milestone 2 engine/toolchain validation complete; MERCURY-specific browser host integration is the next implementation step.
+
 ## [Unreleased]
 
-- 2026-12-07: Architecture approved (ADR-0001 accepted); Milestone 1 research deliverables finalized. Milestone 2 (Browser foundation) preparation started.
+- Pending: MERCURY C++ browser host, UI shell, and subsequent milestones.
