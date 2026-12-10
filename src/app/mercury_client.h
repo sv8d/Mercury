@@ -29,6 +29,13 @@ class MercuryClient : public CefClient,
   void OnAfterCreated(CefRefPtr<CefBrowser> browser) override;
   void OnBeforeClose(CefRefPtr<CefBrowser> browser) override;
 
+  // Navigation commands issued by the browser chrome (Milestone 3).
+  void GoBack();
+  void GoForward();
+  void Reload();
+  void StopLoad();
+  void LoadURL(const std::string& url);
+
  private:
   using BrowserList = std::list<CefRefPtr<CefBrowser>>;
   BrowserList browser_list_;

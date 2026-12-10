@@ -1,7 +1,7 @@
 # MERCURY — Development Roadmap
 
 **Status:** Draft
-**Phase:** Milestone 2 — browser foundation (complete); Milestone 3 next
+**Phase:** Milestone 3 — interface and design system (complete); Milestone 4 next
 
 ---
 
@@ -11,7 +11,7 @@
 |---|-----------|-------|------|
 | 1 | Architecture research and validation | Deliver this documentation set; no code committed | ✅ Complete — approved 2026-12-07 (ADR-0001 accepted) |
 | 2 | Browser foundation | Minimal CEF host (C++), navigation, UI shell | ✅ Complete 2026-12-10 (MERCURY host builds and runs) |
-| 3 | Interface and design system | Visual language, components | Working testable app |
+| 3 | Interface and design system | Visual language, components | ✅ Complete 2026-12-10 (native Views ASCII/retro chrome) |
 | 4 | Tab and group management | Groups, persistence | Working testable app |
 | 5 | Ad and tracker blocking | Network + cosmetic + stats | Working testable app |
 | 6 | History Rules Engine | Pause/delete/rules | Working testable app |
@@ -35,9 +35,12 @@
 - MERCURY C++ browser host (`src/app/`), CMake project, Windows manifests, build script. ✅
 - Runtime: 6-process topology, branded window title, successful navigation. ✅
 
-### Phase 2 — Interface and design system
+### Phase 2 — Interface and design system (complete)
 
-- React + TS shell: toolbar, tab strip, address bar, menus.
+- Design system: `docs/DESIGN.md` (tokens, states, glyphs) + `docs/VIEWS_STYLING_RESEARCH.md`.
+- Native CEF Views chrome: tab strip, toolbar, address bar, nav controls, privacy/ad indicators, menu, status bar.
+- Modular `src/ui/` components; no frontend runtime introduced.
+- Screenshot-verified: all chrome controls visible, MERCURY branding applied.
 
 ### Phase 3 — Tab and group management
 

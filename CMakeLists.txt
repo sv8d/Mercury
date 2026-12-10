@@ -22,6 +22,16 @@ set(MERCURY_SOURCES
   src/app/mercury_app.cc
   src/app/mercury_client.h
   src/app/mercury_client.cc
+  src/ui/theme.h
+  src/ui/theme.cc
+  src/ui/chrome_view.h
+  src/ui/chrome_view.cc
+  src/ui/tab_strip_view.h
+  src/ui/tab_strip_view.cc
+  src/ui/toolbar_view.h
+  src/ui/toolbar_view.cc
+  src/ui/status_view.h
+  src/ui/status_view.cc
   )
 
 # Logical import target for libcef, then build the C++ wrapper from source.

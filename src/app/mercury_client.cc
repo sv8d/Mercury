@@ -42,6 +42,45 @@ void MercuryClient::OnTitleChange(CefRefPtr<CefBrowser> browser,
   }
 }
 
+void MercuryClient::LoadURL(const std::string& url) {
+  CEF_REQUIRE_UI_THREAD();
+  if (browser_list_.empty()) {
+    return;
+  }
+  CefRefPtr<CefFrame> frame = browser_list_.front()->GetMainFrame();
+  if (frame) {
+    frame->LoadURL(url);
+  }
+}
+
+void MercuryClient::GoBack() {
+  CEF_REQUIRE_UI_THREAD();
+  if (!browser_list_.empty() && browser_list_.front()->CanGoBack()) {
+    browser_list_.front()->GoBack();
+  }
+}
+
+void MercuryClient::GoForward() {
+  CEF_REQUIRE_UI_THREAD();
+  if (!browser_list_.empty() && browser_list_.front()->CanGoForward()) {
+    browser_list_.front()->GoForward();
+  }
+}
+
+void MercuryClient::Reload() {
+  CEF_REQUIRE_UI_THREAD();
+  if (!browser_list_.empty()) {
+    browser_list_.front()->Reload();
+  }
+}
+
+void MercuryClient::StopLoad() {
+  CEF_REQUIRE_UI_THREAD();
+  if (!browser_list_.empty()) {
+    browser_list_.front()->StopLoad();
+  }
+}
+
 void MercuryClient::OnAfterCreated(CefRefPtr<CefBrowser> browser) {
   CEF_REQUIRE_UI_THREAD();
   browser_list_.push_back(browser);

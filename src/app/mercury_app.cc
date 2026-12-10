@@ -11,6 +11,7 @@
 #include "include/views/cef_window.h"
 #include "include/wrapper/cef_helpers.h"
 #include "src/app/mercury_client.h"
+#include "src/ui/chrome_view.h"
 
 namespace {
 
@@ -24,7 +25,8 @@ class MercuryWindowDelegate : public CefWindowDelegate {
   MercuryWindowDelegate& operator=(const MercuryWindowDelegate&) = delete;
 
   void OnWindowCreated(CefRefPtr<CefWindow> window) override {
-    window->AddChildView(browser_view_);
+    // Root chrome panel owns the tab strip, toolbar, page view and status bar.
+    window->AddChildView(mercury::ui::ChromeView::Create(browser_view_));
     window->SetTitle(L"MERCURY");
     window->Show();
   }

@@ -59,10 +59,10 @@ Adopt **CEF release branch `7871` (CEF 150 / Chromium 150 LTS)** as the initial 
 
 | Field | Value |
 |-------|-------|
-| Status | **PROPOSED** (pending milestone 2/3 implementation) |
-| Decision | React + TypeScript for the MERCURY browser chrome UI. |
-| Rationale | TypeScript safety, large ecosystem, design-system compatibility. |
-| Risk | Threading/interop complexity with CEF native layer; performance of React re-renders in browser chrome. Mitigation: memoized components, off-main-thread work. |
+| Status | **SUPERSEDED 2026-12-10** — stakeholder chose Native CEF Views for MERCURY's browser chrome. |
+| Previous decision | React + TypeScript for the MERCURY browser chrome UI. |
+| Rationale (old) | TypeScript safety, large ecosystem, design-system compatibility. |
+| Superseding rationale | Keep the browser lightweight; no separate frontend runtime for styling. Native Views composes the retro ASCII design with tokens and glyphs (see `docs/DESIGN.md` and `docs/VIEWS_STYLING_RESEARCH.md`). |
 
 ---
 
@@ -79,3 +79,5 @@ Adopt **CEF release branch `7871` (CEF 150 / Chromium 150 LTS)** as the initial 
 ## Change log for ADRs
 
 - 2026-12-07: ADR-0001 and ADR-0002 and ADR-0003 added from Milestone 1 research. All pending approval.
+- 2026-12-07: ADR-0001 accepted (CEF branch 7871 / CEF 150 LTS baseline).
+- 2026-12-10: ADR-0002 superseded — Native CEF Views chosen for browser chrome (ASCII/retro design system), no React/TS runtime.

@@ -38,6 +38,25 @@ All notable changes to the MERCURY engineering documentation and research delive
 
 - **Milestone 2 (Browser foundation) complete.** Milestone 3 (Interface and design system) is next.
 
+## [0.3.0] — 2026-12-10
+
+### Added
+
+- `docs/VIEWS_STYLING_RESEARCH.md` — CEF Views styling capability/limitation research.
+- `docs/DESIGN.md` — ASCII / retro-computing design system: color, type, spacing, component-state and glyph tokens.
+- `src/ui/` — modular native Views chrome: `theme`, `ChromeView`, `TabStripView`, `ToolbarView`, `StatusView`.
+- Navigation commands routed through `MercuryClient` (`GoBack`, `GoForward`, `Reload`, `StopLoad`, `LoadURL`) — UI/browser subsystem separation.
+- Screenshot verification: full chrome renders (brand, group marker, tabs, navigation, address, privacy/ad indicators, bookmarks/downloads/menu, status counters).
+
+### Fixed during validation
+
+- CEF assertion caused by invalid quoted multi-family font lists; valid `"Consolas, 12px"` tokens adopted.
+- Toolbar indicator clipping caused by a flexing address panel; address panel now has a fixed size.
+
+### Status
+
+- **Milestone 3 (Interface and design system) complete.** Milestone 4 (Tab and group management) is next.
+
 ## [Unreleased]
 
-- Pending: MERCURY C++ browser host, UI shell, and subsequent milestones.
+- Pending: tab lifecycle and persistent groups; subsequent milestones.

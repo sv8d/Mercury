@@ -4,10 +4,10 @@
 
 A standalone, speed-first, privacy-first Windows desktop browser built on Chromium.
 
-> **Status: Milestone 2 — Browser foundation COMPLETE (MERCURY host builds and runs).**
-> Architecture Decision ADR-0001 accepted: CEF release branch `7871` (CEF 150 / Chromium 150 LTS) is the browser-engine baseline.
-> Validated 2026-12-10: MERCURY's own C++ browser host (`mercury.exe`) builds and starts with a full Chromium multi-process topology; window title branded “MERCURY - Example Domain”.
-> Next: Milestone 3 — Interface and design system.
+> **Status: Milestone 3 — Interface and design system COMPLETE (Native CEF Views).**
+> Direction confirmed by stakeholder: Native CEF Views + ASCII / retro-computing design; no separate frontend runtime.
+> `mercury.exe` renders MERCURY's branded chrome: tab strip with group marker, toolbar with navigation/address/privacy/ads indicators/menu, and a status line.
+> Next: Milestone 4 — Tab and group management.
 
 ---
 
@@ -21,20 +21,18 @@ A standalone, speed-first, privacy-first Windows desktop browser built on Chromi
 
 Visual direction: minimalist, white-first, clean typography, restrained color, subtle borders/shadows, compact controls, minimal animations. Avoids decorative Roman imagery; only a subtle, abstract wing-inspired mark may be explored later.
 
-## 2. Current phase: Milestone 3 — Interface and design system (next)
+## 2. Current phase: Milestone 4 — Tab and group management (next)
 
-Milestone 2 (Browser foundation) is **complete** (2026-12-10).
+Milestone 3 (Interface and design system) is **complete** (2026-12-10).
 
-**Delivered in Milestone 2:**
+**Delivered in Milestone 3:**
 
-- Toolchain: MSVC 19.44 / 14.44.35207 at `X:\VSBuildTools`, Windows SDK 10.0.26100.0, CMake 4.4.4, Ninja 1.13.2.
-- CEF binary: `150.0.25+g326fdac+chromium-150.0.7871.290` (stable, branch `7871`), SHA1 verified.
-- CEF `cefsimple` baseline build: 220/220 steps, `BUILD_OK`.
-- **MERCURY host** (`src/app/`): CEF Views-based window, life span and display handlers, MERCURY-branded title, Windows entry point with sandbox and multi-process dispatch.
-- Build: `tools/build_mercury.bat` → `X:\mercury_build\Release\mercury.exe`; `MERCURY_BUILD_OK`.
-- Runtime: 6 processes (browser, 2 renderers, GPU, 2 utility); window title **“MERCURY - Example Domain”** after navigating to `example.com`. Test processes terminated.
+- `docs/VIEWS_STYLING_RESEARCH.md` — verified CEF Views capabilities and limitations (no `OnPaint`, strict font-list format, flex-width behavior).
+- `docs/DESIGN.md` — token system: charcoal/off-white/phosphor palette, monospace type scale, spacing, component states, ASCII glyph vocabulary.
+- `src/ui/` — modular chrome: `theme`, `ChromeView`, `TabStripView`, `ToolbarView`, `StatusView`; UI calls navigation commands only through `MercuryClient`.
+- Chrome verified in a screenshot: `[MERCURY] [G1] > [1] about:blank`, `[<][>][R][X]`, address field, `GO >`, `[SECURE] [ADS:0] [PRIV] [BM] [DL] [MENU]`, and `MERCURY // READY` / counters.
 
-**Next step:** build MERCURY's visual interface and design system (toolbar, tab strip, address bar) while keeping the browser runnable.
+**Next step:** real tab lifecycle and persistent tab groups.
 
 | # | Deliverable | Status |
 |---|-------------|--------|
