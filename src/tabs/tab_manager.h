@@ -9,6 +9,7 @@
 
 #include "include/cef_base.h"
 #include "include/cef_client.h"
+#include "include/cef_request_context.h"
 #include "include/views/cef_browser_view.h"
 
 class TabManager {
@@ -25,6 +26,7 @@ class TabManager {
     std::string title;
     std::string url;
     std::string group_id;
+    bool private_mode = false;
     bool browser_ready = false;
     CefRefPtr<CefClient> client;
     CefRefPtr<CefBrowserView> view;
@@ -47,7 +49,8 @@ class TabManager {
   CefRefPtr<CefClient> ActiveClient();
 
   int CreateTab(const std::string& url,
-                const std::string& group_id = std::string());
+                const std::string& group_id = std::string(),
+                bool private_mode = false);
   void CloseTab(int id);
   void ActivateTab(int id);
   void SetTitle(int id, const std::string& title);

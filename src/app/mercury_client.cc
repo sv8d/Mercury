@@ -15,15 +15,42 @@
 #include "include/wrapper/cef_helpers.h"
 #include "src/adblock/adblock_service.h"
 #include "src/history/history_service.h"
+#include "src/privacy/privacy_engine.h"
 #include "src/tabs/tab_manager.h"
 
 namespace {
 
-// Network-level ad/tracker blocking: called on the CEF IO thread per request.
+// Blocks cookies for cross-site sub-resource requests.
+class ThirdPartyCookieFilter : public CefCookieAccessFilter {
+ public:
+  bool CanSendCookie(CefRefPtr<CefBrowser> /*browser*/,
+                     CefRefPtr<CefFrame> /*frame*/,
+                     CefRefPtr<CefRequest> /*request*/,
+                     const CefCookie& /*cookie*/) override {
+    return false;
+  }
+
+  bool CanSaveCookie(CefRefPtr<CefBrowser> /*browser*/,
+                     CefRefPtr<CefFrame> /*frame*/,
+                     CefRefPtr<CefRequest> /*request*/,
+                     CefRefPtr<CefResponse> /*response*/,
+                     const CefCookie& /*cookie*/) override {
+    return false;
+  }
+
+ private:
+  IMPLEMENT_REFCOUNTING(ThirdPartyCookieFilter);
+};
+
+// Network-level ad/tracker blocking and cookie policy: called on the CEF IO
+// thread per request.
 class MercuryResourceRequestHandler : public CefResourceRequestHandler {
  public:
-  MercuryResourceRequestHandler(std::string page_url, std::string initiator)
-      : page_url_(std::move(page_url)), initiator_(std::move(initiator)) {}
+  MercuryResourceRequestHandler(std::string page_url, std::string initiator,
+                                bool main_frame_navigation)
+      : page_url_(std::move(page_url)),
+        initiator_(std::move(initiator)),
+        main_frame_navigation_(main_frame_navigation) {}
 
   ReturnValue OnBeforeResourceLoad(CefRefPtr<CefBrowser> /*browser*/,
                                    CefRefPtr<CefFrame> /*frame*/,
@@ -36,9 +63,30 @@ class MercuryResourceRequestHandler : public CefResourceRequestHandler {
     return decision.blocked ? RV_CANCEL : RV_CONTINUE;
   }
 
+  CefRefPtr<CefCookieAccessFilter> GetCookieAccessFilter(
+      CefRefPtr<CefBrowser> /*browser*/,
+      CefRefPtr<CefFrame> /*frame*/,
+      CefRefPtr<CefRequest> request) override {
+    using mercury::privacy::PrivacyEngine;
+    if (!PrivacyEngine::Instance().block_third_party_cookies() ||
+        main_frame_navigation_) {
+      // Top-level navigations are first-party for their destination.
+      return nullptr;
+    }
+    const std::string request_host =
+        PrivacyEngine::HostOf(request->GetURL().ToString());
+    const std::string page_host = PrivacyEngine::HostOf(page_url_);
+    if (request_host.empty() || page_host.empty() ||
+        PrivacyEngine::IsSameSite(request_host, page_host)) {
+      return nullptr;
+    }
+    return new ThirdPartyCookieFilter();
+  }
+
  private:
   const std::string page_url_;
   const std::string initiator_;
+  const bool main_frame_navigation_;
 
   IMPLEMENT_REFCOUNTING(MercuryResourceRequestHandler);
 };
@@ -90,9 +138,9 @@ bool MercuryClient::DoClose(CefRefPtr<CefBrowser> /*browser*/) {
 
 CefRefPtr<CefResourceRequestHandler> MercuryClient::GetResourceRequestHandler(
     CefRefPtr<CefBrowser> browser,
-    CefRefPtr<CefFrame> /*frame*/,
+    CefRefPtr<CefFrame> frame,
     CefRefPtr<CefRequest> /*request*/,
-    bool /*is_navigation*/,
+    bool is_navigation,
     bool /*is_download*/,
     const CefString& request_initiator,
     bool& /*disable_default_handling*/) {
@@ -100,8 +148,10 @@ CefRefPtr<CefResourceRequestHandler> MercuryClient::GetResourceRequestHandler(
   if (browser && browser->GetMainFrame()) {
     page_url = browser->GetMainFrame()->GetURL().ToString();
   }
-  return new MercuryResourceRequestHandler(page_url,
-                                           request_initiator.ToString());
+  const bool main_frame_navigation =
+      is_navigation && frame && frame->IsMain();
+  return new MercuryResourceRequestHandler(
+      page_url, request_initiator.ToString(), main_frame_navigation);
 }
 
 void MercuryClient::OnLoadEnd(CefRefPtr<CefBrowser> /*browser*/,
@@ -111,6 +161,13 @@ void MercuryClient::OnLoadEnd(CefRefPtr<CefBrowser> /*browser*/,
   if (!frame || !frame->IsMain()) {
     return;
   }
+
+  // HTTPS-first succeeded: no fallback needed for this URL.
+  https_fallback_.erase(frame->GetURL().ToString());
+
+  // Keep the address bar and session in sync with the actual page URL
+  // (after upgrades and redirects).
+  TabManager::Instance().SetURL(tab_id_, frame->GetURL().ToString());
 
   // Record this navigation subject to history rules and pause state.
   std::string title;
@@ -184,4 +241,103 @@ void MercuryClient::StopLoad() {
   if (browser_) {
     browser_->StopLoad();
   }
+}
+
+bool MercuryClient::OnBeforeBrowse(CefRefPtr<CefBrowser> /*browser*/,
+                                   CefRefPtr<CefFrame> frame,
+                                   CefRefPtr<CefRequest> request,
+                                   bool /*user_gesture*/,
+                                   bool is_redirect) {
+  CEF_REQUIRE_UI_THREAD();
+  using mercury::privacy::PrivacyEngine;
+  if (!PrivacyEngine::Instance().https_first() || is_redirect || !frame ||
+      !frame->IsMain()) {
+    return false;
+  }
+  const std::string url = request->GetURL().ToString();
+  if (allow_plain_http_.erase(url) > 0) {
+    return false;  // One-shot retry over http after a failed upgrade.
+  }
+  if (url.rfind("http://", 0) != 0) {
+    return false;
+  }
+  const std::string https_url = "https://" + url.substr(7);
+  https_fallback_[https_url] = url;
+  frame->LoadURL(https_url);
+  return true;  // Cancel the original http navigation.
+}
+
+void MercuryClient::OnLoadError(CefRefPtr<CefBrowser> /*browser*/,
+                                CefRefPtr<CefFrame> frame,
+                                ErrorCode /*error_code*/,
+                                const CefString& /*error_text*/,
+                                const CefString& failed_url) {
+  CEF_REQUIRE_UI_THREAD();
+  if (!frame || !frame->IsMain()) {
+    return;
+  }
+  auto it = https_fallback_.find(failed_url.ToString());
+  if (it != https_fallback_.end()) {
+    const std::string fallback = it->second;
+    https_fallback_.erase(it);
+    allow_plain_http_.insert(fallback);  // Do not upgrade this retry.
+    frame->LoadURL(fallback);  // HTTPS-first failed: retry plain http once.
+  }
+}
+
+bool MercuryClient::OnRequestMediaAccessPermission(
+    CefRefPtr<CefBrowser> /*browser*/,
+    CefRefPtr<CefFrame> /*frame*/,
+    const CefString& requesting_origin,
+    uint32_t requested_permissions,
+    CefRefPtr<CefMediaAccessCallback> callback) {
+  using mercury::privacy::PrivacyEngine;
+  const std::string origin = requesting_origin.ToString();
+  const PrivacyEngine& privacy = PrivacyEngine::Instance();
+
+  bool allowed = requested_permissions != CEF_MEDIA_PERMISSION_NONE;
+  if (requested_permissions & CEF_MEDIA_PERMISSION_DEVICE_AUDIO_CAPTURE) {
+    allowed = allowed && privacy.OriginAllowed(origin, "microphone");
+  }
+  if (requested_permissions & CEF_MEDIA_PERMISSION_DEVICE_VIDEO_CAPTURE) {
+    allowed = allowed && privacy.OriginAllowed(origin, "camera");
+  }
+  if (requested_permissions &
+      (CEF_MEDIA_PERMISSION_DESKTOP_AUDIO_CAPTURE |
+       CEF_MEDIA_PERMISSION_DESKTOP_VIDEO_CAPTURE)) {
+    allowed = allowed && privacy.OriginAllowed(origin, "screen");
+  }
+
+  if (allowed) {
+    callback->Continue(requested_permissions);
+  } else {
+    callback->Cancel();
+  }
+  return true;
+}
+
+bool MercuryClient::OnShowPermissionPrompt(
+    CefRefPtr<CefBrowser> /*browser*/,
+    uint64_t /*prompt_id*/,
+    const CefString& requesting_origin,
+    uint32_t requested_permissions,
+    CefRefPtr<CefPermissionPromptCallback> callback) {
+  using mercury::privacy::PrivacyEngine;
+  const std::string origin = requesting_origin.ToString();
+  const PrivacyEngine& privacy = PrivacyEngine::Instance();
+
+  // Deny by default: every requested permission must be allowed in policy.
+  bool allowed = requested_permissions != CEF_PERMISSION_TYPE_NONE;
+  uint32_t bit = 1;
+  while (bit != 0 && allowed) {
+    if (requested_permissions & bit) {
+      allowed = privacy.OriginAllowed(origin,
+                                      PrivacyEngine::PermissionName(bit));
+    }
+    bit <<= 1;
+  }
+
+  callback->Continue(allowed ? CEF_PERMISSION_RESULT_ACCEPT
+                             : CEF_PERMISSION_RESULT_DENY);
+  return true;
 }

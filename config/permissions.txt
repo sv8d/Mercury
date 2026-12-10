@@ -1,0 +1,7 @@
+# MERCURY site permission policy (user-editable).
+# Sensitive permissions are denied by default. Each line allows named
+# permissions for a host and its subdomains:
+#   <host> <permission> [permission ...]
+# Known names: camera, microphone, geolocation, notifications, clipboard,
+# midi, idle-detection, other
+# Example: meet.google.com camera microphone

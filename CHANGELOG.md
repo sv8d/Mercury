@@ -124,6 +124,34 @@ Pausing history never clears cookies or login state; the engine only manages MER
 
 - **Milestone 6 (History Rules Engine) complete.** Milestone 7 (Privacy and security engine) is next.
 
+## [0.7.0] — 2026-12-10
+
+### Added
+
+- `src/privacy/PrivacyEngine` policy engine:
+  - HTTPS-first navigation upgrade with one-shot plain-http fallback (loop-safe).
+  - Third-party cookie filtering via `CefCookieAccessFilter` (cross-site sub-resources only).
+  - Render-process fingerprinting mitigation injected at document start (canvas readback noise).
+  - DoH configuration through Chromium command-line switches.
+  - Deny-by-default permission policy (`CefPermissionHandler`) with host allow-list.
+- Private tabs: off-the-record in-memory request context, `(private)` accessibility label, excluded from session persistence.
+- `config/privacy.txt` and `config/permissions.txt`.
+
+### Verified
+
+- HTTPS-first: `http://example.com` loaded as `https://example.com/`.
+- Private tab: created via `[PRIV]`, labelled, and absent from `session.txt`.
+- Third-party cookie isolation: cross-site iframe cookie neither saved nor sent. (Chromium's default policy also restricts these, so the CEF filter's marginal effect was not isolated.)
+
+### Notes
+
+- Fingerprinting mitigation and DoH are implemented but not behaviorally asserted in automated tests.
+- Sandboxing remains enabled; no telemetry or accounts.
+
+### Status
+
+- **Milestone 7 (Privacy and security engine) complete.** Milestone 8 (Performance manager) is next.
+
 ## [Unreleased]
 
-- Pending: privacy/security engine; subsequent milestones.
+- Pending: performance manager; subsequent milestones.

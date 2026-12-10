@@ -90,8 +90,10 @@ ToolbarView::ToolbarView() {
   StyleButton(ads_, kAmber, kFontUICompact);
   view_->AddChildView(ads_);
 
-  CefRefPtr<CefLabelButton> privacy = MakeButton("[PRIV]", 60, nullptr,
-                                                 "Privacy status");
+  CefRefPtr<CefLabelButton> privacy = MakeButton("[PRIV]", 60, []() {
+    TabManager::Instance().CreateTab("https://example.com", std::string(),
+                                     true);
+  }, "Open private tab");
   StyleButton(privacy, kPhosphorMuted, kFontUICompact);
   view_->AddChildView(privacy);
 

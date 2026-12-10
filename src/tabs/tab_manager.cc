@@ -73,16 +73,24 @@ CefRefPtr<CefClient> TabManager::ActiveClient() {
   return tab ? tab->client : nullptr;
 }
 
-int TabManager::CreateTab(const std::string& url, const std::string& group_id) {
+int TabManager::CreateTab(const std::string& url, const std::string& group_id,
+                          bool private_mode) {
   Tab tab;
   tab.id = next_id_++;
   tab.url = url;
   tab.title = url;
   tab.group_id = group_id;
+  tab.private_mode = private_mode;
   tab.client = new MercuryClient(tab.id);
   CefBrowserSettings settings;
+  // Private tabs use an off-the-record, in-memory request context.
+  CefRefPtr<CefRequestContext> context;
+  if (private_mode) {
+    context = CefRequestContext::CreateContext(CefRequestContextSettings(),
+                                              nullptr);
+  }
   tab.view = CefBrowserView::CreateBrowserView(tab.client, url, settings,
-                                               nullptr, nullptr, nullptr);
+                                               nullptr, context, nullptr);
   tabs_.push_back(tab);
   active_id_ = tab.id;
   ShowActive();
@@ -290,6 +298,9 @@ void TabManager::Save() {
         << group.color << '|' << (group.collapsed ? 1 : 0) << '\n';
   }
   for (const Tab& tab : tabs_) {
+    if (tab.private_mode) {
+      continue;  // Private tabs are never persisted.
+    }
     out << kTabLine << '|' << tab.id << '|' << tab.group_id << '|'
         << tab.url << '|' << tab.title << '\n';
   }

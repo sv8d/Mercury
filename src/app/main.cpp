@@ -19,8 +19,12 @@ namespace {
 int RunMain(HINSTANCE h_instance, void* sandbox_info) {
   CefMainArgs main_args(h_instance);
 
+  // The app is shared with sub-processes so the render process can install
+  // fingerprinting mitigations (OnContextCreated).
+  CefRefPtr<MercuryApp> app(new MercuryApp());
+
   // Sub-processes (renderer, GPU, utility) exit here before browser init.
-  int exit_code = CefExecuteProcess(main_args, nullptr, sandbox_info);
+  int exit_code = CefExecuteProcess(main_args, app.get(), sandbox_info);
   if (exit_code >= 0) {
     return exit_code;
   }
@@ -29,8 +33,6 @@ int RunMain(HINSTANCE h_instance, void* sandbox_info) {
   if (!sandbox_info) {
     settings.no_sandbox = true;
   }
-
-  CefRefPtr<MercuryApp> app(new MercuryApp());
 
   if (!CefInitialize(main_args, settings, app.get(), sandbox_info)) {
     return CefGetExitCode();

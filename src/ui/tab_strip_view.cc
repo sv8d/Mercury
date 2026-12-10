@@ -33,10 +33,12 @@ void AddTabRow(CefRefPtr<CefPanel> host, const TabManager::Tab& tab,
                bool active, int width) {
   TabManager& manager = TabManager::Instance();
   const std::string marker = active ? "> " : "  ";
+  const std::string privacy = tab.private_mode ? "[P] " : "";
   CefRefPtr<CefLabelButton> label = MakeButton(
-      marker + "[" + std::to_string(tab.id) + "] " + tab.title, width,
+      marker + privacy + "[" + std::to_string(tab.id) + "] " + tab.title, width,
       [&manager, id = tab.id]() { manager.ActivateTab(id); },
-      "Activate tab " + std::to_string(tab.id));
+      "Activate tab " + std::to_string(tab.id) +
+          (tab.private_mode ? " (private)" : ""));
   StyleButton(label, active ? kPhosphor : kTextMuted, kFontUICompact);
   host->AddChildView(label);
 

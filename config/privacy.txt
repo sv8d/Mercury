@@ -1,0 +1,15 @@
+# MERCURY privacy configuration (user-editable).
+# Each line: <key> <value>
+
+# Upgrade top-level http:// navigations to https, falling back on failure.
+https_first on
+
+# Block cookies for cross-site sub-resource requests.
+block_third_party_cookies on
+
+# Inject canvas readback noise and trim high-entropy navigator values.
+fingerprint_mitigation on
+
+# DNS over HTTPS (applied through Chromium's DoH command-line switches).
+doh on
+doh_template https://cloudflare-dns.com/dns-query

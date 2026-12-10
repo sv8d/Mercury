@@ -10,6 +10,7 @@
 #include "include/wrapper/cef_helpers.h"
 #include "src/adblock/adblock_service.h"
 #include "src/history/history_service.h"
+#include "src/privacy/privacy_engine.h"
 #include "src/tabs/tab_manager.h"
 #include "src/ui/chrome_view.h"
 
@@ -74,4 +75,32 @@ void MercuryApp::OnContextInitialized() {
 
 CefRefPtr<CefClient> MercuryApp::GetDefaultClient() {
   return TabManager::Instance().ActiveClient();
+}
+
+void MercuryApp::OnBeforeCommandLineProcessing(
+    const CefString& /*process_type*/,
+    CefRefPtr<CefCommandLine> command_line) {
+  mercury::privacy::PrivacyEngine::Instance().Initialize(".");
+  const auto& privacy = mercury::privacy::PrivacyEngine::Instance();
+  if (privacy.doh_enabled() && !privacy.doh_template().empty()) {
+    // Chromium's DoH switches; ignored gracefully if unsupported.
+    command_line->AppendSwitchWithValue("dns-over-https-mode", "secure");
+    command_line->AppendSwitchWithValue("dns-over-https-templates",
+                                        privacy.doh_template());
+  }
+}
+
+void MercuryApp::OnContextCreated(CefRefPtr<CefBrowser> /*browser*/,
+                                  CefRefPtr<CefFrame> frame,
+                                  CefRefPtr<CefV8Context> /*context*/) {
+  // Runs in the render process for every frame.
+  if (!frame || !frame->IsMain()) {
+    return;
+  }
+  mercury::privacy::PrivacyEngine::Instance().Initialize(".");
+  if (!mercury::privacy::PrivacyEngine::Instance().fingerprint_mitigation()) {
+    return;
+  }
+  frame->ExecuteJavaScript(
+      mercury::privacy::PrivacyEngine::FingerprintScript(), "", 0);
 }
