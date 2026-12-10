@@ -1,7 +1,7 @@
 # MERCURY — Development Roadmap
 
 **Status:** Draft
-**Phase:** Milestone 3 — interface and design system (complete); Milestone 4 next
+**Phase:** Milestone 4 — tab and group management (complete); Milestone 5 next
 
 ---
 
@@ -12,7 +12,7 @@
 | 1 | Architecture research and validation | Deliver this documentation set; no code committed | ✅ Complete — approved 2026-12-07 (ADR-0001 accepted) |
 | 2 | Browser foundation | Minimal CEF host (C++), navigation, UI shell | ✅ Complete 2026-12-10 (MERCURY host builds and runs) |
 | 3 | Interface and design system | Visual language, components | ✅ Complete 2026-12-10 (native Views ASCII/retro chrome) |
-| 4 | Tab and group management | Groups, persistence | Working testable app |
+| 4 | Tab and group management | Groups, persistence | ✅ Complete 2026-12-10 (persistent groups + session restore) |
 | 5 | Ad and tracker blocking | Network + cosmetic + stats | Working testable app |
 | 6 | History Rules Engine | Pause/delete/rules | Working testable app |
 | 7 | Privacy and security engine | DoH, cookies, fingerprinting, permissions | Working testable app |
@@ -42,9 +42,11 @@
 - Modular `src/ui/` components; no frontend runtime introduced.
 - Screenshot-verified: all chrome controls visible, MERCURY branding applied.
 
-### Phase 3 — Tab and group management
+### Phase 3 — Tab and group management (complete)
 
-- Groups, persistence, close-group semantics.
+- `TabManager` with multi-tab lifecycle, grouped tabs, colors, collapse, group-level close preserving metadata.
+- Dynamic chrome rebuilds from browser-side state; session restored on restart.
+- Provisional text session format; SQLite migration tracked for Milestone 9.
 
 ### Phase 4 — Ad and tracker blocking
 

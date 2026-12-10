@@ -22,6 +22,8 @@ set(MERCURY_SOURCES
   src/app/mercury_app.cc
   src/app/mercury_client.h
   src/app/mercury_client.cc
+  src/tabs/tab_manager.h
+  src/tabs/tab_manager.cc
   src/ui/theme.h
   src/ui/theme.cc
   src/ui/chrome_view.h

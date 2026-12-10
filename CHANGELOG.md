@@ -57,6 +57,26 @@ All notable changes to the MERCURY engineering documentation and research delive
 
 - **Milestone 3 (Interface and design system) complete.** Milestone 4 (Tab and group management) is next.
 
+## [0.4.0] — 2026-12-10
+
+### Added
+
+- `src/tabs/TabManager` — browser-side tab lifecycle, persistent groups (name/color/collapse), active-tab routing and session save/load.
+- Per-tab `MercuryClient` instances; each tab owns one `CefBrowserView`, hidden/shown on activation.
+- Dynamic Views tab strip: new/activate/close tab, new group, group color cycling, collapse toggle, close-all-tabs-in-group (group metadata preserved).
+- Toolbar address/indicator synchronization with the active tab.
+- Provisional text-format session persistence (`session.txt`), pending Milestone 9 SQLite migration.
+
+### Verified
+
+- UI Automation invoked group/tab actions; `session.txt` confirmed group creation, grouped tabs, collapse flag, color change, and close-group-tabs preserving the group.
+- Restart test: groups/tabs restored with metadata.
+- Screenshot: active tab, group header/controls, `[INSECURE]` indicator and status counters render correctly.
+
+### Status
+
+- **Milestone 4 (Tab and group management) complete.** Milestone 5 (Ad and tracker blocking) is next.
+
 ## [Unreleased]
 
-- Pending: tab lifecycle and persistent groups; subsequent milestones.
+- Pending: ad/tracker blocking; subsequent milestones.

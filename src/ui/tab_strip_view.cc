@@ -1,68 +1,133 @@
-// MERCURY — Tab strip: retro terminal tabs and group markers.
+// MERCURY — ASCII tab strip: tabs, group headers, collapse and close actions.
 #include "src/ui/tab_strip_view.h"
 
 #include "include/views/cef_box_layout.h"
 #include "include/views/cef_panel.h"
+#include "src/tabs/tab_manager.h"
 #include "src/ui/theme.h"
 
 namespace mercury {
 namespace ui {
 
-CefRefPtr<CefPanel> TabStripView::Create() {
-  CefRefPtr<CefPanel> strip =
-      CefPanel::CreatePanel(new ChromeHeightDelegate(kTabHeight));
-  strip->SetBackgroundColor(kSurface);
+namespace {
 
+CefBoxLayoutSettings StripSettings() {
   CefBoxLayoutSettings settings;
   settings.horizontal = true;
-  settings.inside_border_insets = CefInsets(kSpaceS, kSpaceXS, kSpaceS,
-                                            kSpaceXS);
+  settings.inside_border_insets =
+      CefInsets(kSpaceS, kSpaceXS, kSpaceS, kSpaceXS);
   settings.between_child_spacing = kSpaceXS;
   settings.cross_axis_alignment = CEF_AXIS_ALIGNMENT_CENTER;
-  CefRefPtr<CefBoxLayout> layout = strip->SetToBoxLayout(settings);
+  return settings;
+}
 
-  // Brand mark.
-  CefRefPtr<CefLabelButton> brand = MakeButton("[MERCURY]", 110, nullptr,
-                                                "MERCURY browser");
-  StyleButton(brand, kPhosphor, kFontBrand);
-  strip->AddChildView(brand);
+void AddStatic(CefRefPtr<CefPanel> host, const std::string& text, int width,
+               cef_color_t color, const char* font) {
+  CefRefPtr<CefLabelButton> label =
+      MakeButton(text, width, nullptr, text);
+  StyleButton(label, color, font);
+  host->AddChildView(label);
+}
 
-  // Group indicator (persistent group metadata is Milestone 4).
-  CefRefPtr<CefLabelButton> group =
-      MakeButton("[G1]", 42, nullptr, "Tab group 1");
-  StyleButton(group, kPhosphorMuted, kFontUICompact);
-  strip->AddChildView(group);
+void AddTabRow(CefRefPtr<CefPanel> host, const TabManager::Tab& tab,
+               bool active, int width) {
+  TabManager& manager = TabManager::Instance();
+  const std::string marker = active ? "> " : "  ";
+  CefRefPtr<CefLabelButton> label = MakeButton(
+      marker + "[" + std::to_string(tab.id) + "] " + tab.title, width,
+      [&manager, id = tab.id]() { manager.ActivateTab(id); },
+      "Activate tab " + std::to_string(tab.id));
+  StyleButton(label, active ? kPhosphor : kTextMuted, kFontUICompact);
+  host->AddChildView(label);
 
-  // Active tab: phosphor border, raised surface, prompt marker.
-  CefRefPtr<CefPanel> active_tab = CefPanel::CreatePanel(nullptr);
-  active_tab->SetBackgroundColor(kPhosphor);
-  CefBoxLayoutSettings tab_settings;
-  tab_settings.horizontal = true;
-  tab_settings.inside_border_insets = CefInsets(kBorderPx, kBorderPx,
-                                                kBorderPx, kBorderPx);
-  active_tab->SetToBoxLayout(tab_settings);
-  CefRefPtr<CefLabelButton> active_label =
-      MakeButton("> [1] about:blank", 220, nullptr, "Active tab");
-  StyleButton(active_label, kPhosphor, kFontUICompact);
-  active_label->SetBackgroundColor(kSurfaceRaised);
-  active_tab->AddChildView(active_label);
-  layout->SetFlexForView(active_tab, 1);
-  strip->AddChildView(active_tab);
+  CefRefPtr<CefLabelButton> close = MakeButton(
+      "[x]", 30,
+      [&manager, id = tab.id]() { manager.CloseTab(id); },
+      "Close tab " + std::to_string(tab.id));
+  StyleButton(close, kAmber, kFontUICompact);
+  host->AddChildView(close);
+}
 
-  // Inactive tab.
-  CefRefPtr<CefLabelButton> inactive =
-      MakeButton("[2] +", 60, nullptr, "New tab placeholder");
-  StyleButton(inactive, kTextMuted, kFontUICompact);
-  strip->AddChildView(inactive);
+}  // namespace
 
-  // New tab control.
-  CefRefPtr<CefLabelButton> add_tab =
-      MakeButton("[+]", static_cast<int>(kButtonWidth * 1.5), nullptr,
-                 "New tab");
+TabStripView::TabStripView() {
+  view_ = CefPanel::CreatePanel(new ChromeHeightDelegate(kTabHeight));
+  view_->SetBackgroundColor(kSurface);
+  view_->SetToBoxLayout(StripSettings());
+  Rebuild();
+}
+
+void TabStripView::Rebuild() {
+  if (!view_) {
+    return;
+  }
+  view_->RemoveAllChildViews();
+  view_->SetToBoxLayout(StripSettings());
+
+  AddStatic(view_, "[MERCURY]", 110, kPhosphor, kFontBrand);
+
+  TabManager& manager = TabManager::Instance();
+
+  // Ungrouped tabs first.
+  for (const TabManager::Tab& tab : manager.tabs()) {
+    if (!tab.group_id.empty()) {
+      continue;
+    }
+    AddTabRow(view_, tab, tab.id == manager.active_id(), 180);
+  }
+
+  // Groups preserve identity/color/collapse state across tab closure.
+  for (const TabManager::Group& group : manager.groups()) {
+    const std::string collapse = group.collapsed ? "[+] " : "[-] ";
+    CefRefPtr<CefLabelButton> header = MakeButton(
+        collapse + group.name, 92,
+        [&manager, id = group.id]() { manager.ToggleGroup(id); },
+        "Toggle group " + group.name);
+    StyleButton(header, static_cast<cef_color_t>(group.color), kFontUICompact);
+    view_->AddChildView(header);
+
+    CefRefPtr<CefLabelButton> color = MakeButton(
+        "[C]", 30,
+        [&manager, id = group.id]() { manager.CycleGroupColor(id); },
+        "Change group color");
+    StyleButton(color, kTextMuted, kFontUICompact);
+    view_->AddChildView(color);
+
+    CefRefPtr<CefLabelButton> close = MakeButton(
+        "[xG]", 40,
+        [&manager, id = group.id]() { manager.CloseGroupTabs(id); },
+        "Close all tabs in group (keeps group)");
+    StyleButton(close, kAmber, kFontUICompact);
+    view_->AddChildView(close);
+
+    if (group.collapsed) {
+      continue;
+    }
+    for (const TabManager::Tab& tab : manager.tabs()) {
+      if (tab.group_id != group.id) {
+        continue;
+      }
+      AddTabRow(view_, tab, tab.id == manager.active_id(), 150);
+    }
+  }
+
+  // New tab and new group controls.
+  CefRefPtr<CefLabelButton> add_tab = MakeButton(
+      "[+]", static_cast<int>(kButtonWidth * 1.5), []() {
+        const auto& groups = TabManager::Instance().groups();
+        const std::string group_id =
+            groups.empty() ? std::string() : groups.back().id;
+        TabManager::Instance().CreateTab("https://example.com", group_id);
+      }, "New tab");
   StyleButton(add_tab, kPhosphorMuted, kFontUI);
-  strip->AddChildView(add_tab);
+  view_->AddChildView(add_tab);
 
-  return strip;
+  CefRefPtr<CefLabelButton> add_group = MakeButton(
+      "[G+]", 48,
+      []() { TabManager::Instance().CreateGroup("GROUP", kPhosphorMuted); },
+      "New tab group");
+  StyleButton(add_group, kPhosphorMuted, kFontUICompact);
+  view_->AddChildView(add_group);
 }
 
 }  // namespace ui

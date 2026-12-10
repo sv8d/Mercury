@@ -1,0 +1,81 @@
+// MERCURY — Tab and persistent group management (Milestone 4).
+// Browser-side subsystem; the UI only observes and issues commands.
+#ifndef MERCURY_TABS_TAB_MANAGER_H_
+#define MERCURY_TABS_TAB_MANAGER_H_
+
+#include <functional>
+#include <string>
+#include <vector>
+
+#include "include/cef_base.h"
+#include "include/cef_client.h"
+#include "include/views/cef_browser_view.h"
+
+class TabManager {
+ public:
+  struct Group {
+    std::string id;
+    std::string name;
+    unsigned int color = 0xFF7CFF9B;
+    bool collapsed = false;
+  };
+
+  struct Tab {
+    int id = 0;
+    std::string title;
+    std::string url;
+    std::string group_id;
+    bool browser_ready = false;
+    CefRefPtr<CefClient> client;
+    CefRefPtr<CefBrowserView> view;
+  };
+
+  using ChangeCallback = std::function<void()>;
+
+  static TabManager& Instance();
+
+  // Loads persisted groups/tabs and creates their browser views.
+  void Initialize(const std::string& session_file,
+                  const std::string& fallback_url);
+
+  void SetOnChanged(ChangeCallback callback);
+  std::vector<Tab>& tabs() { return tabs_; }
+  std::vector<Group>& groups() { return groups_; }
+  Tab* Find(int id);
+  Group* FindGroup(const std::string& id);
+  int active_id() const { return active_id_; }
+  CefRefPtr<CefClient> ActiveClient();
+
+  int CreateTab(const std::string& url,
+                const std::string& group_id = std::string());
+  void CloseTab(int id);
+  void ActivateTab(int id);
+  void SetTitle(int id, const std::string& title);
+  void SetURL(int id, const std::string& url);
+
+  std::string CreateGroup(const std::string& name, unsigned int color);
+  void RenameGroup(const std::string& id, const std::string& name);
+  void CycleGroupColor(const std::string& id);
+  void ToggleGroup(const std::string& id);
+  // Closes all tabs in the group but preserves the group's identity/metadata.
+  void CloseGroupTabs(const std::string& id);
+
+  void BindBrowser(int id);
+  void OnBrowserClosing(int id);
+
+ private:
+  TabManager() = default;
+  void Load(const std::string& session_file);
+  void Save();
+  void Notify();
+  void ShowActive();
+
+  std::vector<Tab> tabs_;
+  std::vector<Group> groups_;
+  int active_id_ = 0;
+  int next_id_ = 1;
+  std::string session_file_;
+  ChangeCallback on_changed_;
+};
+
+#endif  // MERCURY_TABS_TAB_MANAGER_H_

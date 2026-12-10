@@ -1,4 +1,4 @@
-// MERCURY — Tab strip with persistent group indicators (Milestone 3 UI).
+// MERCURY — Dynamic tab strip with persistent groups (Milestone 4 UI).
 #ifndef MERCURY_UI_TAB_STRIP_VIEW_H_
 #define MERCURY_UI_TAB_STRIP_VIEW_H_
 
@@ -10,8 +10,15 @@ namespace ui {
 
 class TabStripView {
  public:
-  // Creates the compact tab strip panel. Tab/group logic arrives in Milestone 4.
-  static CefRefPtr<CefPanel> Create();
+  TabStripView();
+
+  CefRefPtr<CefPanel> view() const { return view_; }
+
+  // Rebuilds tab/group controls from TabManager state.
+  void Rebuild();
+
+ private:
+  CefRefPtr<CefPanel> view_;
 };
 
 }  // namespace ui

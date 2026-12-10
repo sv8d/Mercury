@@ -1,104 +1,123 @@
 // MERCURY — ASCII toolbar: navigation, address field, indicators, menu.
 #include "src/ui/toolbar_view.h"
 
+#include <functional>
+
 #include "include/views/cef_box_layout.h"
-#include "include/views/cef_label_button.h"
 #include "include/views/cef_panel.h"
-#include "include/views/cef_textfield.h"
 #include "src/app/mercury_client.h"
+#include "src/tabs/tab_manager.h"
 #include "src/ui/theme.h"
 
 namespace mercury {
 namespace ui {
 
-CefRefPtr<CefPanel> ToolbarView::Create() {
-  CefRefPtr<CefPanel> toolbar =
-      CefPanel::CreatePanel(new ChromeHeightDelegate(kToolbarHeight));
-  toolbar->SetBackgroundColor(kSurface);
+namespace {
+
+using NavCallback = std::function<void(MercuryClient*)>;
+
+MercuryClient* ActiveClient() {
+  return static_cast<MercuryClient*>(
+      TabManager::Instance().ActiveClient().get());
+}
+
+CefRefPtr<CefLabelButton> NavButton(const std::string& glyph,
+                                    const std::string& name,
+                                    NavCallback callback) {
+  CefRefPtr<CefLabelButton> button = MakeButton(
+      glyph, kButtonWidth, [callback]() {
+        MercuryClient* client = ActiveClient();
+        if (client) {
+          callback(client);
+        }
+      }, name);
+  return button;
+}
+
+}  // namespace
+
+ToolbarView::ToolbarView() {
+  view_ = CefPanel::CreatePanel(new ChromeHeightDelegate(kToolbarHeight));
+  view_->SetBackgroundColor(kSurface);
 
   CefBoxLayoutSettings settings;
   settings.horizontal = true;
   settings.inside_border_insets = CefInsets(kSpaceM, kSpaceS, kSpaceS, kSpaceS);
   settings.between_child_spacing = kSpaceXS;
   settings.cross_axis_alignment = CEF_AXIS_ALIGNMENT_CENTER;
-  CefRefPtr<CefBoxLayout> layout = toolbar->SetToBoxLayout(settings);
+  CefRefPtr<CefBoxLayout> layout = view_->SetToBoxLayout(settings);
 
-  MercuryClient* client = MercuryClient::GetInstance();
+  view_->AddChildView(NavButton("[<]", "Back",
+      [](MercuryClient* c) { c->GoBack(); }));
+  view_->AddChildView(NavButton("[>]", "Forward",
+      [](MercuryClient* c) { c->GoForward(); }));
+  view_->AddChildView(NavButton("[R]", "Reload",
+      [](MercuryClient* c) { c->Reload(); }));
+  view_->AddChildView(NavButton("[X]", "Stop loading",
+      [](MercuryClient* c) { c->StopLoad(); }));
 
-  // Navigation controls: ASCII command glyphs.
-  CefRefPtr<CefLabelButton> back = MakeButton("[<]", kButtonWidth,
-      [client]() { if (client) client->GoBack(); }, "Back");
-  CefRefPtr<CefLabelButton> forward = MakeButton("[>]", kButtonWidth,
-      [client]() { if (client) client->GoForward(); }, "Forward");
-  CefRefPtr<CefLabelButton> reload = MakeButton("[R]", kButtonWidth,
-      [client]() { if (client) client->Reload(); }, "Reload");
-  CefRefPtr<CefLabelButton> stop = MakeButton("[X]", kButtonWidth,
-      [client]() { if (client) client->StopLoad(); }, "Stop loading");
-  toolbar->AddChildView(back);
-  toolbar->AddChildView(forward);
-  toolbar->AddChildView(reload);
-  toolbar->AddChildView(stop);
-
-  // Address field inside a 1px phosphor border.
   CefRefPtr<CefPanel> address_border =
       CefPanel::CreatePanel(new FixedSizeDelegate(560, kToolbarHeight));
   address_border->SetBackgroundColor(kPhosphorMuted);
   CefBoxLayoutSettings address_settings;
   address_settings.horizontal = true;
-  address_settings.inside_border_insets = CefInsets(kBorderPx, kBorderPx,
-                                                    kBorderPx, kBorderPx);
+  address_settings.inside_border_insets =
+      CefInsets(kBorderPx, kBorderPx, kBorderPx, kBorderPx);
   address_border->SetToBoxLayout(address_settings);
 
-  CefRefPtr<CefTextfield> address = CefTextfield::CreateTextfield(nullptr);
-  address->SetBackgroundColor(kBackground);
-  address->SetFontList(kFontAddress);
-  address->SetText("https://example.com");
-  // CEF 150 removed SetTextColor(); an empty CefRange applies to all text.
-  address->ApplyTextColor(kPhosphor, CefRange());
-  address->SetAccessibleName("Address and search bar");
-  address_border->AddChildView(address);
-  address_border->GetLayout()->AsBoxLayout()->SetFlexForView(address, 1);
-  toolbar->AddChildView(address_border);
+  address_ = CefTextfield::CreateTextfield(nullptr);
+  address_->SetBackgroundColor(kBackground);
+  address_->SetFontList(kFontAddress);
+  address_->SetAccessibleName("Address and search bar");
+  address_border->AddChildView(address_);
+  address_border->GetLayout()->AsBoxLayout()->SetFlexForView(address_, 1);
+  view_->AddChildView(address_border);
 
-  // GO button: submits the address field (Enter-key delegate is unavailable
-  // in the public Views API — see VIEWS_STYLING_RESEARCH.md).
-  CefRefPtr<CefLabelButton> go = MakeButton("GO >", 52,
-      [client, address]() {
-        if (client) {
-          client->LoadURL(address->GetText().ToString());
-        }
-      }, "Go to address");
+  CefRefPtr<CefLabelButton> go = MakeButton("GO >", 52, [this]() {
+    MercuryClient* client = ActiveClient();
+    if (client) {
+      client->LoadURL(address_->GetText().ToString());
+    }
+  }, "Go to address");
   StyleButton(go, kPhosphor, kFontUICompact);
-  toolbar->AddChildView(go);
+  view_->AddChildView(go);
 
-  // Privacy / blocking indicators (values arrive in Milestones 5-7).
-  CefRefPtr<CefLabelButton> secure = MakeButton("[SECURE]", 80, nullptr,
-                                                 "Connection is secure");
-  StyleButton(secure, kPhosphor, kFontUICompact);
-  toolbar->AddChildView(secure);
+  secure_ = MakeButton("[SECURE]", 80, nullptr, "Connection is secure");
+  StyleButton(secure_, kPhosphor, kFontUICompact);
+  view_->AddChildView(secure_);
 
-  CefRefPtr<CefLabelButton> ads = MakeButton("[ADS:0]", 72, nullptr,
-                                             "Blocked ads counter");
-  StyleButton(ads, kAmber, kFontUICompact);
-  toolbar->AddChildView(ads);
+  ads_ = MakeButton("[ADS:0]", 72, nullptr, "Blocked ads counter");
+  StyleButton(ads_, kAmber, kFontUICompact);
+  view_->AddChildView(ads_);
 
   CefRefPtr<CefLabelButton> privacy = MakeButton("[PRIV]", 60, nullptr,
                                                  "Privacy status");
   StyleButton(privacy, kPhosphorMuted, kFontUICompact);
-  toolbar->AddChildView(privacy);
+  view_->AddChildView(privacy);
 
-  // Bookmarks, downloads, browser menu.
   CefRefPtr<CefLabelButton> bookmarks = MakeButton("[BM]", 44, nullptr,
                                                    "Bookmarks");
   CefRefPtr<CefLabelButton> downloads = MakeButton("[DL]", 44, nullptr,
                                                    "Downloads");
   CefRefPtr<CefLabelButton> menu = MakeButton("[MENU]", 66, nullptr,
                                               "Browser menu");
-  toolbar->AddChildView(bookmarks);
-  toolbar->AddChildView(downloads);
-  toolbar->AddChildView(menu);
+  view_->AddChildView(bookmarks);
+  view_->AddChildView(downloads);
+  view_->AddChildView(menu);
 
-  return toolbar;
+  Sync();
+}
+
+void ToolbarView::Sync() {
+  TabManager::Tab* tab = TabManager::Instance().Find(
+      TabManager::Instance().active_id());
+  const std::string url = tab ? tab->url : "about:blank";
+  address_->SetText(url);
+  address_->ApplyTextColor(kPhosphor, CefRange());
+
+  const bool secure = url.rfind("https://", 0) == 0;
+  secure_->SetText(secure ? "[SECURE]" : "[INSECURE]");
+  StyleButton(secure_, secure ? kPhosphor : kDanger, kFontUICompact);
 }
 
 }  // namespace ui

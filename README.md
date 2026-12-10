@@ -4,10 +4,9 @@
 
 A standalone, speed-first, privacy-first Windows desktop browser built on Chromium.
 
-> **Status: Milestone 3 — Interface and design system COMPLETE (Native CEF Views).**
-> Direction confirmed by stakeholder: Native CEF Views + ASCII / retro-computing design; no separate frontend runtime.
-> `mercury.exe` renders MERCURY's branded chrome: tab strip with group marker, toolbar with navigation/address/privacy/ads indicators/menu, and a status line.
-> Next: Milestone 4 — Tab and group management.
+> **Status: Milestone 4 — Tab and group management COMPLETE.**
+> Native Views ASCII/retro chrome with real tab lifecycle, persistent custom groups (name/color/collapse), group-level close that preserves group identity, and session restore.
+> Next: Milestone 5 — Ad and tracker blocking.
 
 ---
 
@@ -21,18 +20,19 @@ A standalone, speed-first, privacy-first Windows desktop browser built on Chromi
 
 Visual direction: minimalist, white-first, clean typography, restrained color, subtle borders/shadows, compact controls, minimal animations. Avoids decorative Roman imagery; only a subtle, abstract wing-inspired mark may be explored later.
 
-## 2. Current phase: Milestone 4 — Tab and group management (next)
+## 2. Current phase: Milestone 5 — Ad and tracker blocking (next)
 
-Milestone 3 (Interface and design system) is **complete** (2026-12-10).
+Milestone 4 (Tab and group management) is **complete** (2026-12-10).
 
-**Delivered in Milestone 3:**
+**Delivered in Milestone 4:**
 
-- `docs/VIEWS_STYLING_RESEARCH.md` — verified CEF Views capabilities and limitations (no `OnPaint`, strict font-list format, flex-width behavior).
-- `docs/DESIGN.md` — token system: charcoal/off-white/phosphor palette, monospace type scale, spacing, component states, ASCII glyph vocabulary.
-- `src/ui/` — modular chrome: `theme`, `ChromeView`, `TabStripView`, `ToolbarView`, `StatusView`; UI calls navigation commands only through `MercuryClient`.
-- Chrome verified in a screenshot: `[MERCURY] [G1] > [1] about:blank`, `[<][>][R][X]`, address field, `GO >`, `[SECURE] [ADS:0] [PRIV] [BM] [DL] [MENU]`, and `MERCURY // READY` / counters.
+- Browser-side `TabManager` (`src/tabs/`) owns tab lifecycle, groups, session persistence and active-tab navigation routing.
+- Dynamic `TabStripView`: create/activate/close tabs, create groups, cycle group color, collapse/expand, and close all group tabs **without deleting the group**.
+- Multi-tab CEF Views: one `CefBrowserView` per tab, hidden/shown on activation; per-tab `MercuryClient`.
+- Session file (`session.txt`) restores groups (with color/collapse metadata) and tabs on restart. Provisional text format pending Milestone 9 SQLite migration.
+- Verified via UI Automation and screenshot: group creation, grouped tabs, collapse/expand, color change, close-group-tabs preserving the group, and restore after restart.
 
-**Next step:** real tab lifecycle and persistent tab groups.
+**Next step:** network-level ad/tracker blocking with statistics and per-site exceptions.
 
 | # | Deliverable | Status |
 |---|-------------|--------|

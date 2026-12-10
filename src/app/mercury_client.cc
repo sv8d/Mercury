@@ -1,104 +1,94 @@
-// MERCURY — Browser foundation
-// Per-browser callback implementation.
-
+// MERCURY — Per-tab browser callback implementation.
 #include "src/app/mercury_client.h"
 
 #include "include/cef_app.h"
 #include "include/views/cef_browser_view.h"
 #include "include/views/cef_window.h"
 #include "include/wrapper/cef_helpers.h"
+#include "src/tabs/tab_manager.h"
 
 namespace {
 
-MercuryClient* g_instance = nullptr;
+void SetWindowTitle(CefRefPtr<CefBrowser> browser, const std::string& title) {
+  CefRefPtr<CefBrowserView> view = CefBrowserView::GetForBrowser(browser);
+  if (!view) {
+    return;
+  }
+  CefRefPtr<CefWindow> window = view->GetWindow();
+  if (window) {
+    window->SetTitle("MERCURY - " + title);
+  }
+}
 
 }  // namespace
 
-MercuryClient::MercuryClient() {
-  g_instance = this;
-}
+MercuryClient::MercuryClient(int tab_id) : tab_id_(tab_id) {}
 
-MercuryClient::~MercuryClient() {
-  g_instance = nullptr;
-}
-
-// static
-MercuryClient* MercuryClient::GetInstance() {
-  return g_instance;
-}
+MercuryClient::~MercuryClient() = default;
 
 void MercuryClient::OnTitleChange(CefRefPtr<CefBrowser> browser,
                                   const CefString& title) {
   CEF_REQUIRE_UI_THREAD();
+  const std::string text = title.ToString();
+  TabManager::Instance().SetTitle(tab_id_, text);
+  SetWindowTitle(browser, text);
+}
 
-  // Brand the window title with MERCURY.
-  CefRefPtr<CefBrowserView> browser_view =
-      CefBrowserView::GetForBrowser(browser);
-  if (browser_view) {
-    CefRefPtr<CefWindow> window = browser_view->GetWindow();
-    if (window) {
-      window->SetTitle("MERCURY — " + title.ToString());
-    }
+void MercuryClient::OnAfterCreated(CefRefPtr<CefBrowser> browser) {
+  CEF_REQUIRE_UI_THREAD();
+  browser_ = browser;
+  TabManager::Instance().BindBrowser(tab_id_);
+}
+
+void MercuryClient::OnBeforeClose(CefRefPtr<CefBrowser> browser) {
+  CEF_REQUIRE_UI_THREAD();
+  TabManager::Instance().OnBrowserClosing(tab_id_);
+  browser_ = nullptr;
+  if (TabManager::Instance().tabs().empty()) {
+    CefQuitMessageLoop();
   }
+}
+
+bool MercuryClient::DoClose(CefRefPtr<CefBrowser> /*browser*/) {
+  CEF_REQUIRE_UI_THREAD();
+  return false;  // Closing is initiated by TabManager, not by the renderer.
 }
 
 void MercuryClient::LoadURL(const std::string& url) {
   CEF_REQUIRE_UI_THREAD();
-  if (browser_list_.empty()) {
-    return;
-  }
-  CefRefPtr<CefFrame> frame = browser_list_.front()->GetMainFrame();
-  if (frame) {
-    frame->LoadURL(url);
+  TabManager::Instance().SetURL(tab_id_, url);
+  if (browser_) {
+    CefRefPtr<CefFrame> frame = browser_->GetMainFrame();
+    if (frame) {
+      frame->LoadURL(url);
+    }
   }
 }
 
 void MercuryClient::GoBack() {
   CEF_REQUIRE_UI_THREAD();
-  if (!browser_list_.empty() && browser_list_.front()->CanGoBack()) {
-    browser_list_.front()->GoBack();
+  if (browser_ && browser_->CanGoBack()) {
+    browser_->GoBack();
   }
 }
 
 void MercuryClient::GoForward() {
   CEF_REQUIRE_UI_THREAD();
-  if (!browser_list_.empty() && browser_list_.front()->CanGoForward()) {
-    browser_list_.front()->GoForward();
+  if (browser_ && browser_->CanGoForward()) {
+    browser_->GoForward();
   }
 }
 
 void MercuryClient::Reload() {
   CEF_REQUIRE_UI_THREAD();
-  if (!browser_list_.empty()) {
-    browser_list_.front()->Reload();
+  if (browser_) {
+    browser_->Reload();
   }
 }
 
 void MercuryClient::StopLoad() {
   CEF_REQUIRE_UI_THREAD();
-  if (!browser_list_.empty()) {
-    browser_list_.front()->StopLoad();
-  }
-}
-
-void MercuryClient::OnAfterCreated(CefRefPtr<CefBrowser> browser) {
-  CEF_REQUIRE_UI_THREAD();
-  browser_list_.push_back(browser);
-}
-
-void MercuryClient::OnBeforeClose(CefRefPtr<CefBrowser> browser) {
-  CEF_REQUIRE_UI_THREAD();
-
-  for (BrowserList::iterator it = browser_list_.begin();
-       it != browser_list_.end(); ++it) {
-    if ((*it)->GetIdentifier() == browser->GetIdentifier()) {
-      browser_list_.erase(it);
-      break;
-    }
-  }
-
-  if (browser_list_.empty()) {
-    is_closing_ = true;
-    CefQuitMessageLoop();
+  if (browser_) {
+    browser_->StopLoad();
   }
 }

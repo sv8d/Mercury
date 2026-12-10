@@ -1,10 +1,9 @@
-// MERCURY — Browser foundation
-// Per-browser callbacks: life span and page-title display.
-
+// MERCURY — Per-tab browser callbacks (Milestone 4).
 #ifndef MERCURY_CLIENT_H_
 #define MERCURY_CLIENT_H_
 
 #include <list>
+#include <string>
 
 #include "include/cef_client.h"
 
@@ -12,10 +11,11 @@ class MercuryClient : public CefClient,
                       public CefDisplayHandler,
                       public CefLifeSpanHandler {
  public:
-  MercuryClient();
+  explicit MercuryClient(int tab_id);
   ~MercuryClient() override;
 
-  static MercuryClient* GetInstance();
+  int tab_id() const { return tab_id_; }
+  CefRefPtr<CefBrowser> browser() const { return browser_; }
 
   // CefClient:
   CefRefPtr<CefDisplayHandler> GetDisplayHandler() override { return this; }
@@ -28,8 +28,9 @@ class MercuryClient : public CefClient,
   // CefLifeSpanHandler:
   void OnAfterCreated(CefRefPtr<CefBrowser> browser) override;
   void OnBeforeClose(CefRefPtr<CefBrowser> browser) override;
+  bool DoClose(CefRefPtr<CefBrowser> browser) override;
 
-  // Navigation commands issued by the browser chrome (Milestone 3).
+  // Navigation commands issued by the browser chrome.
   void GoBack();
   void GoForward();
   void Reload();
@@ -37,9 +38,8 @@ class MercuryClient : public CefClient,
   void LoadURL(const std::string& url);
 
  private:
-  using BrowserList = std::list<CefRefPtr<CefBrowser>>;
-  BrowserList browser_list_;
-  bool is_closing_ = false;
+  const int tab_id_;
+  CefRefPtr<CefBrowser> browser_;
 
   IMPLEMENT_REFCOUNTING(MercuryClient);
 };
