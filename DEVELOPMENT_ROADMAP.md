@@ -1,7 +1,7 @@
 # MERCURY — Development Roadmap
 
 **Status:** Draft
-**Phase:** Milestone 2 — browser foundation (validation complete)
+**Phase:** Milestone 2 — browser foundation (complete); Milestone 3 next
 
 ---
 
@@ -10,7 +10,7 @@
 | # | Milestone | Focus | Gate |
 |---|-----------|-------|------|
 | 1 | Architecture research and validation | Deliver this documentation set; no code committed | ✅ Complete — approved 2026-12-07 (ADR-0001 accepted) |
-| 2 | Browser foundation | Minimal CEF host (C++), navigation, UI shell | 🟨 Engine/toolchain validated 2026-12-10; MERCURY host in progress |
+| 2 | Browser foundation | Minimal CEF host (C++), navigation, UI shell | ✅ Complete 2026-12-10 (MERCURY host builds and runs) |
 | 3 | Interface and design system | Visual language, components | Working testable app |
 | 4 | Tab and group management | Groups, persistence | Working testable app |
 | 5 | Ad and tracker blocking | Network + cosmetic + stats | Working testable app |
@@ -27,12 +27,13 @@
 
 - Environment assessment, engine comparison, recommendations, documentation. ✅ (this phase)
 
-### Phase 1 — Browser foundation (validation complete; integration pending)
+### Phase 1 — Browser foundation (complete)
 
 - CEF integration baseline: branch `7871` (CEF 150.0.25 / Chromium 150.0.7871.290). ✅
 - Toolchain: MSVC 14.44.35207 (`X:\VSBuildTools`), Windows SDK 10.0.26100.0, CMake 4.4.4, Ninja 1.13.2. ✅
 - `cefsimple` build + multi-process runtime smoke test. ✅ (2026-12-10)
-- Pending: MERCURY-specific C++ browser host, navigation, UI shell.
+- MERCURY C++ browser host (`src/app/`), CMake project, Windows manifests, build script. ✅
+- Runtime: 6-process topology, branded window title, successful navigation. ✅
 
 ### Phase 2 — Interface and design system
 

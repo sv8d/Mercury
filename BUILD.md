@@ -78,6 +78,17 @@ Result 2026-12-10: **220/220 build steps succeeded, `BUILD_OK`**. Warnings obser
 - Test processes terminated after validation.
 - This confirms CEF's multi-process topology is functional on the target machine.
 
+### MERCURY host build (Milestone 2 deliverable)
+
+```bat
+cmd.exe /c "X:\mercury\tools\build_mercury.bat"
+```
+
+- Output: `X:\mercury_build\Release\mercury.exe` (+ CEF runtime files copied next to it).
+- Build succeeded 2026-12-10: `MERCURY_BUILD_OK`, manifest embedded via `mt.exe`, LPAC ACLs applied for sandbox.
+- Run: `mercury.exe --url=https://example.com`.
+- Verified: 6-process topology; window title “MERCURY - Example Domain”.
+
 ## 7. Out of scope for Milestone 2
 
 - Ad-blocking logic (Milestone 5).
@@ -96,3 +107,4 @@ Result 2026-12-10: **220/220 build steps succeeded, `BUILD_OK`**. Warnings obser
 - 2026-12-07: Initial document created from Milestone 1 research.
 - 2026-12-07: Updated during Milestone 2 preparation — CMake 4.4.4, Ninja 1.13.2, Python 3.12 installed; VS 2022 BuildTools (VCTools) install attempted via winget 2026-12-07 (reported success, unverified).
 - 2026-12-10: Toolchain confirmed at `X:\VSBuildTools` (MSVC 14.44.35207). CEF 150.0.25 standard binary verified and extracted; `cefsimple` built (220/220) and runtime smoke test passed with multi-process topology. Validated setup/build commands documented.
+- 2026-12-10: MERCURY C++ host implemented (`src/app/`, `CMakeLists.txt`, manifests, `tools/build_mercury.bat`); build and runtime smoke test passed.

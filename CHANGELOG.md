@@ -30,10 +30,13 @@ All notable changes to the MERCURY engineering documentation and research delive
 - `cefsimple` built from the CEF binary distribution: 220/220 build steps, `BUILD_OK`.
 - Runtime smoke test: `cefsimple.exe` started with multi-process topology — browser, 2 renderers, GPU, 2 utility processes. Test processes terminated after validation.
 - Build helper script: `X:\cef\build_cefsimple.bat` (MSVC vcvars64 → CMake/Ninja → cefsimple).
+- **MERCURY browser host implemented** in `src/app/` (Windows entry point, `MercuryApp`, `MercuryClient`) with CEF Views window, life span/display handlers and MERCURY-branded title.
+- CMake project (`CMakeLists.txt`), Windows manifests, and `tools/build_mercury.bat`; build succeeded (`MERCURY_BUILD_OK`) at `X:\mercury_build\Release\mercury.exe`.
+- Runtime smoke test: 6 processes (browser, 2 renderers, GPU, 2 utility), window title "MERCURY - Example Domain" after navigating to `example.com`; test processes terminated.
 
 ### Status
 
-- Milestone 2 engine/toolchain validation complete; MERCURY-specific browser host integration is the next implementation step.
+- **Milestone 2 (Browser foundation) complete.** Milestone 3 (Interface and design system) is next.
 
 ## [Unreleased]
 
