@@ -24,6 +24,10 @@ set(MERCURY_SOURCES
   src/app/mercury_client.cc
   src/adblock/adblock_service.h
   src/adblock/adblock_service.cc
+  src/history/history_rules.h
+  src/history/history_rules.cc
+  src/history/history_service.h
+  src/history/history_service.cc
   src/tabs/tab_manager.h
   src/tabs/tab_manager.cc
   src/ui/theme.h

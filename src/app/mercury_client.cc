@@ -14,6 +14,7 @@
 #include "include/views/cef_window.h"
 #include "include/wrapper/cef_helpers.h"
 #include "src/adblock/adblock_service.h"
+#include "src/history/history_service.h"
 #include "src/tabs/tab_manager.h"
 
 namespace {
@@ -110,6 +111,16 @@ void MercuryClient::OnLoadEnd(CefRefPtr<CefBrowser> /*browser*/,
   if (!frame || !frame->IsMain()) {
     return;
   }
+
+  // Record this navigation subject to history rules and pause state.
+  std::string title;
+  TabManager::Tab* tab = TabManager::Instance().Find(tab_id_);
+  if (tab) {
+    title = tab->title;
+  }
+  mercury::history::HistoryService::Instance().RecordNavigation(
+      frame->GetURL().ToString(), title);
+
   const std::vector<std::string> selectors =
       mercury::adblock::AdBlockService::Instance().CosmeticSelectors(
           frame->GetURL().ToString());

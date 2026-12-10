@@ -9,6 +9,7 @@
 #include "include/views/cef_window.h"
 #include "include/wrapper/cef_helpers.h"
 #include "src/adblock/adblock_service.h"
+#include "src/history/history_service.h"
 #include "src/tabs/tab_manager.h"
 #include "src/ui/chrome_view.h"
 
@@ -61,6 +62,9 @@ void MercuryApp::OnContextInitialized() {
 
   // Built-in network-level ad/tracker blocking with optional user lists.
   mercury::adblock::AdBlockService::Instance().Initialize(".");
+
+  // MERCURY-owned history store and rules (never touches cookies).
+  mercury::history::HistoryService::Instance().Initialize(".");
 
   // TabManager owns tab lifecycle, groups and session persistence.
   TabManager::Instance().Initialize("session.txt", url);

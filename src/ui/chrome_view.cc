@@ -4,7 +4,7 @@
 #include "include/views/cef_fill_layout.h"
 #include "include/views/cef_box_layout.h"
 #include "src/tabs/tab_manager.h"
-#include "src/tabs/tab_manager.h"
+#include "src/history/history_service.h"
 #include "src/ui/status_view.h"
 #include "src/ui/theme.h"
 
@@ -54,6 +54,11 @@ ChromeView::ChromeView() {
         status_.SetStats(stats);
       });
   attached_to_adblock_ = true;
+
+  mercury::history::HistoryService::Instance().SetOnChanged([this]() {
+    status_.RefreshHistory();
+  });
+  attached_to_history_ = true;
   Refresh();
 }
 
@@ -63,6 +68,9 @@ ChromeView::~ChromeView() {
   }
   if (attached_to_adblock_) {
     mercury::adblock::AdBlockService::Instance().SetOnStatsChanged(nullptr);
+  }
+  if (attached_to_history_) {
+    mercury::history::HistoryService::Instance().SetOnChanged(nullptr);
   }
 }
 

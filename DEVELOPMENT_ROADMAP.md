@@ -1,7 +1,7 @@
 # MERCURY — Development Roadmap
 
 **Status:** Draft
-**Phase:** Milestone 5 — ad and tracker blocking (complete); Milestone 6 next
+**Phase:** Milestone 6 — history rules engine (complete); Milestone 7 next
 
 ---
 
@@ -14,7 +14,7 @@
 | 3 | Interface and design system | Visual language, components | ✅ Complete 2026-12-10 (native Views ASCII/retro chrome) |
 | 4 | Tab and group management | Groups, persistence | ✅ Complete 2026-12-10 (persistent groups + session restore) |
 | 5 | Ad and tracker blocking | Network + cosmetic + stats | ✅ Complete 2026-12-10 (RV_CANCEL network filtering, live counters) |
-| 6 | History Rules Engine | Pause/delete/rules | Working testable app |
+| 6 | History Rules Engine | Pause/delete/rules | ✅ Complete 2026-12-10 (own store, domain/path rules, pause controls) |
 | 7 | Privacy and security engine | DoH, cookies, fingerprinting, permissions | Working testable app |
 | 8 | Performance manager | Suspension, throttling, restore | Working testable app |
 | 9 | Database and session persistence | SQLite schema, sessions | Working testable app |
@@ -54,9 +54,12 @@
 - Browser-side request cancellation before renderer delivery; live UI counters.
 - Verified against a local test page with known ad/tracker domains.
 
-### Phase 5 — History Rules Engine
+### Phase 5 — History Rules Engine (complete)
 
-- History store, pause/auto-delete, domain/path rules.
+- MERCURY-owned history store with record/pause/temporary pause.
+- Domain/subdomain and path-prefix rules with block and auto-delete actions.
+- Status-bar controls; pause never touches cookies or logins.
+- Provisional text persistence pending Milestone 9 SQLite migration.
 
 ### Phase 6 — Privacy and security engine
 

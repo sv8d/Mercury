@@ -99,6 +99,31 @@ All notable changes to the MERCURY engineering documentation and research delive
 
 - **Milestone 5 (Ad and tracker blocking) complete.** Milestone 6 (History Rules Engine) is next.
 
+## [0.6.0] — 2026-12-10
+
+### Added
+
+- `src/history/` history rules engine:
+  - `RuleSet` with domain/subdomain matching, optional path-prefix rules and `block`/`autodelete` actions.
+  - `HistoryService` singleton: records main-frame navigations, permanent and temporary pause, auto-delete purge, per-domain clear, clear-all, entry cap and persistent state.
+- Status-bar history controls (`[HIST:ON]`, `[HIST:PAUSED]`, `[HIST:PAUSED 15m]`, `[HIST:15m]`, `[HIST:RESUME]`).
+- `history_rules.txt` user-editable rules format (`block`/`autodelete` + domain + path).
+
+### Verified
+
+- Recording writes entries with title/time.
+- Paused and blocked-rule navigations are not recorded; blocked counter increments.
+- Auto-delete rule removes existing entries for the matching site only.
+- Temporary pause persists `temp_until` and renders in the UI.
+
+### Privacy note
+
+Pausing history never clears cookies or login state; the engine only manages MERCURY's own history store.
+
+### Status
+
+- **Milestone 6 (History Rules Engine) complete.** Milestone 7 (Privacy and security engine) is next.
+
 ## [Unreleased]
 
-- Pending: history rules engine; subsequent milestones.
+- Pending: privacy/security engine; subsequent milestones.

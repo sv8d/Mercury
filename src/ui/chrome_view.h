@@ -29,6 +29,7 @@ class ChromeView {
   StatusView status_;
   bool attached_to_manager_ = false;
   bool attached_to_adblock_ = false;
+  bool attached_to_history_ = false;
 };
 
 }  // namespace ui

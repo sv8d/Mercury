@@ -4,9 +4,9 @@
 
 A standalone, speed-first, privacy-first Windows desktop browser built on Chromium.
 
-> **Status: Milestone 5 — Ad and tracker blocking COMPLETE (network-level).**
-> Requests are filtered in the browser process via `CefResourceRequestHandler::OnBeforeResourceLoad` (`RV_CANCEL`), with built-in ad/tracker rules, user-editable filter lists, per-site exceptions, malicious-domain protection, cosmetic CSS filtering and live counters.
-> Next: Milestone 6 — History Rules Engine.
+> **Status: Milestone 6 — History Rules Engine COMPLETE.**
+> MERCURY-owned history store with record/pause/temporary pause, domain/subdomain and path-prefix rules (block or auto-delete), and status-bar controls. Pausing history never touches cookies or login state.
+> Next: Milestone 7 — Privacy and security engine.
 
 ---
 
@@ -20,20 +20,22 @@ A standalone, speed-first, privacy-first Windows desktop browser built on Chromi
 
 Visual direction: minimalist, white-first, clean typography, restrained color, subtle borders/shadows, compact controls, minimal animations. Avoids decorative Roman imagery; only a subtle, abstract wing-inspired mark may be explored later.
 
-## 2. Current phase: Milestone 6 — History Rules Engine (next)
+## 2. Current phase: Milestone 7 — Privacy and security engine (next)
 
-Milestone 5 (Ad and tracker blocking) is **complete** (2026-12-10).
+Milestone 6 (History Rules Engine) is **complete** (2026-12-10).
 
-**Delivered in Milestone 5:**
+**Delivered in Milestone 6:**
 
-- `src/adblock/AdBlockService` (browser-side, thread-safe): built-in ad and tracker domain rules, ABP-style user filter lists, `@@` exceptions, cosmetic `domain##selector` rules, per-site exceptions, malicious-domain list, counters and top-blocked-domain stats.
-- Network-level enforcement through `MercuryClient` → `CefRequestHandler::GetResourceRequestHandler` → `OnBeforeResourceLoad` returning `RV_CANCEL` before any bytes reach the renderer.
-- Cosmetic filtering injected as CSS on main-frame load completion.
-- Toolbar `[ADS:n]` and status `TRACKERS:n ADS:n` indicators update live on the UI thread via `CefPostTask`.
-- User-editable files in `config/` (filters, custom filters, site exceptions, malicious domains) deployed next to the executable.
-- Verified: test page requesting `doubleclick.net`, `adsrvr.org`, `google-analytics.com`, `hotjar.com` → all canceled, counters `[ADS:6]`, `TRACKERS:3 ADS:3`.
+- `src/history/`:
+  - `history_rules` — domain/subdomain matching with optional path-prefix rules; actions `block` (never record) and `autodelete` (purge on visit).
+  - `history_service` — MERCURY-owned store (`history.txt`), pause state (`history_state.txt`), rules (`history_rules.txt`), capped at 20,000 entries.
+- Record / pause / resume / 15-minute temporary pause; the status bar exposes `[HIST:ON]`, `[HIST:PAUSED]`, `[HIST:PAUSED 15m]` and `[HIST:RESUME]` controls.
+- Main-frame navigations are recorded from `MercuryClient::OnLoadEnd` with page titles.
+- **Pause never clears cookies or logs users out** — the engine only manages MERCURY's own history store and never calls cookie APIs.
+- Rules are user-editable in `history_rules.txt` (`block<TAB>domain<TAB>path`, `autodelete<TAB>domain<TAB>path`) and via `HistoryService::AddRule`.
+- Verified: recording; paused → no entry + blocked count; block rule → no entry; auto-delete rule purged existing entries for that site only; UI toggles and persisted state.
 
-**Next step:** website-specific history controls (record/pause/auto-delete, domain and path rules).
+**Next step:** privacy and security engine (DoH, cookie controls, fingerprinting mitigations, permissions).
 
 | # | Deliverable | Status |
 |---|-------------|--------|

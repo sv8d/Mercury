@@ -1,4 +1,4 @@
-// MERCURY — Bottom status line with live blocking counters.
+// MERCURY — Bottom status line with live blocking and history indicators.
 #ifndef MERCURY_UI_STATUS_VIEW_H_
 #define MERCURY_UI_STATUS_VIEW_H_
 
@@ -15,10 +15,13 @@ class StatusView {
 
   CefRefPtr<CefPanel> view() const { return view_; }
   void SetStats(const mercury::adblock::Stats& stats);
+  void RefreshHistory();
 
  private:
   CefRefPtr<CefPanel> view_;
   CefRefPtr<CefLabelButton> counters_;
+  CefRefPtr<CefLabelButton> history_;
+  CefRefPtr<CefLabelButton> history_temp_;
 };
 
 }  // namespace ui
