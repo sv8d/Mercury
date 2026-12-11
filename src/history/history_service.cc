@@ -2,9 +2,12 @@
 #include "src/history/history_service.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <ctime>
 #include <fstream>
 #include <sstream>
+
+#include "src/storage/database.h"
 
 namespace mercury {
 namespace history {
@@ -12,22 +15,12 @@ namespace history {
 namespace {
 
 constexpr std::size_t kMaxEntries = 20000;
-const char kFieldSep = '\t';
 
-std::string Sanitize(std::string value) {
-  for (char& c : value) {
-    if (c == kFieldSep || c == '\n' || c == '\r') {
-      c = ' ';
-    }
-  }
-  return value;
-}
-
-std::vector<std::string> Split(const std::string& line) {
+std::vector<std::string> SplitTabs(const std::string& line) {
   std::vector<std::string> parts;
   std::stringstream ss(line);
   std::string item;
-  while (std::getline(ss, item, kFieldSep)) {
+  while (std::getline(ss, item, '\t')) {
     parts.push_back(item);
   }
   return parts;
@@ -35,6 +28,85 @@ std::vector<std::string> Split(const std::string& line) {
 
 int64_t Now() {
   return static_cast<int64_t>(std::time(nullptr));
+}
+
+// Parses the legacy history.txt format: "time\turl\ttitle".
+bool ImportLegacyHistoryFile(const std::string& path,
+                             std::vector<Entry>& entries) {
+  std::ifstream in(path);
+  if (!in.good()) {
+    return false;
+  }
+  std::string line;
+  while (std::getline(in, line)) {
+    if (line.empty()) {
+      continue;
+    }
+    std::vector<std::string> parts = SplitTabs(line);
+    if (parts.size() < 2) {
+      continue;
+    }
+    Entry entry;
+    entry.time = std::stoll(parts[0]);
+    entry.url = parts[1];
+    entry.title = parts.size() >= 3 ? parts[2] : parts[1];
+    entries.push_back(entry);
+  }
+  return true;
+}
+
+// Parses the legacy history_rules.txt format: "action\tdomain\tpath".
+bool ImportLegacyRulesFile(const std::string& path,
+                           std::vector<Rule>& rules) {
+  std::ifstream in(path);
+  if (!in.good()) {
+    return false;
+  }
+  std::string line;
+  while (std::getline(in, line)) {
+    if (line.empty()) {
+      continue;
+    }
+    std::vector<std::string> parts = SplitTabs(line);
+    if (parts.size() < 2) {
+      continue;
+    }
+    Rule rule;
+    rule.action =
+        parts[0] == "autodelete" ? RuleAction::kAutoDelete
+                                  : RuleAction::kBlockRecord;
+    rule.domain = parts[1];
+    rule.path = parts.size() >= 3 ? parts[2] : std::string();
+    rules.push_back(rule);
+  }
+  return true;
+}
+
+// Parses the legacy history_state.txt format: "key\tvalue".
+bool ImportLegacyStateFile(const std::string& path,
+                           std::vector<std::pair<std::string, int64_t>>& state) {
+  std::ifstream in(path);
+  if (!in.good()) {
+    return false;
+  }
+  std::string line;
+  while (std::getline(in, line)) {
+    if (line.empty()) {
+      continue;
+    }
+    std::vector<std::string> parts = SplitTabs(line);
+    if (parts.size() < 2) {
+      continue;
+    }
+    const char* begin = parts[1].c_str();
+    char* end = nullptr;
+    const long parsed = std::strtol(begin, &end, 10);
+    if (end == begin || *end != '\0') {
+      continue;
+    }
+    state.push_back({parts[0], static_cast<int64_t>(parsed)});
+  }
+  return true;
 }
 
 }  // namespace
@@ -45,10 +117,56 @@ HistoryService& HistoryService::Instance() {
 }
 
 void HistoryService::Initialize(const std::string& data_directory) {
+  if (initialized_) {
+    return;
+  }
+  initialized_ = true;
   data_dir_ = data_directory;
+  mercury::storage::Database& db = mercury::storage::Database::Instance();
+  db.EnsureInitialized(data_directory);
+
+  // One-time migration from the legacy text files, when the database has
+  // not been populated yet.
+  if (db.LoadHistory().empty()) {
+    std::vector<Entry> entries;
+    if (ImportLegacyHistoryFile(data_dir_ + "/history.txt", entries)) {
+      std::vector<mercury::storage::HistoryRecord> records;
+      for (const Entry& entry : entries) {
+        mercury::storage::HistoryRecord record;
+        record.time = entry.time;
+        record.url = entry.url;
+        record.title = entry.title;
+        records.push_back(record);
+      }
+      db.SaveHistory(records);
+    }
+  }
+  if (db.LoadRules().empty()) {
+    std::vector<Rule> rules;
+    if (ImportLegacyRulesFile(data_dir_ + "/history_rules.txt", rules)) {
+      std::vector<mercury::storage::RuleRecord> records;
+      for (const Rule& rule : rules) {
+        mercury::storage::RuleRecord record;
+        record.action = RuleSet::ActionName(rule.action);
+        record.domain = rule.domain;
+        record.path = rule.path;
+        records.push_back(record);
+      }
+      db.SaveRules(records);
+    }
+  }
+  // History state migrates from history_state.txt when present.
+  {
+    std::vector<std::pair<std::string, int64_t>> state;
+    if (ImportLegacyStateFile(data_dir_ + "/history_state.txt", state)) {
+      for (const auto& item : state) {
+        db.SetStateInt(item.first, item.second);
+      }
+    }
+  }
+
   Load();
   PurgeAutoDelete();
-  initialized_ = true;
 }
 
 bool HistoryService::IsTemporarilyPaused() const {
@@ -196,85 +314,72 @@ void HistoryService::PurgeAutoDelete() {
 }
 
 void HistoryService::Load() {
-  if (data_dir_.empty()) {
-    return;
+  const mercury::storage::Database& db = mercury::storage::Database::Instance();
+  for (const mercury::storage::HistoryRecord& record : db.LoadHistory()) {
+    Entry entry;
+    entry.time = record.time;
+    entry.url = record.url;
+    entry.title = record.title;
+    entries_.push_back(entry);
   }
-  const std::string prefix = data_dir_ + "/";
-
-  std::ifstream history(prefix + "history.txt");
-  std::string line;
-  while (std::getline(history, line)) {
-    const std::vector<std::string> parts = Split(line);
-    if (parts.size() >= 2) {
-      Entry entry;
-      entry.time = std::stoll(parts[0]);
-      entry.url = parts[1];
-      entry.title = parts.size() >= 3 ? parts[2] : parts[1];
-      entries_.push_back(entry);
-    }
-  }
-
   std::vector<Rule> rules;
-  std::ifstream rule_file(prefix + "history_rules.txt");
-  while (std::getline(rule_file, line)) {
-    const std::vector<std::string> parts = Split(line);
-    if (parts.size() >= 2) {
-      Rule rule;
-      rule.action = parts[0] == "autodelete" ? RuleAction::kAutoDelete
-                                            : RuleAction::kBlockRecord;
-      rule.domain = parts[1];
-      rule.path = parts.size() >= 3 ? parts[2] : std::string();
-      rules.push_back(rule);
-    }
+  for (const mercury::storage::RuleRecord& record : db.LoadRules()) {
+    Rule rule;
+    rule.action =
+        record.action == "autodelete" ? RuleAction::kAutoDelete
+                                       : RuleAction::kBlockRecord;
+    rule.domain = record.domain;
+    rule.path = record.path;
+    rules.push_back(rule);
   }
   rules_.ReplaceAll(rules);
-
-  std::ifstream state(prefix + "history_state.txt");
-  while (std::getline(state, line)) {
-    const std::vector<std::string> parts = Split(line);
-    if (parts.size() < 2) {
-      continue;
-    }
-    if (parts[0] == "paused") {
-      paused_ = parts[1] == "1";
-    } else if (parts[0] == "temp_until") {
-      temp_until_ = std::stoll(parts[1]);
-    } else if (parts[0] == "blocked") {
-      blocked_count_ = std::stoi(parts[1]);
-    }
+  int64_t value = 0;
+  if (db.GetStateInt("paused", value)) {
+    paused_ = value != 0;
   }
+  if (db.GetStateInt("temp_until", value)) {
+    temp_until_ = value;
+  }
+  if (db.GetStateInt("blocked", value)) {
+    blocked_count_ = static_cast<int>(value);
+  }
+  // Persist the loaded state (also creates the state rows).
+  SaveState();
 }
 
 void HistoryService::SaveEntries() {
-  if (data_dir_.empty()) {
-    return;
-  }
-  std::ofstream out(data_dir_ + "/history.txt", std::ios::trunc);
+  mercury::storage::Database& db = mercury::storage::Database::Instance();
+  std::vector<mercury::storage::HistoryRecord> records;
+  records.reserve(entries_.size());
   for (const Entry& entry : entries_) {
-    out << entry.time << kFieldSep << Sanitize(entry.url) << kFieldSep
-        << Sanitize(entry.title) << '\n';
+    mercury::storage::HistoryRecord record;
+    record.time = entry.time;
+    record.url = entry.url;
+    record.title = entry.title;
+    records.push_back(record);
   }
+  db.SaveHistory(records);
 }
 
 void HistoryService::SaveRules() {
-  if (data_dir_.empty()) {
-    return;
-  }
-  std::ofstream out(data_dir_ + "/history_rules.txt", std::ios::trunc);
+  mercury::storage::Database& db = mercury::storage::Database::Instance();
+  std::vector<mercury::storage::RuleRecord> records;
+  records.reserve(rules_.rules().size());
   for (const Rule& rule : rules_.rules()) {
-    out << RuleSet::ActionName(rule.action) << kFieldSep
-        << Sanitize(rule.domain) << kFieldSep << Sanitize(rule.path) << '\n';
+    mercury::storage::RuleRecord record;
+    record.action = RuleSet::ActionName(rule.action);
+    record.domain = rule.domain;
+    record.path = rule.path;
+    records.push_back(record);
   }
+  db.SaveRules(records);
 }
 
 void HistoryService::SaveState() {
-  if (data_dir_.empty()) {
-    return;
-  }
-  std::ofstream out(data_dir_ + "/history_state.txt", std::ios::trunc);
-  out << "paused" << kFieldSep << (paused_ ? 1 : 0) << '\n';
-  out << "temp_until" << kFieldSep << temp_until_ << '\n';
-  out << "blocked" << kFieldSep << blocked_count_ << '\n';
+  mercury::storage::Database& db = mercury::storage::Database::Instance();
+  db.SetStateInt("paused", paused_ ? 1 : 0);
+  db.SetStateInt("temp_until", temp_until_);
+  db.SetStateInt("blocked", static_cast<int64_t>(blocked_count_));
 }
 
 void HistoryService::Notify() {

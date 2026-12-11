@@ -1,7 +1,7 @@
 # MERCURY — Development Roadmap
 
 **Status:** Draft
-**Phase:** Milestone 8 — performance manager (complete); Milestone 9 next
+**Phase:** Milestone 9 — database and session persistence (complete); Milestone 10 next
 
 ---
 
@@ -17,7 +17,7 @@
 | 6 | History Rules Engine | Pause/delete/rules | ✅ Complete 2026-12-10 (own store, domain/path rules, pause controls) |
 | 7 | Privacy and security engine | DoH, cookies, fingerprinting, permissions | ✅ Complete 2026-12-10 (HTTPS-first, cookie filter, fingerprint mitigation, permissions, private tabs) |
 | 8 | Performance manager | Suspension, throttling, restore | ✅ Complete 2026-12-10 (lazy restore, tab suspension, live-tab budget) |
-| 9 | Database and session persistence | SQLite schema, sessions | Working testable app |
+| 9 | Database and session persistence | SQLite schema, sessions | ✅ Complete 2026-12-11 (mercury.db; tabs, groups, history, rules, settings; legacy files imported) |
 | 10 | Testing and optimization | Automated tests, benchmarks | Working testable app |
 | 11 | Windows packaging and distribution | Installer, signing, update | Release candidate |
 
@@ -46,7 +46,7 @@
 
 - `TabManager` with multi-tab lifecycle, grouped tabs, colors, collapse, group-level close preserving metadata.
 - Dynamic chrome rebuilds from browser-side state; session restored on restart.
-- Provisional text session format; SQLite migration tracked for Milestone 9.
+- SQLite migration completed in Milestone 9: tabs, groups and settings persist in `mercury.db`; legacy `session.txt` is imported on first run.
 
 ### Phase 4 — Ad and tracker blocking (complete)
 
@@ -59,7 +59,7 @@
 - MERCURY-owned history store with record/pause/temporary pause.
 - Domain/subdomain and path-prefix rules with block and auto-delete actions.
 - Status-bar controls; pause never touches cookies or logins.
-- Provisional text persistence pending Milestone 9 SQLite migration.
+- Text persistence migrated to the SQLite database in Milestone 9.
 
 ### Phase 6 — Privacy and security engine (complete)
 
@@ -74,9 +74,12 @@
 - Verified via trace instrumentation; forced-close and view-detach asserts resolved.
 - Remaining: explicit background throttling hints, benchmark suite (Milestone 10).
 
-### Phase 8 — Database and session persistence
+### Phase 8 — Database and session persistence (complete)
 
-- SQLite, migrations, sessions.
+- Single SQLite database (`mercury.db`) in the data directory, owned by `src/storage/database.{h,cc}` (vendored SQLite amalgamation).
+- Tables: `settings`, `tabs`, `groups`, `history_entries`, `history_rules`, `history_state`, `permissions`.
+- TabManager, HistoryService, PerformanceManager and PrivacyEngine persist through the database; legacy text files are imported on first run.
+- Verified: app run with legacy files in the working directory produced a `mercury.db` with imported tabs, groups, history, rules, state and settings.
 
 ### Phase 9 — Testing and optimization
 

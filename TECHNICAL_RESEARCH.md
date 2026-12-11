@@ -293,3 +293,17 @@ The following must be validated before a final architecture decision is made:
 - Electron release documentation and MV3 WebRequest limitations.
 - Microsoft developer documentation (Visual Studio C++ workload, Windows SDK).
 - Local environment inspection (Windows 11 build 26300, tool availability).
+
+---
+
+## 10. SQLite persistence layer research (Milestone 9)
+
+- **SQLite version vendored:** SQLite amalgamation 3.50.0400 (`sqlite3.c`, `sqlite3.h`), placed under `third_party/sqlite/` and compiled into the `mercury.exe` target via CMake.
+- **Why not a system SQLite?** No SQLite installation is guaranteed on the Windows dev machine; vendoring removes the DLL dependency and keeps the build self-contained.
+- **Storage design:** one database file (`mercury.db`) in the data directory, opened with `SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE`.
+- **Schema:** `settings` (key/value), `tabs`, `groups`, `history_entries`, `history_rules`, `history_state` (integer key/value) and `permissions` (origin, permission, allowed).
+- **Bulk saves** (tabs, groups, history entries, rules) run in `BEGIN IMMEDIATE`/`COMMIT` transactions; single-value writes (settings, state, permissions) are single statements.
+- **Migration:** legacy text files (`session.txt`, `history.txt`, `history_rules.txt`, `history_state.txt`, `performance.txt`, `privacy.txt`, `permissions.txt`) are imported on first run; afterwards the database is the source of truth.
+- **Private tabs** remain excluded from the `tabs` table.
+- **Constraints observed during implementation:** the project builds without C++ exception handling (`/EHsc` off), so no `try/catch` is used in persistence code; `std::stoll` on legacy values is replaced with `strtol`-based parsing where needed.
+- See [ARCHITECTURE.md](ARCHITECTURE.md) (storage layer section) and [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) (ADR-0004).

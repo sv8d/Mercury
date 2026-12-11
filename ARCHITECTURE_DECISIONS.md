@@ -76,8 +76,20 @@ Adopt **CEF release branch `7871` (CEF 150 / Chromium 150 LTS)** as the initial 
 
 ---
 
+## ADR-0004 — SQLite database for all persisted state (accepted 2026-12-11)
+
+| Field | Value |
+|-------|-------|
+| Status | **ACCEPTED** (2026-12-11) |
+| Decision | All persisted MERCURY state (tabs, groups, history entries, history rules, history state, settings, permissions) lives in a single SQLite database (`mercury.db` in the data directory), owned by the new `src/storage/database.{h,cc}` layer. The SQLite amalgamation is vendored under `third_party/sqlite`. |
+| Rationale | One file, transactional bulk rewrites for the small tab/group sets, and a documented schema; the previous provisional text files (`session.txt`, `history.txt`, `history_rules.txt`, `history_state.txt`) are imported on first run and then ignored. |
+| Notes | Private tabs stay excluded from persistence; bulk saves run in `BEGIN IMMEDIATE`/`COMMIT` transactions. |
+
+---
+
 ## Change log for ADRs
 
 - 2026-12-07: ADR-0001 and ADR-0002 and ADR-0003 added from Milestone 1 research. All pending approval.
 - 2026-12-07: ADR-0001 accepted (CEF branch 7871 / CEF 150 LTS baseline).
 - 2026-12-10: ADR-0002 superseded — Native CEF Views chosen for browser chrome (ASCII/retro design system), no React/TS runtime.
+- 2026-12-11: ADR-0004 accepted — SQLite database for all persisted state (Milestone 9).

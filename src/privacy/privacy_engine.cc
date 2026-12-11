@@ -4,6 +4,8 @@
 #include <fstream>
 #include <sstream>
 
+#include "src/storage/database.h"
+
 #include "include/internal/cef_types.h"
 
 namespace mercury {
@@ -37,9 +39,52 @@ void PrivacyEngine::Initialize(const std::string& data_directory) {
     return;
   }
   initialized_ = true;
+  mercury::storage::Database& db = mercury::storage::Database::Instance();
+  db.EnsureInitialized(data_directory);
   const std::string prefix = data_directory.empty() ? "" : data_directory + "/";
+  // Legacy config files provide the first-run values.
   LoadPrivacyFile(prefix + "privacy.txt");
   LoadPermissionsFile(prefix + "permissions.txt");
+
+  // Database settings override the file defaults (first run: the database
+  // has no rows yet, so the file values survive).
+  std::string value;
+  if (db.GetSetting("https_first", value)) {
+    https_first_ = IsOn(value);
+  }
+  if (db.GetSetting("block_third_party_cookies", value)) {
+    block_third_party_cookies_ = IsOn(value);
+  }
+  if (db.GetSetting("fingerprint_mitigation", value)) {
+    fingerprint_mitigation_ = IsOn(value);
+  }
+  if (db.GetSetting("doh", value)) {
+    doh_enabled_ = IsOn(value);
+  }
+  if (db.GetSetting("doh_template", value) && !value.empty()) {
+    doh_template_ = value;
+  }
+
+  // Permissions: the file entries are stored in the database, then the
+  // database is the source of truth on later runs.
+  for (const auto& host : permissions_) {
+    for (const std::string& permission : host.second) {
+      db.SetPermission(host.first, permission, true);
+    }
+  }
+  permissions_.clear();
+  for (const mercury::storage::PermissionRecord& record : db.LoadPermissions()) {
+    if (record.allowed) {
+      permissions_[record.origin].insert(record.permission);
+    }
+  }
+
+  // Persist the effective policy.
+  db.SetSetting("https_first", https_first_ ? "on" : "off");
+  db.SetSetting("block_third_party_cookies", block_third_party_cookies_ ? "on" : "off");
+  db.SetSetting("fingerprint_mitigation", fingerprint_mitigation_ ? "on" : "off");
+  db.SetSetting("doh", doh_enabled_ ? "on" : "off");
+  db.SetSetting("doh_template", doh_template_);
 }
 
 void PrivacyEngine::LoadPrivacyFile(const std::string& path) {

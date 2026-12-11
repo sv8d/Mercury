@@ -72,6 +72,10 @@ This document specifies the functional requirements for the five product pillars
 - First-run experience polish (later milestones).
 - Mobile (out of scope by product definition).
 
+## 3a. Persistence (implemented in Milestone 9)
+
+All persisted state (tabs, groups, history entries, history rules, history state, settings, permissions) is stored in a single SQLite database (`mercury.db` in the data directory) via the `src/storage/database.{h,cc}` layer. Legacy text files are imported on first run. Private tabs are excluded from persistence. Details: [ARCHITECTURE.md](ARCHITECTURE.md) (§6) and [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) (ADR-0004).
+
 ## 4. Traceability
 
 Each pillar maps to a component in [ARCHITECTURE.md](ARCHITECTURE.md) and an implementation milestone in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).

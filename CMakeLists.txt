@@ -44,6 +44,9 @@ set(MERCURY_SOURCES
   src/ui/toolbar_view.cc
   src/ui/status_view.h
   src/ui/status_view.cc
+  src/storage/database.h
+  src/storage/database.cc
+  third_party/sqlite/sqlite3.c
   )
 
 # Logical import target for libcef, then build the C++ wrapper from source.
@@ -53,7 +56,9 @@ add_subdirectory("${CEF_LIBCEF_DLL_WRAPPER_PATH}" libcef_dll_wrapper)
 
 add_executable(mercury WIN32 ${MERCURY_SOURCES})
 SET_EXECUTABLE_TARGET_PROPERTIES(mercury)
-target_include_directories(mercury PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+target_include_directories(mercury PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+  "${CMAKE_CURRENT_SOURCE_DIR}/third_party/sqlite")
 ADD_WINDOWS_MANIFEST("${CMAKE_CURRENT_SOURCE_DIR}/resources/win" "mercury" "exe")
 
 add_dependencies(mercury libcef_dll_wrapper)

@@ -16,6 +16,7 @@ It covers:
 - Process topology.
 - Threading model.
 - Key component responsibilities.
+- SQLite storage layer (implemented in Milestone 9).
 
 ---
 
@@ -113,3 +114,21 @@ Ad-blocking decision (`CefUrlRequestHandler::OnBeforeRequest`) is made in the br
 2. React/TS integration pattern with CEF threads.
 3. History store design.
 4. Update distribution mechanism.
+
+## 6. Storage layer (implemented in Milestone 9)
+
+All persisted state lives in a single SQLite database, `<data_directory>/mercury.db`, owned by `src/storage/database.{h,cc}` (vendored SQLite amalgamation under `third_party/sqlite`).
+
+Schema tables:
+
+| Table | Contents |
+|-------|----------|
+| `settings` | key/value policy settings (performance, privacy) |
+| `tabs` | tab id, url, title, group id (private tabs excluded) |
+| `groups` | group id, name, color, collapsed flag |
+| `history_entries` | timestamped url/title history entries |
+| `history_rules` | rule action (block/autodelete), domain, path |
+| `history_state` | integer keys: `paused`, `temp_until`, `blocked` |
+| `permissions` | origin, permission name, allowed flag |
+
+Subsystems (TabManager, HistoryService, PerformanceManager, PrivacyEngine) load and save through this layer. Legacy text files (`session.txt`, `history.txt`, `history_rules.txt`, `history_state.txt`, `performance.txt`, `privacy.txt`, `permissions.txt`) are imported on first run; afterwards the database is the source of truth. See [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) (ADR-0004).

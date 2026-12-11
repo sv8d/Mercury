@@ -12,11 +12,24 @@
 #include "include/cef_app.h"
 #include "src/app/mercury_client.h"
 #include "src/performance/performance_manager.h"
+#include "src/storage/database.h"
 
 namespace {
 
-const char kGroupLine = 'G';
-const char kTabLine = 'T';
+struct LegacyGroup {
+  std::string id;
+  std::string name;
+  unsigned int color = 0xFF7CFF9B;
+  bool collapsed = false;
+};
+
+struct LegacyTab {
+  int id = 0;
+  std::string group_id;
+  std::string url;
+  std::string title;
+  bool private_mode = false;
+};
 
 std::vector<std::string> Split(const std::string& line) {
   std::vector<std::string> parts;
@@ -28,6 +41,40 @@ std::vector<std::string> Split(const std::string& line) {
   return parts;
 }
 
+// Parses the legacy session.txt format (G|id|name|color|collapsed,
+// T|id|group_id|url|title). Returns false when the file does not exist.
+bool ParseLegacySessionFile(const std::string& path,
+                            std::vector<LegacyGroup>& groups,
+                            std::vector<LegacyTab>& tabs) {
+  std::ifstream in(path);
+  if (!in.good()) {
+    return false;
+  }
+  std::string line;
+  while (std::getline(in, line)) {
+    std::vector<std::string> p = Split(line);
+    if (p.empty()) {
+      continue;
+    }
+    if (p[0] == "G" && p.size() >= 5) {
+      LegacyGroup group;
+      group.id = p[1];
+      group.name = p[2];
+      group.color = static_cast<unsigned int>(std::stoul(p[3], nullptr, 0));
+      group.collapsed = p[4] == "1";
+      groups.push_back(group);
+    } else if (p[0] == "T" && p.size() >= 4) {
+      LegacyTab tab;
+      tab.id = std::stoi(p[1]);
+      tab.group_id = p[2];
+      tab.url = p[3];
+      tab.title = p.size() >= 5 ? p[4] : p[3];
+      tabs.push_back(tab);
+    }
+  }
+  return true;
+}
+
 }  // namespace
 
 TabManager& TabManager::Instance() {
@@ -35,10 +82,11 @@ TabManager& TabManager::Instance() {
   return instance;
 }
 
-void TabManager::Initialize(const std::string& session_file,
+void TabManager::Initialize(const std::string& data_directory,
                             const std::string& fallback_url) {
-  session_file_ = session_file;
-  Load(session_file_);
+  data_directory_ = data_directory;
+  mercury::storage::Database::Instance().EnsureInitialized(data_directory);
+  Load();
   if (tabs_.empty()) {
     CreateTab(fallback_url);
   } else {
@@ -358,53 +406,86 @@ void TabManager::Notify() {
   }
 }
 
-void TabManager::Load(const std::string& session_file) {
-  std::ifstream in(session_file);
-  if (!in.good()) {
-    return;
-  }
-  std::string line;
-  while (std::getline(in, line)) {
-    std::vector<std::string> p = Split(line);
-    if (p.size() >= 5 && p[0][0] == kGroupLine) {
-      Group group;
-      group.id = p[1];
-      group.name = p[2];
-      group.color = static_cast<unsigned int>(std::stoul(p[3], nullptr, 0));
-      group.collapsed = p[4] == "1";
-      groups_.push_back(group);
-    } else if (p.size() >= 4 && p[0][0] == kTabLine) {
-      Tab tab;
-      tab.id = std::stoi(p[1]);
-      tab.group_id = p[2];
-      tab.url = p[3];
-      tab.title = p.size() >= 5 ? p[4] : p[3];
-      tab.hidden_since = static_cast<int64_t>(std::time(nullptr));
-      tab.client = new MercuryClient(tab.id);
-      // Lazy restore: the browser view is created on first activation.
-      tabs_.push_back(tab);
-      next_id_ = std::max(next_id_, tab.id + 1);
+void TabManager::Load() {
+  // One-time migration from the legacy session.txt file: import it into
+  // the database when the database has not been populated yet.
+  if (tabs_.empty() && groups_.empty()) {
+    std::vector<LegacyGroup> legacy_groups;
+    std::vector<LegacyTab> legacy_tabs;
+    if (ParseLegacySessionFile(data_directory_ + "/session.txt",
+                               legacy_groups, legacy_tabs)) {
+      for (const LegacyGroup& legacy : legacy_groups) {
+        Group group;
+        group.id = legacy.id;
+        group.name = legacy.name.empty() ? group.id : legacy.name;
+        group.color = legacy.color;
+        group.collapsed = legacy.collapsed;
+        groups_.push_back(group);
+      }
+      for (const LegacyTab& legacy : legacy_tabs) {
+        if (legacy.private_mode) {
+          continue;  // Private tabs are never persisted.
+        }
+        Tab tab;
+        tab.id = legacy.id;
+        tab.url = legacy.url;
+        tab.title = legacy.title.empty() ? tab.url : legacy.title;
+        tab.group_id = legacy.group_id;
+        tab.client = new MercuryClient(tab.id);
+        tabs_.push_back(tab);
+      }
+      Save();
     }
+  }
+
+  // Load persisted tabs and groups from the database.
+  const std::vector<mercury::storage::TabRecord> tab_records =
+      mercury::storage::Database::Instance().LoadTabs();
+  for (const mercury::storage::TabRecord& record : tab_records) {
+    Tab tab;
+    tab.id = record.id;
+    tab.url = record.url;
+    tab.title = record.title.empty() ? record.url : record.title;
+    tab.group_id = record.group_id;
+    tab.client = new MercuryClient(tab.id);
+    tabs_.push_back(tab);
+    next_id_ = std::max(next_id_, tab.id + 1);
+  }
+  const std::vector<mercury::storage::GroupRecord> group_records =
+      mercury::storage::Database::Instance().LoadGroups();
+  for (const mercury::storage::GroupRecord& record : group_records) {
+    Group group;
+    group.id = record.id;
+    group.name = record.name.empty() ? group.id : record.name;
+    group.color = record.color;
+    group.collapsed = record.collapsed;
+    groups_.push_back(group);
   }
 }
 
 void TabManager::Save() {
-  if (session_file_.empty()) {
-    return;
-  }
-  std::ofstream out(session_file_, std::ios::trunc);
-  if (!out.good()) {
-    return;
-  }
-  for (const Group& group : groups_) {
-    out << kGroupLine << '|' << group.id << '|' << group.name << '|'
-        << group.color << '|' << (group.collapsed ? 1 : 0) << '\n';
-  }
+  std::vector<mercury::storage::TabRecord> tab_records;
   for (const Tab& tab : tabs_) {
     if (tab.private_mode) {
       continue;  // Private tabs are never persisted.
     }
-    out << kTabLine << '|' << tab.id << '|' << tab.group_id << '|'
-        << tab.url << '|' << tab.title << '\n';
+    mercury::storage::TabRecord record;
+    record.id = tab.id;
+    record.url = tab.url;
+    record.title = tab.title.empty() ? tab.url : tab.title;
+    record.group_id = tab.group_id;
+    record.private_mode = false;
+    tab_records.push_back(record);
   }
+  std::vector<mercury::storage::GroupRecord> group_records;
+  for (const Group& group : groups_) {
+    mercury::storage::GroupRecord record;
+    record.id = group.id;
+    record.name = group.name.empty() ? group.id : group.name;
+    record.color = group.color;
+    record.collapsed = group.collapsed;
+    group_records.push_back(record);
+  }
+  mercury::storage::Database::Instance().SaveTabs(tab_records);
+  mercury::storage::Database::Instance().SaveGroups(group_records);
 }

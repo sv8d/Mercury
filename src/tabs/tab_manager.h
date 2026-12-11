@@ -42,8 +42,9 @@ class TabManager {
 
   static TabManager& Instance();
 
-  // Loads persisted groups/tabs (browsers are created lazily).
-  void Initialize(const std::string& session_file,
+  // Loads persisted groups/tabs from the SQLite database
+  // (browsers are created lazily).
+  void Initialize(const std::string& data_directory,
                   const std::string& fallback_url);
 
   void SetOnChanged(ChangeCallback callback);
@@ -75,7 +76,7 @@ class TabManager {
 
  private:
   TabManager() = default;
-  void Load(const std::string& session_file);
+  void Load();
   void Save();
   void Notify();
   void ShowActive();
@@ -87,7 +88,7 @@ class TabManager {
   std::vector<Group> groups_;
   int active_id_ = 0;
   int next_id_ = 1;
-  std::string session_file_;
+  std::string data_directory_;
   ChangeCallback on_changed_;
   std::set<int> suspending_;
 };

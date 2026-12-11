@@ -1,6 +1,8 @@
 // MERCURY — Privacy and security policy engine (Milestone 7).
 // Central policy for HTTPS-first, third-party cookies, fingerprinting
-// mitigation, DoH and site permissions. Config: privacy.txt/permissions.txt.
+// mitigation, DoH and site permissions. Policy lives in the SQLite
+// database (src/storage/database.h); config/privacy.txt and
+// config/permissions.txt are imported on first run.
 #ifndef MERCURY_PRIVACY_PRIVACY_ENGINE_H_
 #define MERCURY_PRIVACY_PRIVACY_ENGINE_H_
 

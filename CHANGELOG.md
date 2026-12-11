@@ -175,6 +175,31 @@ Pausing history never clears cookies or login state; the engine only manages MER
 
 - **Milestone 8 (Performance manager) complete.** Milestone 9 (Database and session persistence) is next.
 
+## [0.9.0] — 2026-12-11
+
+### Added
+
+- SQLite persistence layer: vendored SQLite amalgamation (`third_party/sqlite/sqlite3.c`) and new `src/storage/database.{h,cc}` singleton owning `mercury.db` in the data directory.
+- Schema tables: `settings`, `tabs`, `groups`, `history_entries`, `history_rules`, `history_state`, `permissions`.
+- TabManager, HistoryService, PerformanceManager and PrivacyEngine now persist through the database instead of the provisional text files.
+- Legacy text files (`session.txt`, `history.txt`, `history_rules.txt`, `history_state.txt`, `performance.txt`, `privacy.txt`, `permissions.txt`) are imported on first run; the database then becomes the source of truth.
+- `TabManager::Initialize` now takes a data directory instead of a session file path.
+
+### Changed
+
+- History entries, rules and pause/blocked state moved from `history.txt`, `history_rules.txt`, `history_state.txt` to the database.
+- Performance policy keys and privacy policy keys/permissions are stored in the database `settings` and `permissions` tables.
+- Private tabs remain excluded from persistence.
+
+### Verified
+
+- Build succeeds (MSVC 14.44.35207, CEF 150 baseline).
+- App run in a directory containing the legacy files: `mercury.db` created; `session.txt` imported into `tabs`/`groups`, `history.txt` into `history_entries`, `history_state.txt` into `history_state`, `performance.txt`/`privacy.txt` into `settings`/`permissions`.
+
+### Status
+
+- **Milestone 9 (Database and session persistence) complete.**
+
 ## [Unreleased]
 
-- Pending: SQLite persistence; subsequent milestones.
+- Pending: subsequent milestones.

@@ -25,7 +25,8 @@ class HistoryService {
 
   static HistoryService& Instance();
 
-  // Loads history, rules and pause state from |data_directory|.
+  // Loads history, rules and pause state from the SQLite database
+  // (data_directory); legacy text files are imported on first run.
   void Initialize(const std::string& data_directory);
 
   // Applies rules/pause state. Never touches cookies or login state.

@@ -95,16 +95,25 @@ cmd.exe /c "X:\mercury\tools\build_mercury.bat"
 - Installer (Milestone 11).
 - Code signing (Milestone 11).
 
-## 8. Troubleshooting notes (research)
+## 8. SQLite persistence layer (Milestone 9)
+
+- The SQLite amalgamation (`sqlite3.c`, `sqlite3.h`) is vendored under `third_party/sqlite/` and compiled into the `mercury.exe` target via `CMakeLists.txt`.
+- No system SQLite installation is required; the build is self-contained.
+- All persisted state (tabs, groups, history entries, history rules, history state, settings, permissions) lives in `<data_directory>/mercury.db`.
+- The legacy text files (`session.txt`, `history.txt`, `history_rules.txt`, `history_state.txt`, `performance.txt`, `privacy.txt`, `permissions.txt`) are imported on first run; afterwards the database is the source of truth.
+- Validation: run `mercury.exe` from a directory containing the legacy files; inspect `mercury.db` with any SQLite viewer (e.g., Python `sqlite3` module).
+
+## 9. Troubleshooting notes (research)
 
 - Build requires ≥ 8 GB RAM and Ninja.
 - Newer branches default to Clang on Windows; GN for branches ≥ 2840.
 - CEF Windows deployment target: Windows 10+.
 - 2026-12-07: VS 2022 Build Tools automated install attempts (winget `--force`, bootstrapper, installer) inconclusive — no install artifacts verified on disk; treat C++ toolchain setup as pending until manually confirmed.
 
-## 9. Changelog
+## 10. Changelog
 
 - 2026-12-07: Initial document created from Milestone 1 research.
 - 2026-12-07: Updated during Milestone 2 preparation — CMake 4.4.4, Ninja 1.13.2, Python 3.12 installed; VS 2022 BuildTools (VCTools) install attempted via winget 2026-12-07 (reported success, unverified).
 - 2026-12-10: Toolchain confirmed at `X:\VSBuildTools` (MSVC 14.44.35207). CEF 150.0.25 standard binary verified and extracted; `cefsimple` built (220/220) and runtime smoke test passed with multi-process topology. Validated setup/build commands documented.
 - 2026-12-10: MERCURY C++ host implemented (`src/app/`, `CMakeLists.txt`, manifests, `tools/build_mercury.bat`); build and runtime smoke test passed.
+- 2026-12-11: SQLite persistence layer documented (vendored amalgamation under `third_party/sqlite/`, `mercury.db` schema, legacy file import).

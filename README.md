@@ -4,9 +4,8 @@
 
 A standalone, speed-first, privacy-first Windows desktop browser built on Chromium.
 
-> **Status: Milestone 8 — Performance manager COMPLETE.**
-> Lazy (progressive) session restore, tab suspension with configurable idle threshold and live-tab budget, and an adaptive `[TABS:live/total]` indicator. Suspended tabs keep their metadata and reload on activation.
-> Next: Milestone 9 — Database and session persistence (SQLite).
+> **Status: Milestone 9 — Database and session persistence COMPLETE.**
+> Tabs, groups, history entries, history rules, history state and settings now persist in a SQLite database (`mercury.db` in the data directory). Legacy text files (`session.txt`, `history.txt`, `history_rules.txt`, `history_state.txt`, `performance.txt`, `privacy.txt`, `permissions.txt`) are imported on first run. Next: Milestone 10 — Testing and optimization.
 
 ---
 
@@ -20,21 +19,21 @@ A standalone, speed-first, privacy-first Windows desktop browser built on Chromi
 
 Visual direction: minimalist, white-first, clean typography, restrained color, subtle borders/shadows, compact controls, minimal animations. Avoids decorative Roman imagery; only a subtle, abstract wing-inspired mark may be explored later.
 
-## 2. Current phase: Milestone 9 — Database and session persistence (next)
+## 2. Current phase: Milestone 9 — Database and session persistence (complete)
 
-Milestone 8 (Performance manager) is **complete** (2026-12-10).
+Milestone 8 (Performance manager) is **complete** (2026-12-10); Milestone 9 is **complete** (2026-12-11).
 
-**Delivered in Milestone 8:**
+**Delivered in Milestone 9:**
 
-- `src/performance/PerformanceManager` with `config/performance.txt`: `tab_suspension`, `suspend_after_seconds` (default 60), `max_live_tabs` (default 4).
-- **Progressive session restore:** restored tabs hold metadata only; a browser view is created on first activation.
-- **Tab suspension:** hidden tabs past the idle threshold (or beyond the live-tab budget) have their browser closed and their view detached; the tab keeps its URL/title/group and reloads on activation.
-- Status indicator `[TABS:live/total]`.
-- Verified during development with trace instrumentation: suspension closed the hidden browser, detached its view, kept the tab, and the app stayed alive; forced close was replaced with a deferred graceful close after a CEF assertion.
+- `src/storage/database.{h,cc}`: SQLite-backed persistence layer (`mercury.db` in the data directory), with the vendored SQLite amalgamation (`third_party/sqlite/sqlite3.c`).
+- Tables: `settings`, `tabs`, `groups`, `history_entries`, `history_rules`, `history_state`, `permissions`.
+- TabManager, HistoryService, PerformanceManager and PrivacyEngine persist through the database instead of the provisional text files.
+- Legacy text files (`session.txt`, `history.txt`, `history_rules.txt`, `history_state.txt`, `performance.txt`, `privacy.txt`, `permissions.txt`) are imported on first run; the database then becomes the source of truth.
+- Private tabs remain excluded from persistence.
 
 **Known limits:** background throttling relies on Chromium defaults (no explicit `WasHidden` call is made); the UIA test harness becomes stale after chrome rebuilds, so tab-activation checks are flaky by nature of the harness.
 
-**Next step:** SQLite-backed persistence for history, tabs, groups and settings (Milestone 9).
+**Next step:** Milestone 10 — Testing and optimization.
 
 | # | Deliverable | Status |
 |---|-------------|--------|

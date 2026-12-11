@@ -1,5 +1,6 @@
 // MERCURY — Performance policy: tab suspension and live-tab limits.
-// Config: performance.txt (tab_suspension, suspend_after_seconds, max_live_tabs).
+// Policy settings live in the SQLite database (src/storage/database.h);
+// config/performance.txt is imported on first run.
 #ifndef MERCURY_PERFORMANCE_PERFORMANCE_MANAGER_H_
 #define MERCURY_PERFORMANCE_PERFORMANCE_MANAGER_H_
 

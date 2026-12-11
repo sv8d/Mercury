@@ -71,8 +71,9 @@ void MercuryApp::OnContextInitialized() {
   // Tab suspension / live-tab limits.
   mercury::performance::PerformanceManager::Instance().Initialize(".");
 
-  // TabManager owns tab lifecycle, groups and session persistence.
-  TabManager::Instance().Initialize("session.txt", url);
+  // TabManager owns tab lifecycle, groups and session persistence
+  // (SQLite database in the data directory).
+  TabManager::Instance().Initialize(".", url);
 
   CefWindow::CreateTopLevelWindow(new MercuryWindowDelegate());
 }
