@@ -6,6 +6,7 @@ A standalone, speed-first, privacy-first Windows desktop browser built on Chromi
 
 > **Status: Milestone 9 — Database and session persistence COMPLETE.**
 > Tabs, groups, history entries, history rules, history state and settings now persist in a SQLite database (`mercury.db` in the data directory). Legacy text files (`session.txt`, `history.txt`, `history_rules.txt`, `history_state.txt`, `performance.txt`, `privacy.txt`, `permissions.txt`) are imported on first run. Next: Milestone 10 — Testing and optimization.
+> UX overhaul proposal (Phase 1/2) is documented in [UX_AUDIT.md](UX_AUDIT.md) and [UX_DESIGN.md](UX_DESIGN.md).
 
 ---
 
@@ -60,6 +61,8 @@ Milestone 8 (Performance manager) is **complete** (2026-12-10); Milestone 9 is *
 | [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) | The 11-milestone plan and phased implementation roadmap. |
 | [CHANGELOG.md](CHANGELOG.md) | Change log for documentation and research milestones. |
 | [BUILD.md](BUILD.md) | Build and development environment setup instructions. |
+| [UX_AUDIT.md](UX_AUDIT.md) | UX audit: current problems, severity, and proposed improvements (Phase 1). |
+| [UX_DESIGN.md](UX_DESIGN.md) | UX design system: palette, typography, spacing, components, states, and menus (Phase 2). |
 
 ## 4. Working agreements for this project
 
