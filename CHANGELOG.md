@@ -207,3 +207,8 @@ Pausing history never clears cookies or login state; the engine only manages MER
 - `README.md` — indexed the new UX documents in the documentation map.
 - `docs/VIEWS_STYLING_RESEARCH.md` / `docs/DESIGN.md` — correction: Enter in a `CefTextfield` is supported (`CefTextfieldDelegate::OnKeyEvent`), and right-click context menus are supported (`CefContextMenuHandler`); glyph vocabulary extended.
 - `UX_AUDIT.md` / `UX_DESIGN.md` — corrections from verification: collapse-marker semantics, glyph vocabulary, download handler API names, and technical feasibility notes for Enter, context menu, downloads, and keyboard shortcuts.
+- UX overhaul Phase 3 (in progress): flexible address bar with Enter submit and URL/search resolution (— `src/ui/search_engine.*`), wired [BM]/[DL]/[MENU] overlay panel (menu, bookmarks, downloads, history, settings), flexible tab pills with inline close, built-in `mercury://home` new-tab page, keyboard shortcuts, page context menu additions, and download handling to the user Downloads folder.
+- Bookmarks persisted in a new SQLite `bookmarks` table (created with IF NOT EXISTS; existing data untouched).
+- PrivacyEngine/PerformanceManager runtime setters used by the Settings panel; changes persist to the database settings table immediately.
+- Fix: chrome refreshes and overlay rebuilds are deferred to posted UI tasks so button-press callbacks never destroy the pressed button (click-crash fix).
+- `UX_DESIGN.md`: group markers keep tree convention ([+] collapsed, [-] expanded); supersedes the inverse mapping proposed during the audit.

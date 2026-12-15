@@ -135,6 +135,30 @@ void PrivacyEngine::LoadPermissionsFile(const std::string& path) {
   }
 }
 
+void PrivacyEngine::SetHttpsFirst(bool enabled) {
+  https_first_ = enabled;
+  mercury::storage::Database::Instance().SetSetting(
+      "https_first", enabled ? "on" : "off");
+}
+
+void PrivacyEngine::SetBlockThirdPartyCookies(bool enabled) {
+  block_third_party_cookies_ = enabled;
+  mercury::storage::Database::Instance().SetSetting(
+      "block_third_party_cookies", enabled ? "on" : "off");
+}
+
+void PrivacyEngine::SetFingerprintMitigation(bool enabled) {
+  fingerprint_mitigation_ = enabled;
+  mercury::storage::Database::Instance().SetSetting(
+      "fingerprint_mitigation", enabled ? "on" : "off");
+}
+
+void PrivacyEngine::SetDoHEnabled(bool enabled) {
+  doh_enabled_ = enabled;
+  mercury::storage::Database::Instance().SetSetting("doh",
+                                                     enabled ? "on" : "off");
+}
+
 bool PrivacyEngine::OriginAllowed(const std::string& origin,
                                   const std::string& permission) const {
   const std::string host = HostOf(origin);

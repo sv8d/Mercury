@@ -21,12 +21,18 @@ StatusView::StatusView() {
   settings.cross_axis_alignment = CEF_AXIS_ALIGNMENT_CENTER;
   CefRefPtr<CefBoxLayout> layout = view_->SetToBoxLayout(settings);
 
-  CefRefPtr<CefLabelButton> brand = MakeButton("MERCURY // READY", 0, nullptr,
-                                               "MERCURY status");
-  StyleButton(brand, kPhosphorMuted, kFontUICompact);
-  brand->SetHorizontalAlignment(CEF_HORIZONTAL_ALIGNMENT_LEFT);
-  view_->AddChildView(brand);
-  layout->SetFlexForView(brand, 1);
+  brand_ = MakeButton("MERCURY // READY", 0, nullptr, "MERCURY status");
+  StyleButton(brand_, kPhosphorMuted, kFontUICompact);
+  brand_->SetHorizontalAlignment(CEF_HORIZONTAL_ALIGNMENT_LEFT);
+  view_->AddChildView(brand_);
+  layout->SetFlexForView(brand_, 1);
+
+  auto separator = [this]() {
+    CefRefPtr<CefLabelButton> bar = MakeButton("|", 12, nullptr, "");
+    StyleButton(bar, kTextMuted, kFontUICompact);
+    view_->AddChildView(bar);
+  };
+  separator();
 
   history_ = MakeButton("[HIST:ON]", 96, []() {
     auto& service = mercury::history::HistoryService::Instance();
@@ -44,6 +50,8 @@ StatusView::StatusView() {
   }, "Temporary history pause (15 minutes)");
   StyleButton(history_temp_, kAmber, kFontUICompact);
   view_->AddChildView(history_temp_);
+
+  separator();
 
   counters_ = MakeButton("TRACKERS:0  ADS:0", 0, nullptr,
                          "Browser counters");
@@ -95,6 +103,15 @@ void StatusView::RefreshPerformance() {
     return;
   }
   TabManager& manager = TabManager::Instance();
+
+  // Brand doubles as the load-state readout for the active tab.
+  TabManager::Tab* active = manager.Find(manager.active_id());
+  if (brand_) {
+    const bool loading = active && active->loading;
+    brand_->SetText(loading ? "MERCURY // LOADING" : "MERCURY // READY");
+    StyleButton(brand_, loading ? kAmber : kPhosphorMuted, kFontUICompact);
+    brand_->SetHorizontalAlignment(CEF_HORIZONTAL_ALIGNMENT_LEFT);
+  }
   const int total = static_cast<int>(manager.tabs().size());
   const int suspended = manager.suspended_count();
   const std::string text = "[TABS:" + std::to_string(total - suspended) + "/" +

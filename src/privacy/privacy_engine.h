@@ -27,6 +27,13 @@ class PrivacyEngine {
   bool doh_enabled() const { return doh_enabled_; }
   const std::string& doh_template() const { return doh_template_; }
 
+  // Runtime setters used by the Settings panel; each persists to the
+  // database settings table immediately.
+  void SetHttpsFirst(bool enabled);
+  void SetBlockThirdPartyCookies(bool enabled);
+  void SetFingerprintMitigation(bool enabled);
+  void SetDoHEnabled(bool enabled);  // Takes effect on next launch.
+
   // True if |origin|'s host is explicitly allowed the named permission.
   bool OriginAllowed(const std::string& origin,
                      const std::string& permission) const;

@@ -91,7 +91,7 @@ No italic. Bold only for brand/active tab.
 | `[+]` | New tab |
 | `[G+]` | New group |
 | `[x]` | Close tab |
-| `[-]` `[+]` | Group collapsed / expanded |
+| `[-]` `[+]` | Group expanded / collapsed (tree convention) |
 | `[xG]` | Close all tabs in group |
 | `[C]` | Cycle group color |
 | `GO >` | Submit address/search input |
@@ -133,8 +133,8 @@ No italic. Bold only for brand/active tab.
 | Hover (tab label) | Background `kSurfaceRaised`, text `kPhosphor`. |
 | Close (tab) | `[x]` glyph inside the tab pill, `kAmber` when closable, `kTextMuted` when tab is already closing. |
 | Private tab | Prefix `[P] `; no persistence (by design). |
-| Group collapsed | Header shows `[-]`; group tabs hidden. (Current implementation renders the opposite: `collapsed` -> `[+] `, `expanded` -> `[-] `; this is audit finding M2 and is corrected in Phase 3.) |
-| Group expanded | Header shows `[+] `; group tabs visible. |
+| Group collapsed | Header shows `[+]`; group tabs hidden. (Tree convention kept from the original implementation: `[+]` = collapsed/click to expand, `[-]` = expanded/click to collapse. This supersedes the inverse mapping suggested during the audit.) |
+| Group expanded | Header shows `[-]`; group tabs visible with a tab count. |
 | Suspended tab | Shown dimmed (`kTextMuted`), no live browser. |
 
 ## 8. Menus and dialogs

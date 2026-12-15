@@ -17,6 +17,8 @@ class PerformanceManager {
   void Initialize(const std::string& data_directory);
 
   bool tab_suspension() const { return tab_suspension_; }
+  // Persists immediately (used by the Settings panel).
+  void SetTabSuspension(bool enabled);
   int suspend_after_seconds() const { return suspend_after_seconds_; }
   int max_live_tabs() const { return max_live_tabs_; }
 

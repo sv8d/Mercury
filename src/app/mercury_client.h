@@ -8,6 +8,9 @@
 #include <string>
 
 #include "include/cef_client.h"
+#include "include/cef_context_menu_handler.h"
+#include "include/cef_download_handler.h"
+#include "include/cef_keyboard_handler.h"
 #include "include/cef_load_handler.h"
 #include "include/cef_permission_handler.h"
 #include "include/cef_request_handler.h"
@@ -17,7 +20,10 @@ class MercuryClient : public CefClient,
                       public CefLifeSpanHandler,
                       public CefRequestHandler,
                       public CefLoadHandler,
-                      public CefPermissionHandler {
+                      public CefPermissionHandler,
+                      public CefKeyboardHandler,
+                      public CefContextMenuHandler,
+                      public CefDownloadHandler {
  public:
   explicit MercuryClient(int tab_id);
   ~MercuryClient() override;
@@ -33,6 +39,11 @@ class MercuryClient : public CefClient,
   CefRefPtr<CefPermissionHandler> GetPermissionHandler() override {
     return this;
   }
+  CefRefPtr<CefKeyboardHandler> GetKeyboardHandler() override { return this; }
+  CefRefPtr<CefContextMenuHandler> GetContextMenuHandler() override {
+    return this;
+  }
+  CefRefPtr<CefDownloadHandler> GetDownloadHandler() override { return this; }
 
   // CefDisplayHandler:
   void OnTitleChange(CefRefPtr<CefBrowser> browser,
@@ -59,6 +70,10 @@ class MercuryClient : public CefClient,
       bool& disable_default_handling) override;
 
   // CefLoadHandler:
+  void OnLoadingStateChange(CefRefPtr<CefBrowser> browser,
+                            bool isLoading,
+                            bool canGoBack,
+                            bool canGoForward) override;
   void OnLoadEnd(CefRefPtr<CefBrowser> browser,
                  CefRefPtr<CefFrame> frame,
                  int http_status_code) override;
@@ -81,6 +96,37 @@ class MercuryClient : public CefClient,
       const CefString& requesting_origin,
       uint32_t requested_permissions,
       CefRefPtr<CefPermissionPromptCallback> callback) override;
+
+  // CefKeyboardHandler: browser shortcuts (Ctrl+T/W/L/Tab, Alt+arrows, F5).
+  bool OnPreKeyEvent(CefRefPtr<CefBrowser> browser,
+                     const CefKeyEvent& event,
+                     CefEventHandle os_event,
+                     bool* is_keyboard_shortcut) override;
+
+  // CefContextMenuHandler: adds New Tab entries above the default menu.
+  void OnBeforeContextMenu(CefRefPtr<CefBrowser> browser,
+                           CefRefPtr<CefFrame> frame,
+                           CefRefPtr<CefContextMenuParams> params,
+                           CefRefPtr<CefMenuModel> model) override;
+  bool OnContextMenuCommand(CefRefPtr<CefBrowser> browser,
+                            CefRefPtr<CefFrame> frame,
+                            CefRefPtr<CefContextMenuParams> params,
+                            int command_id,
+                            EventFlags event_flags) override;
+
+  // CefDownloadHandler: saves to the user's Downloads folder and tracks
+  // progress in DownloadService for the chrome's Downloads panel.
+  bool CanDownload(CefRefPtr<CefBrowser> browser,
+                   const CefString& url,
+                   const CefString& request_method) override;
+  bool OnBeforeDownload(CefRefPtr<CefBrowser> browser,
+                        CefRefPtr<CefDownloadItem> download_item,
+                        const CefString& suggested_name,
+                        CefRefPtr<CefBeforeDownloadCallback> callback) override;
+  void OnDownloadUpdated(
+      CefRefPtr<CefBrowser> browser,
+      CefRefPtr<CefDownloadItem> download_item,
+      CefRefPtr<CefDownloadItemCallback> callback) override;
 
   // Navigation commands issued by the browser chrome.
   void GoBack();

@@ -1,24 +1,70 @@
 // MERCURY — Per-tab browser callback implementation.
 #include "src/app/mercury_client.h"
 
+#include <windows.h>
+
+#include <shlobj.h>
+
 #include <fstream>
 #include <string>
 #include <vector>
 
 #include "include/cef_app.h"
 #include "include/cef_browser.h"
+#include "include/cef_download_item.h"
 #include "include/cef_frame.h"
+#include "include/cef_menu_model.h"
 #include "include/cef_request.h"
 #include "include/cef_resource_request_handler.h"
 #include "include/views/cef_browser_view.h"
 #include "include/views/cef_window.h"
 #include "include/wrapper/cef_helpers.h"
 #include "src/adblock/adblock_service.h"
+#include "src/app/home_page.h"
+#include "src/downloads/download_service.h"
 #include "src/history/history_service.h"
 #include "src/privacy/privacy_engine.h"
 #include "src/tabs/tab_manager.h"
 
 namespace {
+
+// User-defined page context-menu commands (above the default menu).
+constexpr int kMenuNewTab = MENU_ID_USER_FIRST + 1;
+constexpr int kMenuNewPrivateTab = MENU_ID_USER_FIRST + 2;
+constexpr int kMenuOpenLinkNewTab = MENU_ID_USER_FIRST + 3;
+
+// User's Downloads folder via the Windows known-folder API; empty on failure
+// (the download callback then uses its default location).
+std::string DownloadsDirectory() {
+  PWSTR wide_path = nullptr;
+  if (FAILED(::SHGetKnownFolderPath(FOLDERID_Downloads, 0, nullptr,
+                                     &wide_path)) ||
+      !wide_path) {
+    return std::string();
+  }
+  const int needed = ::WideCharToMultiByte(CP_UTF8, 0, wide_path, -1, nullptr,
+                                           0, nullptr, nullptr);
+  std::string result;
+  if (needed > 0) {
+    std::string buffer(static_cast<size_t>(needed), '\0');
+    ::WideCharToMultiByte(CP_UTF8, 0, wide_path, -1, &buffer[0], needed,
+                          nullptr, nullptr);
+    result = buffer.c_str();
+  }
+  ::CoTaskMemFree(wide_path);
+  return result;
+}
+
+std::string SafeFileName(std::string name) {
+  const size_t slash = name.find_last_of("/\\");
+  if (slash != std::string::npos) {
+    name = name.substr(slash + 1);
+  }
+  if (name.empty() || name == "." || name == "..") {
+    return "download";
+  }
+  return name;
+}
 
 // Blocks cookies for cross-site sub-resource requests.
 class ThirdPartyCookieFilter : public CefCookieAccessFilter {
@@ -154,6 +200,14 @@ CefRefPtr<CefResourceRequestHandler> MercuryClient::GetResourceRequestHandler(
       page_url, request_initiator.ToString(), main_frame_navigation);
 }
 
+void MercuryClient::OnLoadingStateChange(CefRefPtr<CefBrowser> /*browser*/,
+                                         bool is_loading,
+                                         bool /*can_go_back*/,
+                                         bool /*can_go_forward*/) {
+  CEF_REQUIRE_UI_THREAD();
+  TabManager::Instance().SetLoading(tab_id_, is_loading);
+}
+
 void MercuryClient::OnLoadEnd(CefRefPtr<CefBrowser> /*browser*/,
                               CefRefPtr<CefFrame> frame,
                               int /*http_status_code*/) {
@@ -170,6 +224,11 @@ void MercuryClient::OnLoadEnd(CefRefPtr<CefBrowser> /*browser*/,
   TabManager::Instance().SetURL(tab_id_, frame->GetURL().ToString());
 
   // Record this navigation subject to history rules and pause state.
+  // Internal pages (home, blank) are not history.
+  const std::string url = frame->GetURL().ToString();
+  if (url.rfind("mercury://", 0) == 0 || url == "about:blank") {
+    return;
+  }
   std::string title;
   TabManager::Tab* tab = TabManager::Instance().Find(tab_id_);
   if (tab) {
@@ -269,8 +328,8 @@ bool MercuryClient::OnBeforeBrowse(CefRefPtr<CefBrowser> /*browser*/,
 
 void MercuryClient::OnLoadError(CefRefPtr<CefBrowser> /*browser*/,
                                 CefRefPtr<CefFrame> frame,
-                                ErrorCode /*error_code*/,
-                                const CefString& /*error_text*/,
+                                ErrorCode error_code,
+                                const CefString& error_text,
                                 const CefString& failed_url) {
   CEF_REQUIRE_UI_THREAD();
   if (!frame || !frame->IsMain()) {
@@ -340,4 +399,174 @@ bool MercuryClient::OnShowPermissionPrompt(
   callback->Continue(allowed ? CEF_PERMISSION_RESULT_ACCEPT
                              : CEF_PERMISSION_RESULT_DENY);
   return true;
+}
+
+bool MercuryClient::OnPreKeyEvent(CefRefPtr<CefBrowser> /*browser*/,
+                                  const CefKeyEvent& event,
+                                  CefEventHandle /*os_event*/,
+                                  bool* is_keyboard_shortcut) {
+  CEF_REQUIRE_UI_THREAD();
+  if (event.type == KEYEVENT_KEYUP || event.type == KEYEVENT_CHAR) {
+    return false;
+  }
+  const bool control = (event.modifiers & EVENTFLAG_CONTROL_DOWN) != 0;
+  const bool alt = (event.modifiers & EVENTFLAG_ALT_DOWN) != 0;
+  const bool shift = (event.modifiers & EVENTFLAG_SHIFT_DOWN) != 0;
+  const int key = event.windows_key_code;
+  TabManager& tabs = TabManager::Instance();
+
+  auto handled = [&is_keyboard_shortcut](bool value) {
+    if (value && is_keyboard_shortcut) {
+      *is_keyboard_shortcut = true;
+    }
+    return value;
+  };
+
+  if (control) {
+    switch (key) {
+      case 'T':
+        tabs.DispatchUiCommand(TabManager::UiCommand::kNewTab);
+        return handled(true);
+      case 'W':
+        tabs.DispatchUiCommand(TabManager::UiCommand::kCloseActiveTab);
+        return handled(true);
+      case 'L':
+        tabs.DispatchUiCommand(TabManager::UiCommand::kFocusAddress);
+        return handled(true);
+      case 'H':
+        tabs.DispatchUiCommand(TabManager::UiCommand::kToggleHistory);
+        return handled(true);
+      case 'D':
+        tabs.DispatchUiCommand(TabManager::UiCommand::kBookmarkActivePage);
+        return handled(true);
+      case 'R':
+        Reload();
+        return handled(true);
+      case VK_TAB:
+        tabs.ActivateAdjacentTab(!shift);
+        return handled(true);
+      default:
+        break;
+    }
+  }
+  if (alt) {
+    if (key == VK_LEFT) {
+      GoBack();
+      return handled(true);
+    }
+    if (key == VK_RIGHT) {
+      GoForward();
+      return handled(true);
+    }
+  }
+  if (key == VK_F5) {
+    Reload();
+    return handled(true);
+  }
+  return false;
+}
+
+void MercuryClient::OnBeforeContextMenu(
+    CefRefPtr<CefBrowser> /*browser*/,
+    CefRefPtr<CefFrame> /*frame*/,
+    CefRefPtr<CefContextMenuParams> params,
+    CefRefPtr<CefMenuModel> model) {
+  CEF_REQUIRE_UI_THREAD();
+  size_t index = 0;
+  if (params && !params->GetLinkUrl().ToString().empty()) {
+    model->InsertItemAt(index++, kMenuOpenLinkNewTab, "Open Link in New Tab");
+  }
+  model->InsertItemAt(index++, kMenuNewPrivateTab, "New Private Tab");
+  model->InsertItemAt(index++, kMenuNewTab, "New Tab");
+  if (model->GetCount() > index) {
+    model->InsertSeparatorAt(index);
+  }
+}
+
+bool MercuryClient::OnContextMenuCommand(
+    CefRefPtr<CefBrowser> /*browser*/,
+    CefRefPtr<CefFrame> /*frame*/,
+    CefRefPtr<CefContextMenuParams> params,
+    int command_id,
+    EventFlags /*event_flags*/) {
+  CEF_REQUIRE_UI_THREAD();
+  switch (command_id) {
+    case kMenuNewTab:
+      TabManager::Instance().CreateTab(HomePageUrl());
+      return true;
+    case kMenuNewPrivateTab:
+      TabManager::Instance().CreateTab(HomePageUrl(), std::string(), true);
+      return true;
+    case kMenuOpenLinkNewTab: {
+      const std::string link =
+          params ? params->GetLinkUrl().ToString() : std::string();
+      if (!link.empty()) {
+        TabManager::Instance().CreateTab(link);
+      }
+      return true;
+    }
+    default:
+      return false;
+  }
+}
+
+bool MercuryClient::CanDownload(CefRefPtr<CefBrowser> /*browser*/,
+                                const CefString& /*url*/,
+                                const CefString& /*request_method*/) {
+  return true;
+}
+
+bool MercuryClient::OnBeforeDownload(
+    CefRefPtr<CefBrowser> /*browser*/,
+    CefRefPtr<CefDownloadItem> download_item,
+    const CefString& suggested_name,
+    CefRefPtr<CefBeforeDownloadCallback> callback) {
+  CEF_REQUIRE_UI_THREAD();
+  const std::string filename = SafeFileName(suggested_name.ToString());
+  const std::string directory = DownloadsDirectory();
+  const std::string path =
+      directory.empty() ? std::string() : directory + "\\" + filename;
+
+  mercury::downloads::DownloadRecord record;
+  if (download_item && download_item->IsValid()) {
+    record.id = download_item->GetId();
+    record.url = download_item->GetURL().ToString();
+  }
+  record.filename = filename;
+  record.path = path;
+  record.state = "downloading";
+  mercury::downloads::DownloadService::Instance().Upsert(record);
+
+  callback->Continue(path, false);
+  return true;
+}
+
+void MercuryClient::OnDownloadUpdated(
+    CefRefPtr<CefBrowser> /*browser*/,
+    CefRefPtr<CefDownloadItem> download_item,
+    CefRefPtr<CefDownloadItemCallback> /*callback*/) {
+  CEF_REQUIRE_UI_THREAD();
+  if (!download_item || !download_item->IsValid()) {
+    return;
+  }
+  mercury::downloads::DownloadRecord record;
+  record.id = download_item->GetId();
+  record.url = download_item->GetURL().ToString();
+  record.filename = download_item->GetSuggestedFileName().ToString();
+  record.path = download_item->GetFullPath().ToString();
+  record.percent = download_item->GetPercentComplete();
+  record.received_bytes = download_item->GetReceivedBytes();
+  record.total_bytes = download_item->GetTotalBytes();
+  if (download_item->IsComplete()) {
+    record.state = "complete";
+  } else if (download_item->IsCanceled()) {
+    record.state = "canceled";
+  } else if (download_item->IsInterrupted()) {
+    record.state = "interrupted";
+  } else if (download_item->IsPaused()) {
+    record.state = "paused";
+  } else {
+    record.state = "downloading";
+  }
+  mercury::downloads::DownloadService::Instance().Upsert(record);
 }

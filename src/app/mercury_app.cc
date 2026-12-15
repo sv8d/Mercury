@@ -9,6 +9,8 @@
 #include "include/views/cef_window.h"
 #include "include/wrapper/cef_helpers.h"
 #include "src/adblock/adblock_service.h"
+#include "src/app/home_page.h"
+#include "src/bookmarks/bookmarks_service.h"
 #include "src/history/history_service.h"
 #include "src/performance/performance_manager.h"
 #include "src/privacy/privacy_engine.h"
@@ -59,14 +61,20 @@ void MercuryApp::OnContextInitialized() {
   std::string url =
       CefCommandLine::GetGlobalCommandLine()->GetSwitchValue("url");
   if (url.empty()) {
-    url = "https://example.com";
+    url = HomePageUrl();
   }
+
+  // Built-in mercury://home new-tab page.
+  RegisterHomeSchemeHandlerFactory();
 
   // Built-in network-level ad/tracker blocking with optional user lists.
   mercury::adblock::AdBlockService::Instance().Initialize(".");
 
   // MERCURY-owned history store and rules (never touches cookies).
   mercury::history::HistoryService::Instance().Initialize(".");
+
+  // User bookmarks (SQLite "bookmarks" table).
+  mercury::bookmarks::BookmarksService::Instance().Initialize(".");
 
   // Tab suspension / live-tab limits.
   mercury::performance::PerformanceManager::Instance().Initialize(".");
@@ -80,6 +88,11 @@ void MercuryApp::OnContextInitialized() {
 
 CefRefPtr<CefClient> MercuryApp::GetDefaultClient() {
   return TabManager::Instance().ActiveClient();
+}
+
+void MercuryApp::OnRegisterCustomSchemes(
+    CefRawPtr<CefSchemeRegistrar> registrar) {
+  RegisterHomeScheme(registrar);
 }
 
 void MercuryApp::OnBeforeCommandLineProcessing(

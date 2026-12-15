@@ -22,6 +22,12 @@ set(MERCURY_SOURCES
   src/app/mercury_app.cc
   src/app/mercury_client.h
   src/app/mercury_client.cc
+  src/app/home_page.h
+  src/app/home_page.cc
+  src/bookmarks/bookmarks_service.h
+  src/bookmarks/bookmarks_service.cc
+  src/downloads/download_service.h
+  src/downloads/download_service.cc
   src/adblock/adblock_service.h
   src/adblock/adblock_service.cc
   src/history/history_rules.h
@@ -42,6 +48,10 @@ set(MERCURY_SOURCES
   src/ui/tab_strip_view.cc
   src/ui/toolbar_view.h
   src/ui/toolbar_view.cc
+  src/ui/overlay_panel_view.h
+  src/ui/overlay_panel_view.cc
+  src/ui/search_engine.h
+  src/ui/search_engine.cc
   src/ui/status_view.h
   src/ui/status_view.cc
   src/storage/database.h
@@ -62,7 +72,7 @@ target_include_directories(mercury PRIVATE
 ADD_WINDOWS_MANIFEST("${CMAKE_CURRENT_SOURCE_DIR}/resources/win" "mercury" "exe")
 
 add_dependencies(mercury libcef_dll_wrapper)
-target_link_libraries(mercury libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS})
+target_link_libraries(mercury libcef_lib libcef_dll_wrapper ${CEF_STANDARD_LIBS} shell32)
 
 # Ship the Chromium runtime binaries and resources next to mercury.exe.
 COPY_FILES("mercury" "${CEF_BINARY_FILES}" "${CEF_BINARY_DIR}" "${CEF_TARGET_OUT_DIR}")

@@ -46,6 +46,8 @@ constexpr int kToolbarHeight = 40;
 constexpr int kStatusHeight = 22;
 constexpr int kButtonWidth = 26;
 constexpr int kAddressMinWidth = 240;
+constexpr int kOverlayHeight = 340;
+constexpr int kTabMinWidth = 96;
 
 // Button delegate: invokes a callback on press. A null callback creates a
 // static, non-interactive label (Views requires a delegate for LabelButton).
@@ -117,6 +119,13 @@ CefRefPtr<CefPanel> MakeBorderedPanel(cef_color_t border, cef_color_t fill);
 void StyleButton(CefRefPtr<CefLabelButton> button,
                  cef_color_t text_color,
                  const char* font_list);
+
+// Apply button text colors/font on a custom background (for controls embedded
+// in a pill or panel that is not kSurface, e.g. tab pills).
+void StyleButtonOn(CefRefPtr<CefLabelButton> button,
+                   cef_color_t text_color,
+                   const char* font_list,
+                   cef_color_t background_color);
 
 }  // namespace ui
 }  // namespace mercury

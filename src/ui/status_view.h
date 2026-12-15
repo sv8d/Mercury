@@ -20,6 +20,7 @@ class StatusView {
 
  private:
   CefRefPtr<CefPanel> view_;
+  CefRefPtr<CefLabelButton> brand_;
   CefRefPtr<CefLabelButton> counters_;
   CefRefPtr<CefLabelButton> history_;
   CefRefPtr<CefLabelButton> history_temp_;

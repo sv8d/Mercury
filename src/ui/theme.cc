@@ -29,7 +29,14 @@ const char* const kFontBrand = "Consolas, Bold 13px";
 void StyleButton(CefRefPtr<CefLabelButton> button,
                  cef_color_t text_color,
                  const char* font_list) {
-  button->SetBackgroundColor(kSurface);
+  StyleButtonOn(button, text_color, font_list, kSurface);
+}
+
+void StyleButtonOn(CefRefPtr<CefLabelButton> button,
+                   cef_color_t text_color,
+                   const char* font_list,
+                   cef_color_t background_color) {
+  button->SetBackgroundColor(background_color);
   button->SetFontList(font_list);
   button->SetTextColor(CEF_BUTTON_STATE_NORMAL, text_color);
   button->SetTextColor(CEF_BUTTON_STATE_HOVERED, kPhosphor);

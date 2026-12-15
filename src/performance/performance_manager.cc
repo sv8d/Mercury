@@ -95,6 +95,12 @@ void PerformanceManager::Initialize(const std::string& data_directory) {
   db.SetSetting("max_live_tabs", std::to_string(max_live_tabs_));
 }
 
+void PerformanceManager::SetTabSuspension(bool enabled) {
+  tab_suspension_ = enabled;
+  mercury::storage::Database::Instance().SetSetting(
+      "tab_suspension", enabled ? "on" : "off");
+}
+
 bool PerformanceManager::ShouldSuspend(int64_t hidden_since, int64_t now,
                                        int live_tabs) const {
   if (!tab_suspension_) {

@@ -32,6 +32,7 @@ class TabManager {
     bool private_mode = false;
     bool browser_ready = false;
     bool suspended = false;
+    bool loading = false;
     int64_t hidden_since = 0;
     CefRefPtr<CefClient> client;
     CefRefPtr<CefBrowserView> view;
@@ -39,6 +40,22 @@ class TabManager {
   };
 
   using ChangeCallback = std::function<void()>;
+
+  // UI commands dispatched from browser-process keyboard/context handling
+  // (MercuryClient) to the chrome, which owns the views they operate on.
+  enum class UiCommand {
+    kFocusAddress,
+    kNewTab,
+    kNewPrivateTab,
+    kCloseActiveTab,
+    kToggleMenu,
+    kToggleBookmarks,
+    kToggleDownloads,
+    kToggleHistory,
+    kToggleSettings,
+    kBookmarkActivePage,
+  };
+  using UiCommandCallback = std::function<void(UiCommand)>;
 
   static TabManager& Instance();
 
@@ -48,6 +65,8 @@ class TabManager {
                   const std::string& fallback_url);
 
   void SetOnChanged(ChangeCallback callback);
+  void SetUiCommandCallback(UiCommandCallback callback);
+  void DispatchUiCommand(UiCommand command);
   std::vector<Tab>& tabs() { return tabs_; }
   std::vector<Group>& groups() { return groups_; }
   Tab* Find(int id);
@@ -63,6 +82,9 @@ class TabManager {
   void ActivateTab(int id);
   void SetTitle(int id, const std::string& title);
   void SetURL(int id, const std::string& url);
+  void SetLoading(int id, bool loading);
+  // Activates the next (forward=true) or previous tab in strip order.
+  void ActivateAdjacentTab(bool forward);
 
   std::string CreateGroup(const std::string& name, unsigned int color);
   void RenameGroup(const std::string& id, const std::string& name);
@@ -90,6 +112,7 @@ class TabManager {
   int next_id_ = 1;
   std::string data_directory_;
   ChangeCallback on_changed_;
+  UiCommandCallback on_ui_command_;
   std::set<int> suspending_;
 };
 

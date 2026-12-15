@@ -41,7 +41,12 @@ const char* kSchemaSql =
     "origin TEXT NOT NULL,"
     "permission TEXT NOT NULL,"
     "allowed INTEGER NOT NULL,"
-    "PRIMARY KEY(origin, permission));";
+    "PRIMARY KEY(origin, permission));"
+    "CREATE TABLE IF NOT EXISTS bookmarks("
+    "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+    "title TEXT NOT NULL DEFAULT '',"
+    "url TEXT NOT NULL UNIQUE,"
+    "created INTEGER NOT NULL DEFAULT 0);";
 
 // RAII wrapper for prepared statements.
 class Statement {
@@ -486,6 +491,54 @@ bool Database::PermissionAllowed(const std::string& origin,
   }
   sqlite3_finalize(stmt);
   return allowed;
+}
+
+std::vector<BookmarkRecord> Database::LoadBookmarks() const {
+  std::vector<BookmarkRecord> result;
+  sqlite3_stmt* stmt = nullptr;
+  if (sqlite3_prepare_v2(db_,
+                         "SELECT id,title,url,created FROM bookmarks "
+                         "ORDER BY created DESC, id DESC",
+                         -1, &stmt, nullptr) != SQLITE_OK) {
+    return result;
+  }
+  while (sqlite3_step(stmt) == SQLITE_ROW) {
+    BookmarkRecord record;
+    record.id = sqlite3_column_int64(stmt, 0);
+    record.title = ColumnText(stmt, 1);
+    record.url = ColumnText(stmt, 2);
+    record.created = sqlite3_column_int64(stmt, 3);
+    result.push_back(record);
+  }
+  sqlite3_finalize(stmt);
+  return result;
+}
+
+bool Database::AddBookmark(const std::string& title, const std::string& url) {
+  sqlite3_stmt* stmt = nullptr;
+  if (sqlite3_prepare_v2(db_,
+                         "INSERT OR REPLACE INTO bookmarks(title,url,created) "
+                         "VALUES(?1,?2,CAST(strftime('%s','now') AS INTEGER))",
+                         -1, &stmt, nullptr) != SQLITE_OK) {
+    return false;
+  }
+  sqlite3_bind_text(stmt, 1, title.c_str(), -1, SQLITE_TRANSIENT);
+  sqlite3_bind_text(stmt, 2, url.c_str(), -1, SQLITE_TRANSIENT);
+  const int rc = sqlite3_step(stmt);
+  sqlite3_finalize(stmt);
+  return rc == SQLITE_DONE;
+}
+
+bool Database::DeleteBookmark(int64_t id) {
+  sqlite3_stmt* stmt = nullptr;
+  if (sqlite3_prepare_v2(db_, "DELETE FROM bookmarks WHERE id=?1", -1, &stmt,
+                         nullptr) != SQLITE_OK) {
+    return false;
+  }
+  sqlite3_bind_int64(stmt, 1, id);
+  const int rc = sqlite3_step(stmt);
+  sqlite3_finalize(stmt);
+  return rc == SQLITE_DONE;
 }
 
 }  // namespace storage

@@ -47,6 +47,13 @@ struct PermissionRecord {
   bool allowed = false;
 };
 
+struct BookmarkRecord {
+  int64_t id = 0;
+  std::string title;
+  std::string url;
+  int64_t created = 0;
+};
+
 class Database {
  public:
   static Database& Instance();
@@ -88,6 +95,11 @@ class Database {
                       const std::string& permission, bool allowed);
   bool PermissionAllowed(const std::string& origin,
                          const std::string& permission) const;
+
+  // --- bookmarks (url is unique; re-adding a url updates its title) ---
+  std::vector<BookmarkRecord> LoadBookmarks() const;
+  bool AddBookmark(const std::string& title, const std::string& url);
+  bool DeleteBookmark(int64_t id);
 
  private:
   Database();

@@ -10,6 +10,7 @@
 #include "include/views/cef_browser_view.h"
 #include "include/cef_browser.h"
 #include "include/cef_app.h"
+#include "src/app/home_page.h"
 #include "src/app/mercury_client.h"
 #include "src/performance/performance_manager.h"
 #include "src/storage/database.h"
@@ -101,6 +102,16 @@ void TabManager::SetOnChanged(ChangeCallback callback) {
   on_changed_ = std::move(callback);
 }
 
+void TabManager::SetUiCommandCallback(UiCommandCallback callback) {
+  on_ui_command_ = std::move(callback);
+}
+
+void TabManager::DispatchUiCommand(UiCommand command) {
+  if (on_ui_command_) {
+    on_ui_command_(command);
+  }
+}
+
 TabManager::Tab* TabManager::Find(int id) {
   for (Tab& tab : tabs_) {
     if (tab.id == id) {
@@ -129,7 +140,9 @@ int TabManager::CreateTab(const std::string& url, const std::string& group_id,
   Tab tab;
   tab.id = next_id_++;
   tab.url = url;
-  tab.title = url;
+  // Unloaded tabs (lazy restore, inactive new tabs) show a readable title
+  // for the home page instead of the raw mercury:// URL.
+  tab.title = url.rfind("mercury://", 0) == 0 ? "MERCURY Home" : url;
   tab.group_id = group_id;
   tab.private_mode = private_mode;
   tab.hidden_since = static_cast<int64_t>(std::time(nullptr));
@@ -138,6 +151,10 @@ int TabManager::CreateTab(const std::string& url, const std::string& group_id,
   if (private_mode) {
     tab.request_context = CefRequestContext::CreateContext(
         CefRequestContextSettings(), nullptr);
+    // The home-page factory is registered on the global context only;
+    // private contexts need their own registration for mercury://home.
+    tab.request_context->RegisterSchemeHandlerFactory(
+        "mercury", "", CreateHomeSchemeHandlerFactory());
   }
   tabs_.push_back(tab);
   active_id_ = tab.id;
@@ -203,6 +220,32 @@ void TabManager::SetURL(int id, const std::string& url) {
   tab->url = url;
   Notify();
   Save();
+}
+
+void TabManager::SetLoading(int id, bool loading) {
+  Tab* tab = Find(id);
+  if (!tab || tab->loading == loading) {
+    return;
+  }
+  tab->loading = loading;
+  Notify();
+}
+
+void TabManager::ActivateAdjacentTab(bool forward) {
+  if (tabs_.empty()) {
+    return;
+  }
+  size_t index = 0;
+  for (size_t i = 0; i < tabs_.size(); ++i) {
+    if (tabs_[i].id == active_id_) {
+      index = i;
+      break;
+    }
+  }
+  const size_t count = tabs_.size();
+  const size_t next =
+      forward ? (index + 1) % count : (index + count - 1) % count;
+  ActivateTab(tabs_[next].id);
 }
 
 std::string TabManager::CreateGroup(const std::string& name,
