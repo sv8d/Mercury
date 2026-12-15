@@ -1,7 +1,7 @@
 # MERCURY UX Design System
 
-Date: 2026-12-11
-Status: Proposed (Phase 2)
+Date: 2026-12-16
+Status: Complete (Phase 2, corrected against source and CEF 150 headers)
 Applies to: Native CEF Views browser chrome
 
 This design system extends the baseline in `docs/DESIGN.md`. It is the design direction for the UX overhaul described in `UX_AUDIT.md`. It preserves the ASCII / retro-computing identity while fixing layout, discoverability, and missing functionality.
@@ -90,6 +90,11 @@ No italic. Bold only for brand/active tab.
 | `[X]` | Stop loading / close |
 | `[+]` | New tab |
 | `[G+]` | New group |
+| `[x]` | Close tab |
+| `[-]` `[+]` | Group collapsed / expanded |
+| `[xG]` | Close all tabs in group |
+| `[C]` | Cycle group color |
+| `GO >` | Submit address/search input |
 | `[MERCURY]` | Brand mark |
 | `[SECURE]` `[INSECURE]` | Connection state |
 | `[ADS:n]` | Blocked ads/trackers count |
@@ -126,15 +131,15 @@ No italic. Bold only for brand/active tab.
 | Active | `kPhosphor` text, left marker `> `, `kSurfaceRaised` background. |
 | Inactive | `kTextMuted` text, marker `  `. |
 | Hover (tab label) | Background `kSurfaceRaised`, text `kPhosphor`. |
-| Close (tab) | `[x]` glyph, `kAmber` when closable, `kTextMuted` when tab is already closing. |
+| Close (tab) | `[x]` glyph inside the tab pill, `kAmber` when closable, `kTextMuted` when tab is already closing. |
 | Private tab | Prefix `[P] `; no persistence (by design). |
-| Group collapsed | Header shows `[-]`; group tabs hidden. |
+| Group collapsed | Header shows `[-]`; group tabs hidden. (Current implementation renders the opposite: `collapsed` -> `[+] `, `expanded` -> `[-] `; this is audit finding M2 and is corrected in Phase 3.) |
 | Group expanded | Header shows `[+] `; group tabs visible. |
 | Suspended tab | Shown dimmed (`kTextMuted`), no live browser. |
 
 ## 8. Menus and dialogs
 
-Because CEF Views has no native popup menu API, menus are implemented as panel overlays with a click-away handler, or as a dedicated view opened from a `[MENU]` button.
+CEF Views has no native popup menu API for chrome widgets, so chrome menus are implemented as panel overlays with a click-away handler, or as a dedicated view opened from a `[MENU]` button. For right-clicks on the page content, CEF's client-side context menu API (`CefContextMenuHandler`) can supply a native menu.
 
 ### 8.1 Menu items
 
@@ -155,7 +160,7 @@ Dialogs (for example, rename group, confirm close) should use a bordered panel, 
 
 | Field | Behavior |
 |---|---|
-| Address field | Shows the active tab's URL. Supports URL or search query. Enter submits. Clear button. |
+| Address field | Shows the active tab's URL. Supports URL or search query. Enter submits. Clear button. (Enter submit is feasible via `CefTextfieldDelegate::OnKeyEvent`, which receives a `CefKeyEvent`.) |
 | Search field (if added) | Text input; Enter submits to the default search engine. |
 | Settings fields | Text inputs with labels; changes apply immediately and persist to the database. |
 | Dialog inputs | Single-line text inputs; OK/Cancel. |
@@ -189,7 +194,18 @@ No responsive redesign is required for now; record as a known limitation.
 - Tab order follows visual order.
 - Keyboard navigation to be validated with CEF's built-in focus handling.
 
-## 13. Non-goals
+## 13. Technical feasibility notes (verified against CEF 150 headers)
+
+The design above assumes the following CEF APIs are available (they are part of the CEF 150 public client API). None are used by the current implementation yet; they are the mechanism for the missing interactions listed in `UX_AUDIT.md`:
+
+| Interaction | API | Notes |
+|---|---|---|
+| Enter submits the address field | `CefTextfieldDelegate::OnKeyEvent` (receives `CefKeyEvent`) | The textfield delegate can consume the Enter key and trigger the same action as `GO >`. |
+| Right-click context menu on the page | `CefContextMenuHandler` (`OnBeforeContextMenu`, `RunContextMenu`, `OnContextMenuCommand`) | Used by `MercuryClient` if wired. |
+| Downloads | `CefDownloadHandler` (`CanDownload`, `OnBeforeDownload`, `OnDownloadUpdated`) | Used by `MercuryClient` if wired; feeds a Downloads view. |
+| Global keyboard shortcuts | `CefKeyboardHandler`, `CefWindowDelegate::OnKeyEvent` | Needed for Ctrl+T, Ctrl+W, Ctrl+L, Ctrl+Tab, Alt+Left/Right. |
+
+## 14. Non-goals
 
 - Full custom drawing (not supported by CEF Views).
 - Animation or transitions (not supported).

@@ -112,8 +112,14 @@ Animations: none (CEF Views has no animation API); state changes are immediate.
 |-------|---------|
 | `>` | Active item / prompt / submit |
 | `[<]` `[>]` | Back / forward |
-| `[R]` `[X]` | Reload / stop |
+| `[R]` | Reload |
+| `[X]` | Stop loading / close |
 | `[+]` | New tab |
+| `[x]` | Close tab |
+| `[-]` `[+]` | Group collapsed / expanded |
+| `[xG]` | Close all tabs in group |
+| `[C]` | Cycle group color |
+| `GO >` | Submit address/search input |
 | `[MERCURY]` | Brand mark |
 | `[SECURE]` `[INSECURE]` | Privacy state |
 | `[ADS:n]` `[TRK:n]` | Blocking counters |
@@ -126,7 +132,7 @@ Animations: none (CEF Views has no animation API); state changes are immediate.
 - Text colors meet contrast targets; no information conveyed by color alone (glyphs carry meaning).
 - Tab order follows visual order.
 - Keyboard navigation to be validated with CEF's built-in focus handling.
-- Address-bar Enter limitation documented in `VIEWS_STYLING_RESEARCH.md`; `GO >` button ensures keyboard-independent submission via focus + activation.
+- Address-bar Enter is supported via `CefTextfieldDelegate::OnKeyEvent` (see `UX_AUDIT.md` and `UX_DESIGN.md`); the `GO >` button remains as an explicit submit.
 
 ## 8. Non-goals for Milestone 3
 

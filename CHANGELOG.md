@@ -202,6 +202,8 @@ Pausing history never clears cookies or login state; the engine only manages MER
 
 ## [Unreleased]
 
-- `UX_AUDIT.md` — UX audit of the existing chrome: problems, severity, and proposed improvements (Phase 1).
+- `UX_AUDIT.md` — UX audit of the existing chrome: problems, severity, and proposed improvements (Phase 1). Verified against source and a clean-directory runtime run.
 - `UX_DESIGN.md` — UX design system: palette, typography, spacing, component dimensions, button/tab/menu states, input fields, and interaction model (Phase 2).
 - `README.md` — indexed the new UX documents in the documentation map.
+- `docs/VIEWS_STYLING_RESEARCH.md` / `docs/DESIGN.md` — correction: Enter in a `CefTextfield` is supported (`CefTextfieldDelegate::OnKeyEvent`), and right-click context menus are supported (`CefContextMenuHandler`); glyph vocabulary extended.
+- `UX_AUDIT.md` / `UX_DESIGN.md` — corrections from verification: collapse-marker semantics, glyph vocabulary, download handler API names, and technical feasibility notes for Enter, context menu, downloads, and keyboard shortcuts.

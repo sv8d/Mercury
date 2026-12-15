@@ -52,12 +52,21 @@ Sources: local CEF 150 public headers in `X:\cef\cef_binary_150.0.25+...\include
 4. **Modularity** enforced by one class per chrome component (tab strip, toolbar, status bar), each owning its subviews and delegates, with a single `ChromeView` composing them; `MercuryApp` only creates the window and browser view.
 5. **Separation** preserved: UI classes never call CEF network/services directly; they receive a `MercuryClient` for navigation commands.
 
-## 5. Alternatives evaluated (not adopted)
+## 5. Corrections (2026-12-16)
+
+Two earlier "not supported" claims were re-verified against the CEF 150 public headers and are wrong:
+
+- **Enter in a `CefTextfield`** is supported: `CefTextfieldDelegate::OnKeyEvent` receives a `CefKeyEvent` (with `windows_key_code` / `native_key_code`), so a textfield delegate can consume the Enter key and trigger a submit action.
+- **Right-click context menus** are supported on the page: `CefContextMenuHandler` (`OnBeforeContextMenu`, `RunContextMenu`, `OnContextMenuCommand`).
+
+See `UX_AUDIT.md` (finding H2) and `UX_DESIGN.md` (section 13) for the resulting design decisions.
+
+## 6. Alternatives evaluated (not adopted)
 
 - **Embedded HTML/CSS chrome in a CEF browser view** — full styling freedom, but introduces a second rendering surface and IPC; rejected (adds complexity, conflicts with "native Views and no frontend runtime" decision).
 - **Native HWND overlays / Direct2D** — enables custom painting, but breaks Views integration and accessibility; rejected.
 - **React/TypeScript UI** — explicitly rejected by stakeholder for styling-only purposes.
 
-## 6. Conclusion
+## 7. Conclusion
 
 Native CEF Views can deliver the intended retro-computing interface using composition, typography, color tokens, and ASCII glyphs. No architecture change is required. The limitations above are acknowledged and accounted for in `DESIGN.md` and the implementation.
