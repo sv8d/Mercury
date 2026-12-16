@@ -478,6 +478,9 @@ void OverlayPanelView::BuildSettings() {
              [&performance]() {
                performance.SetTabSuspension(!performance.tab_suspension());
              });
+  auto& tabs = TabManager::Instance();
+  toggle_row("Restore tabs on startup", tabs.RestoreSession(),
+             [&tabs]() { tabs.SetRestoreSession(!tabs.RestoreSession()); });
   toggle_row("Record history", history.IsRecording(),
              [&history]() {
                if (history.IsRecording()) {
@@ -496,7 +499,7 @@ void OverlayPanelView::BuildSettings() {
                });
 
   AddStaticRow("Privacy / performance changes apply immediately; "
-               "DNS-over-HTTPS applies on restart.",
+               "DNS-over-HTTPS and tab restore apply on restart.",
                kTextMuted);
 }
 

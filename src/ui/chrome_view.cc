@@ -4,6 +4,7 @@
 #include "include/cef_task.h"
 #include "include/views/cef_box_layout.h"
 #include "include/views/cef_fill_layout.h"
+#include "include/views/cef_window.h"
 #include "src/app/home_page.h"
 #include "src/bookmarks/bookmarks_service.h"
 #include "src/downloads/download_service.h"
@@ -61,7 +62,19 @@ ChromeView::ChromeView() {
   root_->AddChildView(overlay_.view());
 
   page_panel_ = CefPanel::CreatePanel(nullptr);
-  page_panel_->SetToFillLayout();
+  // NOTE: do not use CefFillLayout here. FillLayout sizes only its ONE child,
+  // but this panel stacks one BrowserView per tab and toggles visibility.
+  // Every tab after the first stayed at 0x0 bounds, so its CefBrowser was
+  // never created and address-bar searches on new tabs silently did nothing.
+  // A vertical BoxLayout with stretch alignment sizes the visible (active)
+  // BrowserView to the full panel; RefreshNow also bounds it explicitly.
+  CefBoxLayoutSettings page_settings;
+  page_settings.horizontal = false;
+  page_settings.inside_border_insets = CefInsets(0, 0, 0, 0);
+  page_settings.between_child_spacing = 0;
+  page_settings.cross_axis_alignment = CEF_AXIS_ALIGNMENT_STRETCH;
+  page_settings.main_axis_alignment = CEF_AXIS_ALIGNMENT_START;
+  page_panel_->SetToBoxLayout(page_settings);
   root_->AddChildView(page_panel_);
   layout->SetFlexForView(page_panel_, 1);
 
@@ -135,10 +148,12 @@ void ChromeView::HandleUiCommand(TabManager::UiCommand command) {
     case TabManager::UiCommand::kNewTab:
       overlay_.Hide();
       tabs.CreateTab(HomePageUrl());
+      toolbar_.FocusAddress();
       break;
     case TabManager::UiCommand::kNewPrivateTab:
       overlay_.Hide();
       tabs.CreateTab(HomePageUrl(), std::string(), true);
+      toolbar_.FocusAddress();
       break;
     case TabManager::UiCommand::kCloseActiveTab:
       overlay_.Hide();
@@ -200,15 +215,47 @@ void ChromeView::RefreshNow() {
     }
   }
 
+  const int active_id = TabManager::Instance().active_id();
   for (TabManager::Tab& tab : TabManager::Instance().tabs()) {
     if (!tab.view) {
       continue;
     }
     if (attached_views_.find(tab.id) == attached_views_.end()) {
       page_panel_->AddChildView(tab.view);
+      page_panel_->GetLayout()->AsBoxLayout()->SetFlexForView(tab.view, 1);
+      // ShowActive() already marked this view visible while it was detached,
+      // so the SetVisible(true) below would be a no-op. CEF creates the
+      // underlying CefBrowser on the false->true visibility transition of an
+      // attached BrowserView (tab 1 gets it from the window-show cascade),
+      // so force the transition now that the view is in the hierarchy.
+      tab.view->SetVisible(false);
       attached_views_[tab.id] = tab.view;
     }
-    tab.view->SetVisible(tab.id == TabManager::Instance().active_id());
+    const bool active = tab.id == active_id;
+    tab.view->SetVisible(active);
+    if (active) {
+      // Guarantee the active BrowserView has real bounds (its CefBrowser is
+      // only created once the view is laid out with a non-zero size). The
+      // box layout normally provides this; set it explicitly so it holds
+      // regardless of how the layout treats the hidden sibling views.
+      const CefRect panel_bounds = page_panel_->GetBounds();
+      if (panel_bounds.width > 0 && panel_bounds.height > 0) {
+        tab.view->SetBounds(
+            CefRect(0, 0, panel_bounds.width, panel_bounds.height));
+      }
+    }
+  }
+
+  // Keep the window title in sync with the ACTIVE tab (OnTitleChange from
+  // background tabs must not overwrite it).
+  if (root_) {
+    if (CefRefPtr<CefWindow> window = root_->GetWindow()) {
+      TabManager::Tab* active_tab =
+          TabManager::Instance().Find(active_id);
+      if (active_tab && !active_tab->title.empty()) {
+        window->SetTitle("MERCURY - " + active_tab->title);
+      }
+    }
   }
 }
 

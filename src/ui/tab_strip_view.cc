@@ -226,7 +226,11 @@ void TabStripView::Rebuild() {
   // group name defaults to the generated id (e.g. "G1"), matching [G+].
   CefRefPtr<CefLabelButton> add_tab = MakeButton(
       "[+]", static_cast<int>(kButtonWidth * 1.5),
-      []() { TabManager::Instance().CreateTab(HomePageUrl()); }, "New tab");
+      []() {
+        TabManager::Instance().DispatchUiCommand(
+            TabManager::UiCommand::kNewTab);
+      },
+      "New tab");
   StyleButton(add_tab, kPhosphorMuted, kFontUI);
   view_->AddChildView(add_tab);
 

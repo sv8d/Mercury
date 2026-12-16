@@ -8,6 +8,7 @@
 #include <sstream>
 
 #include "include/views/cef_browser_view.h"
+#include "include/views/cef_browser_view_delegate.h"
 #include "include/cef_browser.h"
 #include "include/cef_app.h"
 #include "src/app/home_page.h"
@@ -76,6 +77,43 @@ bool ParseLegacySessionFile(const std::string& path,
   return true;
 }
 
+// Keeps the window alive after the last tab closes: instead of quitting,
+// open a fresh home tab once the closing browser has fully torn down.
+class ReopenHomeTabTask : public CefTask {
+ public:
+  void Execute() override {
+    TabManager& tabs = TabManager::Instance();
+    if (tabs.tabs().empty() && !tabs.shutting_down()) {
+      tabs.CreateTab(HomePageUrl());
+    }
+  }
+
+ private:
+  IMPLEMENT_REFCOUNTING(ReopenHomeTabTask);
+};
+
+// Alloy-style BrowserView delegate: required so every tab's BrowserView is
+// created as a child of the (Alloy) window. Mirrors CEF's own multi-view
+// test delegate.
+class MercuryBrowserViewDelegate : public CefBrowserViewDelegate {
+ public:
+  cef_runtime_style_t GetBrowserRuntimeStyle() override {
+    return CEF_RUNTIME_STYLE_ALLOY;
+  }
+  CefSize GetPreferredSize(CefRefPtr<CefView> /*view*/) override {
+    return CefSize(800, 600);
+  }
+
+ private:
+  IMPLEMENT_REFCOUNTING(MercuryBrowserViewDelegate);
+};
+
+CefRefPtr<CefBrowserViewDelegate> TabBrowserViewDelegate() {
+  static CefRefPtr<CefBrowserViewDelegate> delegate =
+      new MercuryBrowserViewDelegate();
+  return delegate;
+}
+
 }  // namespace
 
 TabManager& TabManager::Instance() {
@@ -87,7 +125,21 @@ void TabManager::Initialize(const std::string& data_directory,
                             const std::string& fallback_url) {
   data_directory_ = data_directory;
   mercury::storage::Database::Instance().EnsureInitialized(data_directory);
+
+  // "Restore tabs on startup" option: when disabled, the saved session is
+  // discarded and the browser starts on the fallback page.
+  std::string restore_value;
+  if (mercury::storage::Database::Instance().GetSetting("restore_session",
+                                                        restore_value)) {
+    restore_session_ = restore_value != "off";
+  }
   Load();
+  if (!restore_session_) {
+    tabs_.clear();
+    groups_.clear();
+    mercury::storage::Database::Instance().SaveTabs({});
+    mercury::storage::Database::Instance().SaveGroups({});
+  }
   if (tabs_.empty()) {
     CreateTab(fallback_url);
   } else {
@@ -165,18 +217,24 @@ int TabManager::CreateTab(const std::string& url, const std::string& group_id,
 }
 
 void TabManager::CloseTab(int id) {
-  auto it = std::find_if(tabs_.begin(), tabs_.end(),
-                         [id](const Tab& t) { return t.id == id; });
-  if (it == tabs_.end()) {
+  Tab* tab = Find(id);
+  if (!tab) {
     return;
   }
 
-  CefRefPtr<CefBrowser> browser = it->view ? it->view->GetBrowser() : nullptr;
+  CefRefPtr<CefBrowser> browser = tab->view ? tab->view->GetBrowser() : nullptr;
   if (browser) {
+    // The browser tears down asynchronously and OnBrowserClosing removes the
+    // tab. Never erase it here too: the close can complete synchronously and
+    // a double erase of an invalidated iterator crashes the whole app.
     browser->GetHost()->TryCloseBrowser();
+    return;
   }
-  tabs_.erase(it);
 
+  // No live browser (lazy-restored or suspended tab): remove it directly.
+  auto it = std::find_if(tabs_.begin(), tabs_.end(),
+                         [id](const Tab& t) { return t.id == id; });
+  tabs_.erase(it);
   if (tabs_.empty()) {
     active_id_ = 0;
   } else if (active_id_ == id) {
@@ -185,6 +243,9 @@ void TabManager::CloseTab(int id) {
   ShowActive();
   Notify();
   Save();
+  if (tabs_.empty()) {
+    CefPostTask(TID_UI, new ReopenHomeTabTask());
+  }
 }
 
 void TabManager::ActivateTab(int id) {
@@ -311,6 +372,22 @@ void TabManager::CloseGroupTabs(const std::string& id) {
   // The group itself is deliberately preserved.
 }
 
+bool TabManager::AllBrowsersClosed() const {
+  for (const Tab& tab : tabs_) {
+    if (tab.browser_ready) {
+      return false;
+    }
+  }
+  return true;
+}
+
+void TabManager::SetRestoreSession(bool enabled) {
+  restore_session_ = enabled;
+  mercury::storage::Database::Instance().EnsureInitialized(data_directory_);
+  mercury::storage::Database::Instance().SetSetting("restore_session",
+                                                    enabled ? "on" : "off");
+}
+
 void TabManager::BindBrowser(int id) {
   Tab* tab = Find(id);
   if (tab && !tab->browser_ready) {
@@ -323,6 +400,15 @@ void TabManager::OnBrowserClosing(int id) {
   Tab* tab = Find(id);
   if (!tab) {
     return;  // Close was initiated by TabManager::CloseTab.
+  }
+
+  if (shutting_down_) {
+    // The window is closing: tear the browser down but keep the tab in the
+    // persisted session so it is restored on the next launch (private tabs
+    // are never persisted, so they simply disappear with the process).
+    tab->browser_ready = false;
+    tab->view = nullptr;
+    return;
   }
 
   if (suspending_.erase(id) > 0) {
@@ -342,6 +428,10 @@ void TabManager::OnBrowserClosing(int id) {
   ShowActive();
   Notify();
   Save();
+  if (tabs_.empty()) {
+    // Last tab closed: keep the window open with a fresh home tab.
+    CefPostTask(TID_UI, new ReopenHomeTabTask());
+  }
 }
 
 void TabManager::ShowActive() {
@@ -361,9 +451,9 @@ bool TabManager::EnsureView(Tab& tab) {
     return true;
   }
   CefBrowserSettings settings;
-  tab.view = CefBrowserView::CreateBrowserView(tab.client, tab.url, settings,
-                                               nullptr, tab.request_context,
-                                               nullptr);
+  tab.view = CefBrowserView::CreateBrowserView(
+      tab.client, tab.url, settings, nullptr, tab.request_context,
+      TabBrowserViewDelegate());
   tab.suspended = false;
   return tab.view != nullptr;
 }

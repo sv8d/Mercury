@@ -138,6 +138,9 @@ class MercuryClient : public CefClient,
  private:
   const int tab_id_;
   CefRefPtr<CefBrowser> browser_;
+  // Address submitted before the underlying CefBrowser exists yet (new tab
+  // created but not laid out). Applied in OnAfterCreated.
+  std::string pending_url_;
   // https URL -> original http URL, for one-shot HTTPS-first fallback.
   std::map<std::string, std::string> https_fallback_;
   // URLs retried over plain http after a failed https upgrade.

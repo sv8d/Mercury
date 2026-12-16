@@ -35,14 +35,39 @@ class MercuryWindowDelegate : public CefWindowDelegate {
 
   void OnWindowDestroyed(CefRefPtr<CefWindow> /*window*/) override {
     chrome_.reset();
+    // End the message loop once the window (and every browser in it) is
+    // gone. When browsers are still tearing down, the last OnBeforeClose
+    // quits instead.
+    if (TabManager::Instance().AllBrowsersClosed()) {
+      CefQuitMessageLoop();
+    }
+  }
+
+  void OnWindowBoundsChanged(CefRefPtr<CefWindow> /*window*/,
+                             const CefRect& /*new_bounds*/) override {
+    // Re-run the chrome refresh so the active tab's BrowserView is
+    // re-bounded to the resized page panel.
+    if (chrome_) {
+      chrome_->Refresh();
+    }
   }
 
   bool CanClose(CefRefPtr<CefWindow> /*window*/) override {
+    // Keep the open tabs in the persisted session across a normal window
+    // close; they are restored on the next launch.
+    TabManager::Instance().SetShuttingDown(true);
     return true;
   }
 
   CefSize GetPreferredSize(CefRefPtr<CefView> /*view*/) override {
     return CefSize(1200, 800);
+  }
+
+  // Alloy style supports multiple child BrowserViews (one per tab) in a
+  // single window. The default (Chrome) style only creates the first child
+  // BrowserView; additional tab views would never get a CefBrowser.
+  cef_runtime_style_t GetWindowRuntimeStyle() override {
+    return CEF_RUNTIME_STYLE_ALLOY;
   }
 
  private:

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MERCURY — Design Prototype (monochrome / dither)</title>
+<style>
+  :root {
+    --ink: #101010;
+    --ink-soft: #2b2b28;
+    --ivory: #efece3;
+    --ivory-raised: #f6f3ea;
+    --stone: #b8b3a6;
+    --stone-deep: #8c8779;
+    --bronze: #8a6a3c;
+    --bronze-soft: #b99a6b;
+    --line: #d6d1c4;
+    --line-strong: #a9a395;
+    --sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --serif: "Cormorant Garamond", "EB Garamond", Georgia, "Times New Roman", serif;
+    --mono: "Cascadia Mono", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #d9d5ca;
+    font-family: var(--sans);
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+  }
+
+  .frame {
+    width: min(1180px, 96vw);
+    height: min(760px, 94vh);
+    background: var(--ivory);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 24px 70px rgba(20, 18, 12, .28), 0 2px 0 rgba(255,255,255,.6) inset;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* classical double rule */
+  .rule {
+    height: 5px;
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    margin: 3px 0;
+  }
+
+  /* ---------- tab strip ---------- */
+  .tabs {
+    display: flex;
+    align-items: flex-end;
+    gap: 0;
+    padding: 10px 14px 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--ivory);
+  }
+  .brand {
+    font-family: var(--serif);
+    font-size: 22px;
+    letter-spacing: .34em;
+    padding: 0 18px 9px 2px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .brand small {
+    display: block;
+    font-family: var(--sans);
+    font-size: 8px;
+    letter-spacing: .32em;
+    color: var(--stone-deep);
+    margin-top: 2px;
+  }
+  .tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 150px;
+    max-width: 230px;
+    padding: 8px 10px 8px 12px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    border: 1px solid transparent;
+    border-bottom: none;
+    position: relative;
+    top: 1px;
+    background: transparent;
+  }
+  .tab .dot {
+    width: 6px; height: 6px;
+    background: var(--stone);
+    border-radius: 50%;
+    flex: none;
+  }
+  .tab .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+  .tab .x { color: var(--stone-deep); font-size: 11px; }
+  .tab.active {
+    background: var(--ivory-raised);
+    border-color: var(--line);
+    border-top: 2px solid var(--bronze);
+    color: var(--ink);
+  }
+  .tab.active .dot { background: var(--bronze); }
+  .tab.paused .dot {
+    background: transparent;
+    border: 1px solid var(--bronze);
+  }
+  .tab.paused .label::after {
+    content: " ◦";
+    color: var(--bronze);
+  }
+  .tab-add {
+    color: var(--stone-deep);
+    font-size: 16px;
+    padding: 6px 10px 9px;
+    border: none;
+    background: none;
+  }
+
+  /* ---------- toolbar ---------- */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--ivory-raised);
+  }
+  .nav-btn {
+    width: 30px; height: 30px;
+    display: grid; place-items: center;
+    border: 1px solid transparent;
+    background: none;
+    color: var(--ink-soft);
+    font-size: 13px;
+  }
+  .nav-btn:hover { border-color: var(--line-strong); }
+  .address {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    background: #fbf9f3;
+  }
+  .address .lock { color: var(--stone-deep); font-size: 11px; }
+  .address .url {
+    flex: 1;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .address .url b { color: var(--ink); font-weight: 600; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 9px;
+    border: 1px solid var(--line);
+    font-size: 10px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--stone-deep);
+    background: none;
+    white-space: nowrap;
+  }
+  .chip.paused {
+    border-color: var(--bronze-soft);
+    color: var(--bronze);
+  }
+  .chip .g { font-size: 12px; }
+
+  /* ---------- page ---------- */
+  .page {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    min-height: 0;
+  }
+  .editorial {
+    padding: 56px 64px 40px;
+    overflow: hidden;
+    position: relative;
+  }
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: .26em;
+    text-transform: uppercase;
+    color: var(--bronze);
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: clamp(40px, 5vw, 64px);
+    line-height: .98;
+    margin: 0 0 22px;
+    letter-spacing: -.01em;
+    max-width: 12ch;
+  }
+  h1 em { font-style: italic; color: var(--stone-deep); }
+  .lede {
+    max-width: 46ch;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    margin: 0 0 30px;
+  }
+  .lede code {
+    font-family: var(--mono);
+    font-size: 12px;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    font: inherit;
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 9px 16px;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--ivory);
+  }
+  .btn.ghost {
+    background: none;
+    color: var(--ink);
+  }
+  .btn.bronze {
+    background: var(--bronze);
+    border-color: var(--bronze);
+    color: var(--ivory);
+  }
+
+  .footnote {
+    position: absolute;
+    bottom: 24px;
+    left: 64px;
+    right: 64px;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    font-size: 10px;
+    color: var(--stone-deep);
+    letter-spacing: .06em;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+
+  /* ---------- dithered plate ---------- */
+  .plate {
+    border-left: 1px solid var(--line);
+    background: var(--ivory-raised);
+    padding: 28px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+  }
+  .plate-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 9px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--stone-deep);
+  }
+  .bust {
+    flex: 1;
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(circle at 1px 1px, rgba(16,16,16,.55) 1px, transparent 1.4px) 0 0 / 4px 4px,
+      radial-gradient(circle at 4px 4px, rgba(16,16,16,.25) 1px, transparent 1.4px) 0 0 / 7px 7px,
+      var(--ivory);
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .bust pre {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 18px;
+    font-family: var(--mono);
+    font-size: 10px;
+    line-height: 11px;
+    color: rgba(16,16,16,.62);
+    white-space: pre;
+    overflow: hidden;
+  }
+  .bust::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, var(--ivory-raised) 100%);
+    pointer-events: none;
+  }
+  .plate-caption {
+    font-size: 10px;
+    line-height: 1.5;
+    color: var(--stone-deep);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .plate-caption b { color: var(--ink-soft); font-weight: 600; }
+
+  /* ---------- status ---------- */
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 5px 14px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--stone-deep);
+    background: var(--ivory);
+  }
+  .status .right { margin-left: auto; display: flex; gap: 16px; }
+  .status b { color: var(--bronze); font-weight: 500; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="tabs">
+      <div class="brand">MERCURY<small>SPEED WITHOUT COMPROMISE</small></div>
+      <div class="tab active"><span class="dot"></span><span class="label">History, interrupted</span><span class="x">✕</span></div>
+      <div class="tab paused"><span class="dot"></span><span class="label">example.com</span><span class="x">✕</span></div>
+      <div class="tab"><span class="dot"></span><span class="label">A quieter web</span><span class="x">✕</span></div>
+      <button class="tab-add">＋</button>
+    </div>
+
+    <div class="toolbar">
+      <button class="nav-btn">←</button>
+      <button class="nav-btn">→</button>
+      <button class="nav-btn">⟳</button>
+      <div class="address">
+        <span class="lock">◈</span>
+        <span class="url"><b>mercury</b>://home</span>
+      </div>
+      <button class="chip paused"><span class="g">◌</span> tab paused</button>
+      <button class="chip"><span class="g">◎</span> example.com</button>
+      <button class="chip"><span class="g">▤</span> history</button>
+      <button class="chip"><span class="g">✦</span> menu</button>
+    </div>
+
+    <div class="page">
+      <div class="editorial">
+        <div class="eyebrow">Principle II · Memory</div>
+        <h1>History, <em>interrupted.</em></h1>
+        <p class="lede">
+          MERCURY remembers only what you choose. Pause a tab, or a whole site,
+          and the record stops at the threshold. Your cookies, your logins and
+          your work stay exactly where they were. Nothing is deleted; nothing
+          is forgotten by accident.
+        </p>
+        <div class="controls">
+          <button class="btn bronze">Resume this tab</button>
+          <button class="btn ghost">Pause example.com</button>
+          <button class="btn ghost">Manage paused sites</button>
+        </div>
+        <div class="footnote">
+          <span>FIG. 1 — MARBLE, REDUCED TO INK</span>
+          <span>MERCURY / 0.1</span>
+        </div>
+      </div>
+
+      <div class="plate">
+        <div class="plate-head"><span>Plate I</span><span>Dither 50%</span></div>
+        <div class="bust"><pre>
+                ....::::----::::....
+            ..:::----------------:::..
+          .::------------------------::.
+         :----------------------------:
+        :--------::::::::::::::--------:
+       :-------::..............::-------:
+      :------::...................::------:
+      :-----:........................:-----:
+     :-----:....:..:..:..:..:..:..:....:-----:
+     :----:....:..:..:..:..:..:..:..:...:----:
+     :---:.....:..:..:..:..:..:..:..:....:---:
+     :--:......:..:..:::::::::..:..:......:--:
+     :--:......:..::...........::..:......:--:
+     :--:......:..:.............:..:......:--:
+     :--:......:..:....:---:....:..:......:--:
+     :--:......:..:...:.....:...:..:......:--:
+     :--:......:..:...:.....:...:..:......:--:
+     :--:......:..:...:.....:...:..:......:--:
+     :--:......:..:....:---:....:..:......:--:
+     :--:......:..:.............:..:......:--:
+     :--:......:..:............. :..:......:--:
+     :--:......:..::...........::..:......:--:
+     :--:......:..:..:::::::::..:..:......:--:
+     :---:.....:..:..:..:..:..:..:..:.....:---:
+     :----:....:..:..:..:..:..:..:..:....:----:
+     :-----:....:..:..:..:..:..:..:....:-----:
+      :-----:........................:-----:
+      :------::...................::------:
+       :-------::..............::-------:
+        :--------::::::::::::::--------:
+         :----------------------------:
+          .::------------------------::.
+            ..:::----------------:::..
+                ....::::----::::....
+        </pre></div>
+        <div class="plate-caption"><span><b>Stippled bust.</b> One ink, one paper, no colour.</span><span>78 × 34 ch</span></div>
+      </div>
+    </div>
+
+    <div class="status">
+      <span>MERCURY // READY</span>
+      <span>·</span>
+      <span>HISTORY <b>PAUSED</b> · this tab</span>
+      <span class="right"><span>BLOCKED 214</span><span>TABS 3</span><span>CEF · GECKO · ??</span></span>
+    </div>
+  </div>
+</body>
+</html>

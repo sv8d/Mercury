@@ -96,6 +96,17 @@ class TabManager {
   void BindBrowser(int id);
   void OnBrowserClosing(int id);
 
+  // Set when the window is closing: browsers tear down but tabs stay in the
+  // persisted session so they are restored on the next launch.
+  void SetShuttingDown(bool shutting_down) { shutting_down_ = shutting_down; }
+  bool shutting_down() const { return shutting_down_; }
+  // True once every tab's browser has been destroyed (shutdown quit check).
+  bool AllBrowsersClosed() const;
+
+  // "Restore tabs on startup" option (persisted in the settings table).
+  bool RestoreSession() const { return restore_session_; }
+  void SetRestoreSession(bool enabled);
+
  private:
   TabManager() = default;
   void Load();
@@ -114,6 +125,8 @@ class TabManager {
   ChangeCallback on_changed_;
   UiCommandCallback on_ui_command_;
   std::set<int> suspending_;
+  bool shutting_down_ = false;
+  bool restore_session_ = true;
 };
 
 #endif  // MERCURY_TABS_TAB_MANAGER_H_

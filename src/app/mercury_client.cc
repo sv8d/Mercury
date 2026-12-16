@@ -159,20 +159,34 @@ void MercuryClient::OnTitleChange(CefRefPtr<CefBrowser> browser,
   CEF_REQUIRE_UI_THREAD();
   const std::string text = title.ToString();
   TabManager::Instance().SetTitle(tab_id_, text);
-  SetWindowTitle(browser, text);
+  // Only the active tab may drive the window title; background tabs (e.g. a
+  // Facebook notification title) must not clobber it.
+  if (tab_id_ == TabManager::Instance().active_id()) {
+    SetWindowTitle(browser, text);
+  }
 }
 
 void MercuryClient::OnAfterCreated(CefRefPtr<CefBrowser> browser) {
   CEF_REQUIRE_UI_THREAD();
   browser_ = browser;
   TabManager::Instance().BindBrowser(tab_id_);
+  if (!pending_url_.empty()) {
+    std::string url = pending_url_;
+    pending_url_.clear();
+    if (CefRefPtr<CefFrame> frame = browser_->GetMainFrame()) {
+      frame->LoadURL(url);
+    }
+  }
 }
 
 void MercuryClient::OnBeforeClose(CefRefPtr<CefBrowser> browser) {
   CEF_REQUIRE_UI_THREAD();
-  TabManager::Instance().OnBrowserClosing(tab_id_);
+  TabManager& tabs = TabManager::Instance();
+  tabs.OnBrowserClosing(tab_id_);
   browser_ = nullptr;
-  if (TabManager::Instance().tabs().empty()) {
+  // A closed tab (even the last one) keeps the window alive; only a window
+  // shutdown ends the message loop.
+  if (tabs.shutting_down() && tabs.AllBrowsersClosed()) {
     CefQuitMessageLoop();
   }
 }
@@ -234,8 +248,11 @@ void MercuryClient::OnLoadEnd(CefRefPtr<CefBrowser> /*browser*/,
   if (tab) {
     title = tab->title;
   }
-  mercury::history::HistoryService::Instance().RecordNavigation(
-      frame->GetURL().ToString(), title);
+  // Private tabs are never recorded in history.
+  if (!tab || !tab->private_mode) {
+    mercury::history::HistoryService::Instance().RecordNavigation(
+        frame->GetURL().ToString(), title);
+  }
 
   const std::vector<std::string> selectors =
       mercury::adblock::AdBlockService::Instance().CosmeticSelectors(
@@ -266,10 +283,15 @@ void MercuryClient::OnLoadEnd(CefRefPtr<CefBrowser> /*browser*/,
 void MercuryClient::LoadURL(const std::string& url) {
   CEF_REQUIRE_UI_THREAD();
   TabManager::Instance().SetURL(tab_id_, url);
+  // The browser may not exist yet for a just-created tab (its BrowserView
+  // has not been laid out). Remember the request and apply it as soon as
+  // OnAfterCreated fires instead of dropping it on the floor.
+  pending_url_ = url;
   if (browser_) {
     CefRefPtr<CefFrame> frame = browser_->GetMainFrame();
     if (frame) {
       frame->LoadURL(url);
+      pending_url_.clear();
     }
   }
 }

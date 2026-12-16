@@ -1,0 +1,2 @@
+"Name","Sample","Launch","TimeToWindowMs","Processes","WorkingSetMB","PrivateMB","IdleCpuSeconds","IdleCpuPercent","Exe","Url","Timestamp"
+"mercury-current","1","cold-profile","543","6","267.3","162.6","0","0","E:\mercury_build2\Release\mercury.exe","mercury://home/","2026-12-17T02:50:45.6276633+08:00"
