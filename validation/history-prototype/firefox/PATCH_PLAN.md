@@ -163,3 +163,26 @@ sessionStorage, IndexedDB and a service worker.
 6. Private window; assert excluded.
 7. Restart; assert tab pause restored and site rule persisted.
 8. Assert bookmarks, downloads and logins are unaffected.
+
+## Implementation notes (2026-12-18)
+
+The prototype was simplified while the Zen build was running, to keep the
+gate in one place and easy to compile:
+
+- The gate is a file-local helper `MercuryHistoryShouldExclude(nsIURI*,
+  BrowsingContext*)` in `dom/ipc/BrowserParent.cpp`, called before the
+  `history->VisitURI(...)` call in `BrowserParent::RecvVisitURI`.
+- Tab pause is controlled by the pref
+  `mercury.history.tab_paused` (bool) instead of a `<browser>`
+  attribute; the test toggles it via
+  `Services.prefs.setBoolPref`.
+- Site pause compares the URI's host against the comma-separated list in
+  `mercury.history.paused_sites` (exact match, trimmed).
+- Global pause is the pref `mercury.history.pause_all`.
+- Private browsing is detected via a new public
+  `BrowsingContext::IsPrivateBrowsing()` accessor (the
+  `mPrivateBrowsingId` member is otherwise private).
+
+Precedence is unchanged: private browsing > tab pause > site pause >
+global pause > record.
+

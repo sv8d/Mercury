@@ -1,17 +1,26 @@
 # Foundation Validation — Status
 
-Updated: 2026-12-17 (during build phase)
+Updated: 2026-12-18 (second pass)
 Exit condition: we can build it, customize it, implement the defining feature,
 and demonstrate acceptable performance.
+
+## Decision (approved by user, 2026-12-18)
+
+**Foundation: Firefox/Zen.** The Chromium/Brave path is abandoned per the
+user's two criteria — (1) speed in use and RAM, (2) per-tab/per-site history
+pause — with the bake-off condition retained: if measured Firefox performance
+is materially worse (startup/navigation >15% slower, 20-tab RAM >25% heavier),
+the decision is revisited. Brave/Chromium artifacts were deleted after the
+decision (see `ENVIRONMENT_CHANGES.md`).
 
 ## Checklist
 
 | # | Criterion | Status | Evidence |
 |---|---|---|---|
-| 1 | Build validation — Firefox (Zen) | IN PROGRESS | Source imported (287 patches on `zen_browser`), bootstrap OK, compile running after ATL/MFC fix (see below). |
-| 2 | Build validation — Chromium (Brave) | IN PROGRESS | brave-core checked out; first full-history Chromium fetch failed at ~77% (network reset). Retry running with `--no-history` (depth-1 fetch of the pinned tag). |
+| 1 | Build validation — Firefox (Zen) | IN PROGRESS | Source imported (287 patches on `zen_browser`), bootstrap OK. Compile restarted after the ATL/MFC + MozillaBuild-shell fixes. First full compile attempt failed at ~20 min in on a corrupt `libdav1d` object (`lld-link: unknown file type`, likely leftover from the killed run); the libdav1d objdir will be removed and the build restarted. |
+| 2 | Build validation — Chromium (Brave) | ABANDONED (user decision 2026-12-18) | Shallow fetch succeeded; sync then hit a Brave CRLF parser bug (worked around). Path deleted before a compile was attempted; the decision no longer depends on it. Brave/Chromium trees (`E:\b\brave`, `E:\b\depot_tools`) and the run scripts/logs have been removed. |
 | 3 | Performance bake-off | HARNESS READY, NOT YET RUN | `validation/bench.ps1` smoke-tested on current MERCURY: 543 ms to window, 6 processes, ~267 MB working set, 0% idle CPU. Full Zen-vs-Brave runs wait for both builds on an otherwise idle machine. |
-| 4 | History-control prototype | DESIGN COMPLETE, IMPLEMENTATION PENDING BUILD | Gate identified in parent process (`BrowserParent::RecvVisitURI` → Places); patch plan in `history-prototype/firefox/PATCH_PLAN.md`. Applies after the stock Zen build succeeds, so failures are attributable. |
+| 4 | History-control prototype | PATCH APPLIED TO ZEN TREE, PENDING BUILD VERIFICATION | Gate added in `dom/ipc/BrowserParent.cpp` (`MercuryHistoryShouldExclude`, called before `History::VisitURI` in `RecvVisitURI`); private-browsing accessor added to `BrowsingContext.h`; tab pause via pref `mercury.history.tab_paused`, site pause via pref `mercury.history.paused_sites` (host match), global via `mercury.history.pause_all`. Fixture + Marionette test ready (`history-prototype/fixture/`, `firefox/test-history.js`). Compile verification waits for the stock Zen build. |
 | 5 | UI customization prototype | DONE (Zen release binary) | MERCURY ivory/monochrome theme via `userChrome.css` on installed Zen; verified by chrome-context evaluation (`rgb(239,236,227)` surfaces) and screenshots in `ui-prototype/`. |
 | 6 | Maintenance assessment | DONE | `validation/MAINTENANCE_ASSESSMENT.md`. |
 

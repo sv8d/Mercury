@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Fixture Page One</title></head>
+<body>
+<h1>Fixture Page One</h1>
+<p id="state">initializing…</p>
+<script>
+  // Exercise every site-data subsystem the history gate must NOT disturb.
+  document.cookie = "mercury_fixture=one; path=/";
+  localStorage.setItem("mercury_fixture_local", "one");
+  sessionStorage.setItem("mercury_fixture_session", "one");
+
+  const idbReady = new Promise((resolve) => {
+    const req = indexedDB.open("mercury-fixture", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("kv");
+    req.onsuccess = () => {
+      const tx = req.result.transaction("kv", "readwrite");
+      tx.objectStore("kv").put("one", "fixture");
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => resolve(false);
+    };
+    req.onerror = () => resolve(false);
+  });
+
+  const swReady = ("serviceWorker" in navigator)
+    ? navigator.serviceWorker.register("/sw.js").then(() => true).catch(() => false)
+    : Promise.resolve(false);
+
+  Promise.all([idbReady, swReady]).then(([idb, sw]) => {
+    document.getElementById("state").textContent =
+      "cookie=" + document.cookie + " idb=" + idb + " sw=" + sw;
+  });
+</script>
+<nav><a href="/two.html">Go to page two</a></nav>
+</body>
+</html>

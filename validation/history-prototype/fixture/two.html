@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Fixture Page Two</title></head>
+<body>
+<h1>Fixture Page Two</h1>
+<p id="state">initializing…</p>
+<script>
+  document.cookie = "mercury_fixture=two; path=/";
+  localStorage.setItem("mercury_fixture_local", "two");
+  const idbRead = new Promise((resolve) => {
+    const req = indexedDB.open("mercury-fixture", 1);
+    req.onsuccess = () => {
+      const tx = req.result.transaction("kv", "readonly");
+      const get = tx.objectStore("kv").get("fixture");
+      get.onsuccess = () => resolve(get.result || "missing");
+      get.onerror = () => resolve("error");
+    };
+    req.onerror = () => resolve("open-error");
+  });
+  idbRead.then((value) => {
+    document.getElementById("state").textContent =
+      "cookie=" + document.cookie + " idb=" + value;
+  });
+</script>
+<nav><a href="/one.html">Back to page one</a></nav>
+</body>
+</html>

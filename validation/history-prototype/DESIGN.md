@@ -1,6 +1,9 @@
 # History-Control Prototype — Implementation Design
 
-**Status:** design only; not yet applied to a browser tree.
+**Status:** design only; not yet applied to a browser tree. (See the
+implementation notes in `firefox/PATCH_PLAN.md` for the simplification
+applied to the Zen tree: tab pause is a pref, site pause matches the URI
+host against a comma-separated list.)
 **Goal:** demonstrate per-tab and per-site history suppression that cannot affect
 cookies, logins, or site storage.
 
