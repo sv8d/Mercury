@@ -1,0 +1,165 @@
+# Firefox History-Control Prototype — Patch Plan
+
+Target: Zen/Firefox tree at `E:\browsers\zen\engine` (Firefox 162).
+Status: draft; apply after the first successful stock build so failures are attributable.
+
+## 1. Gate point
+
+`dom/ipc/BrowserParent.cpp`, `BrowserParent::RecvVisitURI` (parent process, has the
+browsing context, URI, and private-browsing origin attributes). Skip the
+`history->VisitURI(...)` call when the policy excludes the visit.
+
+```cpp
+nsCOMPtr<IHistory> history = components::History::Service();
+if (history &&
+    !mozilla::mercury::HistoryPolicy::ShouldExclude(aURI, mBrowsingContext)) {
+  (void)history->VisitURI(widget, aURI, aLastVisitedURI, aFlags, aBrowserId,
+                          mBrowsingContext->OriginAttributesRef().mUserContextId);
+}
+```
+
+## 2. Policy module
+
+File: `toolkit/components/places/MercuryHistoryPolicy.h/.cpp` (add to
+`toolkit/components/places/moz.build`).
+
+```cpp
+namespace mozilla::mercury {
+
+// History-only policy. Never touches cookies, storage or sessions.
+static bool ShouldExclude(nsIURI* aURI,
+                          dom::CanonicalBrowsingContext* aBC) {
+  // 1. private browsing always wins
+  if (aBC->OriginAttributesRef().mPrivateBrowsingId != 0) {
+    return true;
+  }
+  // 2. per-tab pause, stored on the tab's <browser> element
+  RefPtr<dom::Element> el = aBC->Top()->GetEmbedderElement();
+  if (el) {
+    nsAutoString paused;
+    el->GetAttribute(NS_ConvertASCIItoUTF16("mercury-history-paused"), paused);
+    if (paused.EqualsLiteral("true")) {
+      return true;
+    }
+  }
+  // 3. per-site pause
+  if (SiteIsPaused(aURI)) {
+    return true;
+  }
+  // 4. global pause (existing product control)
+  return Preferences::GetBool("mercury.history.pause_all", false);
+}
+
+}  // namespace mozilla::mercury
+```
+
+`SiteIsPaused`:
+
+```cpp
+static bool SiteIsPaused(nsIURI* aURI) {
+  nsAutoCString host, base;
+  if (NS_FAILED(aURI->GetHost(host)) || host.IsEmpty()) {
+    return false;
+  }
+  nsCOMPtr<nsIEffectiveTLDService> tld =
+      do_GetService(NS_EFFECTIVETLDSERVICE_CONTRACTID);
+  if (!tld || NS_FAILED(tld->GetBaseDomain(aURI, 0, base))) {
+    base = host;
+  }
+  nsAutoCString list;
+  Preferences::GetCString("mercury.history.paused_sites", list);
+  // comma-separated, case-insensitive, exact domain match
+  for (const auto& token : list.Split(',')) {
+    nsAutoCString item(token);
+    item.Trim(" \t");
+    if (item.Equals(base, nsCaseInsensitiveCStringComparator)) {
+      return true;
+    }
+  }
+  return false;
+}
+```
+
+Notes:
+- `OriginAttributesRef()` and `GetEmbedderElement()` both exist on the browsing
+  context (verified in `docshell/base/BrowsingContext.h` and `BrowserParent.cpp`).
+- Pref values are a prototype cache; the SQLite rule store remains authoritative.
+- No site-data API appears anywhere in this path.
+
+## 3. Chrome UI
+
+### 3.1 Tab context menu (`browser/base/content/main-popupset.inc.xhtml`)
+
+```xml
+<menuitem id="context_pauseHistoryTab"
+          data-lazy-l10n-id="tab-context-pause-history"/>
+<menuitem id="context_pauseHistorySite"
+          data-lazy-l10n-id="tab-context-pause-history-site"/>
+<menuseparator id="context_historySeparator"/>
+```
+
+### 3.2 Command handling (`browser/base/content/main-popupset.js`)
+
+```js
+case "context_pauseHistoryTab": {
+  const browser = TabContextMenu.contextTab.linkedBrowser;
+  const paused = browser.getAttribute("mercury-history-paused") === "true";
+  browser.toggleAttribute("mercury-history-paused", !paused);
+  TabContextMenu.contextTab.toggleAttribute("mercury-history-paused", !paused);
+  break;
+}
+case "context_pauseHistorySite": {
+  const uri = TabContextMenu.contextTab.linkedBrowser.currentURI;
+  const domain = Services.eTLD.getBaseDomain(uri);
+  const list = Services.prefs
+    .getStringPref("mercury.history.paused_sites", "")
+    .split(",").map(s => s.trim()).filter(Boolean);
+  const next = list.includes(domain)
+    ? list.filter(d => d !== domain)
+    : [...list, domain];
+  Services.prefs.setStringPref("mercury.history.paused_sites", next.join(","));
+  break;
+}
+```
+
+### 3.3 Checked state on popupshowing
+
+In `TabContextMenu.updateContextMenu(target)` or the `popupshowing` listener,
+set `checked` on both menu items from the browser attribute / pref.
+
+### 3.4 Session persistence
+
+`browser/components/sessionstore/TabAttributes.sys.mjs`:
+
+```js
+const PERSISTED_ATTRIBUTES = ["customizemode", "mercury-history-paused"];
+```
+
+On restore, copy the tab attribute to the linked browser once the browser exists
+(`SSTabRestored` and `TabSelect` listeners), so the C++ gate sees it after a
+restart without waiting for a navigation.
+
+### 3.5 Localization
+
+`browser/locales/en-US/browser/mercury.ftl`:
+
+```ftl
+tab-context-pause-history =
+    .label = Pause History for This Tab
+tab-context-pause-history-site =
+    .label = Pause History for This Site
+```
+
+## 4. Test plan
+
+Fixture: local HTTP server with two pages that set a cookie, localStorage,
+sessionStorage, IndexedDB and a service worker.
+
+1. Snapshot site data + Places visit count.
+2. Pause the tab; navigate; assert no new visit and an unchanged site-data snapshot.
+3. Resume; navigate; assert a new visit.
+4. Pause the site in tab A; browse it in tab B; assert no visit.
+5. While the site is paused, resume the tab; assert still excluded (precedence).
+6. Private window; assert excluded.
+7. Restart; assert tab pause restored and site rule persisted.
+8. Assert bookmarks, downloads and logins are unaffected.
