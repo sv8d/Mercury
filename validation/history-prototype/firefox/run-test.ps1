@@ -37,8 +37,8 @@ if (-not (Test-Path $ZenBin)) {
 $python = "C:\mozilla-build\python3\python3.exe"
 if (-not (Test-Path $python)) { $python = "python" }
 $fixtureLog = Join-Path $env:TEMP "mercury_fixture_server.log"
-$fixtureProc = Start-Process -FilePath $python -ArgumentList "`"$fixtureDir\serve.py`"", `
-  -WorkingDirectory $fixtureDir -RedirectStandardOutput $fixtureLog -RedirectStandardError $fixtureLog -PassThru -WindowStyle Hidden
+$fixtureErr = Join-Path $env:TEMP "mercury_fixture_server.err.log"
+$fixtureProc = Start-Process -FilePath $python -ArgumentList "`"$fixtureDir\serve.py`"" -WorkingDirectory $fixtureDir -RedirectStandardOutput $fixtureLog -RedirectStandardError $fixtureErr -PassThru -WindowStyle Hidden
 
 # Wait for the fixture server to come up.
 $up = $false
@@ -61,7 +61,7 @@ if (-not (Test-Path $ProfileDir)) { New-Item -ItemType Directory -Path $ProfileD
 # no update checks, and the history-gate defaults off.
 $userJs = @(
   'user_pref("marionette.enabled", true);',
-  'user_pref("marionette.port", ' + $MarionettePort + ');',
+  "user_pref(`"marionette.port`", $MarionettePort);",
   'user_pref("remote.experimental.dynamicstart.prompt.enabled", false);',
   'user_pref("browser.shell.checkDefaultBrowser", false);',
   'user_pref("app.update.disabledForTesting", true);',
@@ -77,10 +77,12 @@ Set-Content -Path (Join-Path $ProfileDir "user.js") -Value $userJs -Encoding ASC
 $zenArgs = @(
   "`"$ZenBin`"",
   "-profile", "`"$ProfileDir`"",
-  "-no-remote"
+  "-no-remote",
+  "-marionette"
 )
 
 # 3. Start Zen with the profile.
+$env:MOZ_REMOTE_ALLOW_SYSTEM_ACCESS = "1"
 $zenProc = Start-Process -FilePath $ZenBin -ArgumentList $zenArgs -PassThru -WindowStyle Hidden
 
 # Wait for Marionette to accept connections.
@@ -106,6 +108,6 @@ if (-not (Test-Path $node)) { $node = "node" }
 & $node (Join-Path $repo "validation\history-prototype\firefox\test-history.js") $MarionettePort
 
 $exit = $LASTEXITCODE
-if ($zenProc) { Stop-Process -Id $zenProc.Id -Force -ErrorAction SilentlyContinue }
+Get-Process zen -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 if ($fixtureProc) { Stop-Process -Id $fixtureProc.Id -Force -ErrorAction SilentlyContinue }
 exit $exit
