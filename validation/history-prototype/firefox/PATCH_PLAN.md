@@ -166,25 +166,32 @@ sessionStorage, IndexedDB and a service worker.
 
 ## Implementation notes (2026-12-18)
 
-The prototype was simplified while the Zen build was running, to keep the
-gate in one place and easy to compile:
+Final mechanism after probing the real navigation path:
 
-- The gate is a file-local helper `MercuryHistoryShouldExclude(nsIURI*,
-  BrowsingContext*)` in `dom/ipc/BrowserParent.cpp`, called before the
-  `history->VisitURI(...)` call in `BrowserParent::RecvVisitURI`.
-- Tab pause is controlled by the pref
-  `mercury.history.tab_paused` (bool) instead of a `<browser>`
-  attribute; the test toggles it via
+- **Gate point: `History::VisitURI`** (`toolkit/components/places/History.cpp`).
+  A probe showed that ordinary top-level navigations record history in the
+  *parent* process via `nsDocShell::InternalAddURIVisit` →
+  `History::VisitURI`, never reaching `BrowserParent::RecvVisitURI`. Gating
+  `History::VisitURI` covers both the direct parent path and the
+  content-process IPC path (`History::VisitURI` → `BrowserChild::SendVisitURI`
+  → `BrowserParent::RecvVisitURI` → `History::VisitURI` in the parent).
+- **Shared policy: `toolkit/components/places/MercuryHistoryPolicy.h`**,
+  exported as `mozilla/places/MercuryHistoryPolicy.h`. It implements the
+  pref checks (tab pause, paused-site host match, global pause) and is
+  included by both `History.cpp` and `BrowserParent.cpp`.
+- `BrowserParent::RecvVisitURI` keeps a short-circuit check that also adds
+  the private-browsing exclusion (`BrowsingContext::IsPrivateBrowsing()`,
+  a new public accessor) before the IPC round trip.
+- Tab pause is controlled by the pref `mercury.history.tab_paused` (bool)
+  instead of a `<browser>` attribute; the test toggles it via
   `Services.prefs.setBoolPref`.
 - Site pause compares the URI's host against the comma-separated list in
   `mercury.history.paused_sites` (exact match, trimmed, ASCII
   case-insensitive via `nsCaseInsensitiveCStringComparator` on
   `nsAutoCString` values).
 - Global pause is the pref `mercury.history.pause_all`.
-- Private browsing is detected via a new public
-  `BrowsingContext::IsPrivateBrowsing()` accessor (the
-  `mPrivateBrowsingId` member is otherwise private).
 
-Precedence is unchanged: private browsing > tab pause > site pause >
-global pause > record.
+Precedence: private browsing (callers/BrowserParent) > tab pause > site
+pause > global pause > record.
+
 
