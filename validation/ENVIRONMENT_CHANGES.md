@@ -17,6 +17,15 @@ only with the user's explicit approval.
 | Rustup | `C:\Users\souli\.cargo` | Firefox build bootstrap | remove if Firefox path dropped |
 | MozillaBuild | `C:\mozilla-build` | Firefox build shell | remove if Firefox path dropped |
 | depot_tools | `E:\b\depot_tools` | Chromium checkout | remove if Chromium path dropped |
+| Visual Studio Build Tools (clean install, C++ workload + ATL/MFC) | `E:\VSBuildTools2` | Firefox build (the pre-existing `E:\VSBuildTools` lacks ATL/MFC and is not a registered VS instance) | remove if Firefox path dropped |
+
+Note: the first Zen build attempt failed configure with
+"Cannot find the ATL/MFC headers" against the old `E:\VSBuildTools`. The
+installer refuses to modify that directory ("Visual Studio cannot be installed
+to a nonempty directory"), so a separate registered installation was created at
+`E:\VSBuildTools2`. Builds now run inside the MozillaBuild shell, whose Python
+creates a working mach virtualenv (the ad-hoc `python3.exe` copy in
+`C:\Users\souli\bin` must NOT be first on PATH for mach).
 
 ## Sources and build trees
 
