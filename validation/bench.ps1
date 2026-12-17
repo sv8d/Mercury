@@ -74,17 +74,23 @@ function Stop-Tree([int]$RootId) {
 }
 
 $results = @()
+$procName = [System.IO.Path]::GetFileNameWithoutExtension($Exe)
 for ($sample = 1; $sample -le $Samples; $sample++) {
   $firstLaunch = -not (Test-Path (Join-Path $ProfileDir "bench-launched"))
   $args = @($profileArg, $Url) + $ExtraArgs
+  $before = @(Get-Process -Name $procName -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
   $sw = [System.Diagnostics.Stopwatch]::StartNew()
   $proc = Start-Process -FilePath $Exe -ArgumentList $args -PassThru
-  $rootId = $proc.Id
   try { [void]$proc.WaitForInputIdle(30000) } catch { }
   $handle = 0
   while ($sw.Elapsed.TotalSeconds -lt 60) {
-    $p = Get-Process -Id $rootId -ErrorAction SilentlyContinue
-    if ($p -and $p.MainWindowHandle -ne 0 -and $p.MainWindowTitle) {
+    # Any process of this binary showing a main window counts: Firefox-style
+    # builds may run through a short-lived launcher, and the window can be
+    # owned by a process other than the one Start-Process returned.
+    $p = Get-Process -Name $procName -ErrorAction SilentlyContinue |
+      Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle } |
+      Select-Object -First 1
+    if ($p) {
       $handle = $p.MainWindowHandle
       break
     }
@@ -95,11 +101,29 @@ for ($sample = 1; $sample -le $Samples; $sample++) {
     Write-Warning "$Name sample ${sample}: window not detected within 60s"
   }
   Start-Sleep -Seconds $SettleSeconds
-  $settled = Measure-Tree $rootId
+  # Measure every process of this binary started by this launch (the launcher
+  # tree alone can miss processes on Firefox-style builds).
+  $now = @(Get-Process -Name $procName -ErrorAction SilentlyContinue |
+    Where-Object { $before -notcontains $_.Id })
+  $ws = 0L; $priv = 0L; $cpu = 0.0
+  foreach ($p in $now) {
+    $ws += $p.WorkingSet64
+    $priv += $p.PrivateMemorySize64
+    $cpu += $p.TotalProcessorTime.TotalSeconds
+  }
+  $settled = [pscustomobject]@{
+    Processes = $now.Count
+    WorkingSetMB = [math]::Round($ws / 1MB, 1)
+    PrivateMB = [math]::Round($priv / 1MB, 1)
+    CpuSeconds = [math]::Round($cpu, 2)
+  }
   $idleBefore = $settled.CpuSeconds
   Start-Sleep -Seconds $IdleSeconds
-  $after = Measure-Tree $rootId
-  $idleCpu = [math]::Round($after.CpuSeconds - $idleBefore, 2)
+  $nowAfter = @(Get-Process -Name $procName -ErrorAction SilentlyContinue |
+    Where-Object { $before -notcontains $_.Id })
+  $cpuAfter = 0.0
+  foreach ($p in $nowAfter) { $cpuAfter += $p.TotalProcessorTime.TotalSeconds }
+  $idleCpu = [math]::Round($cpuAfter - $idleBefore, 2)
   $results += [pscustomobject]@{
     Name = $Name
     Sample = $sample
@@ -116,7 +140,9 @@ for ($sample = 1; $sample -le $Samples; $sample++) {
     Timestamp = (Get-Date).ToString("o")
   }
   New-Item -ItemType File -Force (Join-Path $ProfileDir "bench-launched") | Out-Null
-  Stop-Tree $rootId
+  Get-Process -Name $procName -ErrorAction SilentlyContinue |
+    Where-Object { $before -notcontains $_.Id } | Stop-Process -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 3
 }
 
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
