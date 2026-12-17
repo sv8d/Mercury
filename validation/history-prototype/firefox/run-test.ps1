@@ -57,15 +57,30 @@ if (-not $up) { Write-Error "Fixture server did not start"; exit 1 }
 # 2. Prepare a clean profile dir.
 if (-not (Test-Path $ProfileDir)) { New-Item -ItemType Directory -Path $ProfileDir -Force | Out-Null }
 
+# Prefs for a headless-ish first run: Marionette on, no first-run wizards,
+# no update checks, and the history-gate defaults off.
+$userJs = @(
+  'user_pref("marionette.enabled", true);',
+  'user_pref("marionette.port", ' + $MarionettePort + ');',
+  'user_pref("remote.experimental.dynamicstart.prompt.enabled", false);',
+  'user_pref("browser.shell.checkDefaultBrowser", false);',
+  'user_pref("app.update.disabledForTesting", true);',
+  'user_pref("datareporting.policy.dataSubmissionEnabled", false);',
+  'user_pref("toolkit.telemetry.reportingpolicy.firstRun", false);',
+  'user_pref("browser.aboutwelcome.enabled", false);',
+  'user_pref("mercury.history.tab_paused", false);',
+  'user_pref("mercury.history.pause_all", false);',
+  'user_pref("mercury.history.paused_sites", "");'
+) -join "`r`n"
+Set-Content -Path (Join-Path $ProfileDir "user.js") -Value $userJs -Encoding ASCII
+
 $zenArgs = @(
   "`"$ZenBin`"",
-  "-profile", "`"$ProfileDir`""
+  "-profile", "`"$ProfileDir`"",
+  "-no-remote"
 )
-# Pref to suppress the dynamic-start prompt on first run is set by the test
-# (test-history.js resets the mercury.* prefs itself).
 
-# 3. Start Zen with the profile; it must run under the MozillaBuild shell
-#    environment (VS, etc.)? For a source build the binary is self-contained.
+# 3. Start Zen with the profile.
 $zenProc = Start-Process -FilePath $ZenBin -ArgumentList $zenArgs -PassThru -WindowStyle Hidden
 
 # Wait for Marionette to accept connections.

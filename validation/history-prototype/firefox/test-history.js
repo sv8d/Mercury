@@ -148,8 +148,8 @@ async function run() {
   await chromeEval(`
     Services.prefs.setStringPref("mercury.history.paused_sites", "");
     Services.prefs.setBoolPref("mercury.history.pause_all", false);
-    PlacesUtils.history.remove([${JSON.stringify(ONE)}, ${JSON.stringify(TWO)}]);
-    return "reset";
+    Services.prefs.setBoolPref("mercury.history.tab_paused", false);
+    return PlacesUtils.history.remove([${JSON.stringify(ONE)}, ${JSON.stringify(TWO)}]);
   `);
   await setTabPaused(false);
   await sleep(500);
