@@ -6,6 +6,9 @@
 #   .\bench.ps1 -Name zen -Exe E:\b\zen\engine\obj-...\dist\bin\zen.exe `
 #               -ProfileDir E:\bench\zen-profile -Url about:blank -Samples 3
 #
+# -Engine selects the profile argument style: "chromium" (default,
+# --user-data-dir) or "firefox" (-profile).
+#
 # Notes:
 # - "Cold" = first launch with the given profile directory; "warm" = later launches.
 # - Window readiness is approximated by a non-zero MainWindowHandle plus a
@@ -22,13 +25,14 @@ param(
   [int]$Samples = 3,
   [int]$IdleSeconds = 30,
   [int]$SettleSeconds = 10,
+  [ValidateSet("chromium", "firefox")][string]$Engine = "chromium",
   [string]$OutDir = "E:\mercury\validation\results"
 )
 
 $ErrorActionPreference = "Stop"
 New-Item -ItemType Directory -Force $ProfileDir | Out-Null
 New-Item -ItemType Directory -Force $OutDir | Out-Null
-$profileArg = "--user-data-dir=`"$ProfileDir`""
+$profileArg = if ($Engine -eq "firefox") { "-profile `"$ProfileDir`"" } else { "--user-data-dir=`"$ProfileDir`"" }
 
 function Get-ProcessTree([int]$RootId) {
   $all = Get-CimInstance Win32_Process
@@ -107,6 +111,7 @@ for ($sample = 1; $sample -le $Samples; $sample++) {
     IdleCpuSeconds = $idleCpu
     IdleCpuPercent = [math]::Round(100.0 * $idleCpu / $IdleSeconds, 2)
     Exe = $Exe
+    Engine = $Engine
     Url = $Url
     Timestamp = (Get-Date).ToString("o")
   }

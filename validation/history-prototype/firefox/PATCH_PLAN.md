@@ -177,7 +177,9 @@ gate in one place and easy to compile:
   attribute; the test toggles it via
   `Services.prefs.setBoolPref`.
 - Site pause compares the URI's host against the comma-separated list in
-  `mercury.history.paused_sites` (exact match, trimmed).
+  `mercury.history.paused_sites` (exact match, trimmed, ASCII
+  case-insensitive via `nsCaseInsensitiveCStringComparator` on
+  `nsAutoCString` values).
 - Global pause is the pref `mercury.history.pause_all`.
 - Private browsing is detected via a new public
   `BrowsingContext::IsPrivateBrowsing()` accessor (the
