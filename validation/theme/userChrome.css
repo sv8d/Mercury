@@ -387,7 +387,7 @@ toolbarseparator {
   .tabbrowser-tab .tab-background {
     border-radius: 8px !important;
     border-color: transparent !important;
-    background: #e0dac8 !important;
+    background: transparent !important;
   }
   .tabbrowser-tab:hover .tab-background {
     background: var(--mc-raised) !important;
@@ -462,9 +462,13 @@ toolbarseparator {
     flex: 0 0 36px !important;
   }
   /* Pill address field like the reference: rounded, filled a step
-     darker than the strip, borderless until focused. */
+     darker than the strip, borderless until focused, with just the
+     search glyph at the left (no divider after the identity icon). */
+  #identity-box {
+    border-right: none !important;
+  }
   #customizableui-special-spring1 {
-    flex: 0 0 20px !important;
+    flex: 0 0 10px !important;
   }
   .urlbar-background {
     border-radius: 14px !important;

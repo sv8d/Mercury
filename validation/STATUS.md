@@ -108,15 +108,15 @@ into a 6px sliver painting a stray chevron glyph at the corner; nav-bar
 buttons verified unclipped and non-overlapping in both profiles -- back
 0-29, forward 29-59, reload 59-89), tabs restyled as Helium-style pills
 (fixed 240px rounded rectangles touching with no gap -- first pill inset
-6px by section padding; inactive tabs are filled pills a step darker
-than the strip, the selected tab a lighter raised pill (borderless --
-fill-step distinction like Helium, no hairline/bronze edge), a short
+6px by section padding; inactive tabs are borderless (text only, like
+Helium), the selected tab a raised pill (no hairline/bronze edge), a short
 centered separator before the new-tab button; hover gets the raised
 fill and the x shows only on the active pill (painted via ::before --
 the stock list-style-image icon resource is missing in this source
 import); nav buttons
 are 36px wide, the address field is a rounded filled pill starting
-just after a 20px spring past the reload button, like the reference;
+just after a 10px spring past the reload button, with no divider after
+the identity icon, like the reference;
 vertically centered in a compact 36px row),
 toolbar-button hovers replaced with 30px rounded squares (9px radius)
 centered on the icon (they
@@ -135,7 +135,8 @@ fixed 240px width (`flex: 0 0 240px`, overriding Zen's flex-grow:100). Probes:
 `capture-v65-tight.png`, `capture-v66-tightclose.png`,
 `capture-v67-helium2.png`, `capture-v68-helium3.png`,
 `capture-v69-clean.png`, `capture-v70-shorter.png`,
-`capture-v71-shorter2.png`.
+`capture-v71-shorter2.png`, `capture-v72-noident.png`,
+`capture-v73-nodivider.png`, `capture-v74-cleanstrip.png`.
 
 Vertical mode (`zen.tabs.vertical=true`, default) was re-checked with
 `run-vertical-eval.ps1`: the sidebar layout is intact (toolbox 186px
