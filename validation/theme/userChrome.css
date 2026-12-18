@@ -451,6 +451,12 @@ toolbarseparator {
     border-radius: 10px !important;
     border-color: transparent !important;
     background: transparent !important;
+    /* Zen's vertical sizing leaves the pill 36px tall and 3px below its
+       tab; match the 30px tab box exactly. */
+    height: 30px !important;
+    min-height: 0 !important;
+    max-height: 30px !important;
+    margin-block: 0 !important;
     /* Soft pill state changes instead of hard flips. */
     transition: background-color 0.12s ease, border-color 0.12s ease !important;
   }
@@ -686,6 +692,11 @@ toolbarseparator {
   }
   #tabbrowser-arrowscrollbox-periphery {
     margin-left: 14px !important;
+    /* Keep the + button container inside the 36px row (it measured 44px
+       tall, 4px above the strip). */
+    height: 30px !important;
+    margin-block: 3px !important;
+    align-items: center !important;
   }
   /* Short centered separator before +, like the reference. */
   #tabbrowser-arrowscrollbox-periphery::before {
