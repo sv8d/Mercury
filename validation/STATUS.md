@@ -44,3 +44,15 @@ decision (see `ENVIRONMENT_CHANGES.md`).
 Everything installed for this validation is inventoried in
 `ENVIRONMENT_CHANGES.md`. Nothing is deleted until an architecture is chosen
 and the user approves cleanup.
+
+## Localization note (2026-12-18)
+
+The first source build had no browser chrome labels: `document.l10n`
+resolved every message to null. Cause: `browser.xhtml` links Zen FTL files
+(`browser/zen-*.ftl`) that are not shipped in the engine tree; the en-US
+strings live in the separate l10n checkout at `E:\browsers\zen\locales`.
+One missing resource makes L10nRegistry drop the whole bundle, so all
+labels disappeared, including the tab context menu. Fix: copy
+`locales\en-US\browser\browser\*.ftl` into
+`engine\browser\locales\en-US\browser\` and rebuild. Diagnostics:
+`history-prototype/firefox/menu-debug.js` + `run-marionette-eval.ps1`.
