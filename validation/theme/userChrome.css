@@ -437,6 +437,11 @@ zen-workspace {
   position: relative !important;
 }
 
+/* Hide the new-tab periphery row in the top strip (Ctrl+T still works). */
+#tabbrowser-arrowscrollbox-periphery {
+  display: none !important;
+}
+
 /* Centered omnibox, Chrome-style. */
 #urlbar-container {
   max-width: 1100px !important;
