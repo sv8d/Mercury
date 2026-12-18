@@ -380,18 +380,21 @@ toolbarseparator {
   .tabbrowser-tab .tab-background {
     border-radius: 8px !important;
     border-color: transparent !important;
-    background: #e6e1d2 !important;
+    background: #e0dac8 !important;
   }
   .tabbrowser-tab:hover .tab-background {
     background: var(--mc-raised) !important;
-    border-color: var(--mc-line) !important;
+    border-color: transparent !important;
   }
   .tabbrowser-tab[selected] .tab-background,
   .tabbrowser-tab[visuallyselected] .tab-background,
   .tabbrowser-tab[multiselected] .tab-background {
     background: var(--mc-raised) !important;
-    border: 1px solid var(--mc-line-strong) !important;
-    border-left: 2px solid var(--mc-bronze) !important;
+    border-color: transparent !important;
+  }
+  /* Close button always visible on the active pill (like the reference). */
+  .tabbrowser-tab[selected] .tab-close-button {
+    opacity: 1 !important;
   }
   /* Button highlights: a small rounded square centered on the icon,
      instead of a full-button slab. Applies to the nav buttons, the
@@ -429,9 +432,16 @@ toolbarseparator {
     margin-inline: 3px !important;
   }
   #tabbrowser-arrowscrollbox-periphery {
-    border-left: 1px solid var(--mc-line-strong) !important;
-    padding-left: 8px !important;
     margin-left: 8px !important;
+  }
+  /* Short centered separator before +, like the reference. */
+  #tabbrowser-arrowscrollbox-periphery::before {
+    content: "" !important;
+    width: 1px !important;
+    height: 16px !important;
+    background: var(--mc-line-strong) !important;
+    align-self: center !important;
+    margin-right: 8px !important;
   }
   /* Single-line tab labels: drop Zen's pinned-url subtitle line. */
   .zen-tab-sublabel {

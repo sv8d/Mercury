@@ -107,9 +107,10 @@ buttons verified unclipped and non-overlapping in both profiles -- back
 0-29, forward 29-59, reload 59-89), tabs restyled as Helium-style pills
 (fixed 210px rounded rectangles touching with no gap -- first pill inset
 6px by section padding; inactive tabs are filled pills a step darker
-than the strip, with a hairline separator before the new-tab button;
-hover gets the raised fill, the selected tab is a raised pill with a
-bronze start edge, vertically centered in a compact 40px row),
+than the strip, the selected tab a lighter raised pill (borderless --
+fill-step distinction like Helium, no hairline/bronze edge), a short
+centered separator before the new-tab button; hover gets the raised
+fill; vertically centered in a compact 40px row),
 toolbar-button hovers replaced with 30px rounded squares (9px radius)
 centered on the icon (they
 were full-button slabs painting beside the glyph), the new-tab button
@@ -123,7 +124,7 @@ fixed 210px width (`flex: 0 0 210px`, overriding Zen's flex-grow:100). Probes:
 `capture-v57-highlights.png`, `capture-v58-roundhover.png`,
 `capture-v59-pilltabs.png`, `capture-v60-fitTabs.png`,
 `capture-v61-tightgap.png`, `capture-v62-nogap.png`,
-`capture-v63-compact.png`.
+`capture-v63-compact.png`, `capture-v64-heliumcopy.png`.
 
 Vertical mode (`zen.tabs.vertical=true`, default) was re-checked with
 `run-vertical-eval.ps1`: the sidebar layout is intact (toolbox 186px
