@@ -127,7 +127,13 @@ toolbar-button hovers replaced with 26px rounded squares (8px radius)
 centered on the icon (they
 were full-button slabs painting beside the glyph), the new-tab button
 pulled tight to the last tab, and tabs set to a
-content-sized width (`flex: 0 1 auto`, max 240px, overriding Zen's flex-grow:100). Probes:
+content-sized width (`flex: 0 1 auto`, max 240px, overriding Zen's flex-grow:100).
+Tab groups: Zen's `.tab-group-container` is a column block built for the
+sidebar strip, so grouped tabs stacked on top of each other (y=-10/20 for
+two tabs, icons overlapping labels). In horizontal mode it is flattened
+with `display: contents` and the group label renders as an inline 20px
+chip before the group's tabs (measured: chip x=108 w=60, tabs at y=5
+h=30 like normal tabs). Probes:
 `validation/history-prototype/firefox/center-probe.js`,
 `arrowbox-rules-probe.js`, `tab-probe.js`, `nav-probe.js`,
 `corner-probe.js`, `hover-probe.js`, `plus-probe.js`, `hover2-probe.js`; captures
@@ -145,7 +151,8 @@ content-sized width (`flex: 0 1 auto`, max 240px, overriding Zen's flex-grow:100
 `capture-v75-gaps.png` (+ `hover-back2-mercury.png`,
 `hover-reload2-mercury.png`), `capture-v76-tabmatch.png`,
 `capture-v77-cleanprofile.png`, `capture-v78-autotabs.png`,
-`capture-v79-two.png`, `capture-v80-two.png`.
+`capture-v79-two.png`, `capture-v80-two.png`,
+`capture-group-probe.png`.
 
 Vertical mode (`zen.tabs.vertical=true`, default) was re-checked with
 `run-vertical-eval.ps1`: the sidebar layout is intact (toolbox 186px

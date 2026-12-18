@@ -450,6 +450,32 @@ toolbarseparator {
   #TabsToolbar toolbarbutton:not(:disabled):active::before {
     background: var(--mc-line) !important;
   }
+  /* Tab groups: Zen lays the group out as a vertical column for the
+     sidebar strip, which stacks grouped tabs on top of each other in the
+     horizontal bar. Flatten it so grouped tabs flow inline, and render
+     the group label as a small chip before them. */
+  .tab-group-container {
+    display: contents !important;
+  }
+  .tab-group-label-container {
+    align-self: center !important;
+    margin: 0 4px 0 8px !important;
+    padding: 0 !important;
+    flex: 0 0 auto !important;
+  }
+  .tab-group-label {
+    margin: 0 !important;
+    padding: 0 8px !important;
+    max-width: 140px !important;
+    height: 20px !important;
+    line-height: 20px !important;
+    border-radius: 10px !important;
+    font-size: 11px !important;
+  }
+  /* Tabs inside a group keep the same pill geometry as normal tabs. */
+  .tab-group-container .tabbrowser-tab {
+    margin-block: 0 !important;
+  }
   /* Pull the new-tab (+) button tight against the last tab, behind a
      hairline separator like the reference. */
   #tabs-newtab-button {
