@@ -325,3 +325,18 @@ toolbarseparator {
     border-bottom: 1px solid var(--mc-line) !important;
   }
 }
+
+@media not -moz-pref("zen.tabs.vertical") {
+  /* Remove the unclickable workspace strip left over from the sidebar UI. */
+  #zen-sidebar-top-buttons,
+  #zen-sidebar-foot-buttons,
+  .zen-current-workspace-indicator,
+  #zen-workspaces-button,
+  #zen-create-new-button {
+    display: none !important;
+  }
+  #titlebar {
+    min-height: 0 !important;
+    border-bottom: none !important;
+  }
+}
