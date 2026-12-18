@@ -20,7 +20,7 @@
 
 const PREF_PAUSED_SITES = "mercury.history.paused_sites";
 const PREF_PAUSE_ALL = "mercury.history.pause_all";
-const PREF_TAB_PAUSED = "mercury.history.tab_paused";
+const TAB_ATTR = "mercury-history-paused";
 
 export var MercuryHistory = {
   /** Normalizes a URI to its registrable domain (eTLD+1), or "" if none. */
@@ -76,18 +76,30 @@ export var MercuryHistory = {
     return Services.prefs.getBoolPref(PREF_PAUSE_ALL, false);
   },
 
-  /** Per-tab pause state (pref; the prototype tracks the current tab). */
-  isTabPaused() {
-    return Services.prefs.getBoolPref(PREF_TAB_PAUSED, false);
+  /** Per-tab pause state, stored on the tab and its <browser>. */
+  isTabPaused(tab) {
+    return tab?.hasAttribute(TAB_ATTR) ?? false;
   },
 
-  setTabPaused(paused) {
-    Services.prefs.setBoolPref(PREF_TAB_PAUSED, !!paused);
+  setTabPaused(tab, paused) {
+    if (!tab) {
+      return;
+    }
+    for (const el of [tab, tab.linkedBrowser]) {
+      if (!el) {
+        continue;
+      }
+      if (paused) {
+        el.setAttribute(TAB_ATTR, "true");
+      } else {
+        el.removeAttribute(TAB_ATTR);
+      }
+    }
   },
 
-  toggleTab() {
-    const next = !this.isTabPaused();
-    this.setTabPaused(next);
+  toggleTab(tab) {
+    const next = !this.isTabPaused(tab);
+    this.setTabPaused(tab, next);
     return next;
   },
 
@@ -100,7 +112,7 @@ export var MercuryHistory = {
     if (browser?.privateBrowsing) {
       return { recording: false, reason: "private" };
     }
-    if (this.isTabPaused()) {
+    if (this.isTabPaused(tab)) {
       return { recording: false, reason: "tab" };
     }
     if (this.isSitePaused(this.domainOf(uri))) {

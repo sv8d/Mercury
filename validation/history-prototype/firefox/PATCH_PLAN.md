@@ -194,4 +194,18 @@ Final mechanism after probing the real navigation path:
 Precedence: private browsing (callers/BrowserParent) > tab pause > site
 pause > global pause > record.
 
+## Per-tab UI (added 2026-12-18)
+
+- Tab context menu gains "Pause History for This Tab" / "Pause History for
+  This Site" (`main-popupset.inc.xhtml`), handled in `main-popupset.js`
+  (checkbox state synced on `popupshowing`).
+- Per-tab pause is stored as the attribute `mercury-history-paused` on the
+  tab element and mirrored to its `<browser>` element, which is what
+  `BrowserParent::RecvVisitURI` and `nsDocShell::InternalAddURIVisit` read
+  (via `BrowsingContext::Top()->GetEmbedderElement()`).
+- The attribute is persisted across restarts via SessionStore
+  (`TabAttributes.sys.mjs`) and mirrored back to the browser element on
+  restore.
+- Strings: `browser/locales/en-US/browser/tabContextMenu.ftl`.
+
 

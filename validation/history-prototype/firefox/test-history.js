@@ -114,8 +114,17 @@ async function visitCount(url) {
 
 async function setTabPaused(paused) {
   await chromeEval(`
-    Services.prefs.setBoolPref("mercury.history.tab_paused", ${paused ? 'true' : 'false'});
-    return gBrowser.selectedBrowser.currentURI.spec;
+    const tab = gBrowser.selectedTab;
+    const browser = tab.linkedBrowser;
+    if (${paused ? 'true' : 'false'}) {
+      tab.setAttribute("mercury-history-paused", "true");
+      browser.setAttribute("mercury-history-paused", "true");
+    } else {
+      tab.removeAttribute("mercury-history-paused");
+      browser.removeAttribute("mercury-history-paused");
+    }
+    Services.prefs.setBoolPref("mercury.history.tab_paused", false);
+    return "ok";
   `);
 }
 

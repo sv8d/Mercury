@@ -23,7 +23,12 @@ Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
   'user_pref("browser.shell.checkDefaultBrowser", false);',
   'user_pref("app.update.disabledForTesting", true);',
   'user_pref("datareporting.policy.dataSubmissionEnabled", false);',
-  'user_pref("browser.aboutwelcome.enabled", false);'
+  'user_pref("browser.aboutwelcome.enabled", false);',
+  'user_pref("layout.css.prefers-color-scheme.content-override", 1);',
+  'user_pref("browser.theme.content-theme", 1);',
+  'user_pref("browser.theme.toolbar-theme", 1);',
+  'user_pref("ui.systemUsesDarkTheme", 0);',
+  'user_pref("extensions.activeThemeID", "default-theme@mozilla.org");'
 ) -Encoding ASCII
 
 # Theme.
