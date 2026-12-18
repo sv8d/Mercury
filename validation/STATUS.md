@@ -110,9 +110,9 @@ buttons verified unclipped and non-overlapping in both profiles -- back
 than the strip, the selected tab a lighter raised pill (borderless --
 fill-step distinction like Helium, no hairline/bronze edge), a short
 centered separator before the new-tab button; hover gets the raised
-fill and every pill shows its x (painted via ::before -- the stock
-list-style-image icon resource is missing in this source import) and
-icon-less tabs show an asterisk favicon (also ::before); nav buttons
+fill and the x shows only on the active pill (painted via ::before --
+the stock list-style-image icon resource is missing in this source
+import); nav buttons
 are 36px wide, the address field is a rounded filled pill starting
 just after a 20px spring past the reload button, like the reference;
 vertically centered in a compact 40px row),
@@ -131,7 +131,8 @@ fixed 240px width (`flex: 0 0 240px`, overriding Zen's flex-grow:100). Probes:
 `capture-v61-tightgap.png`, `capture-v62-nogap.png`,
 `capture-v63-compact.png`, `capture-v64-heliumcopy.png`,
 `capture-v65-tight.png`, `capture-v66-tightclose.png`,
-`capture-v67-helium2.png`, `capture-v68-helium3.png`.
+`capture-v67-helium2.png`, `capture-v68-helium3.png`,
+`capture-v69-clean.png`.
 
 Vertical mode (`zen.tabs.vertical=true`, default) was re-checked with
 `run-vertical-eval.ps1`: the sidebar layout is intact (toolbox 186px
