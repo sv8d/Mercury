@@ -147,6 +147,15 @@ clips its content -- `overflow: visible` restores painting); tab content is
 neighbouring tabs. Remaining vertical-biased areas not yet converted:
 split view groups, glance tabs, the workspace switcher and sidebar expand/
 collapse chrome (the latter hidden in horizontal mode by design).
+Horizontal strip geometry is also corrected from source in
+`ZenVerticalTabsManager.mjs` (`_mercuryScheduleHorizontalLayout` /
+`_mercuryHorizontalTabsLayout`, only when `zen.tabs.vertical=false`): it
+constrains the arrowscrollbox's shadow scrollbox (`min-width:0;
+max-width:100%`) so overflowing tabs scroll natively, and measures each
+workspace section, shifting it into the 36px strip with an accumulated
+`translateY` (target top 3px) so the row is independent of Zen's XUL
+scrollbox quirks. The strip chain is kept window-width in CSS while
+`#tabbrowser-arrowscrollbox` scrolls horizontally (scrollbar hidden).
 Probes:
 `validation/history-prototype/firefox/center-probe.js`,
 `arrowbox-rules-probe.js`, `tab-probe.js`, `nav-probe.js`,

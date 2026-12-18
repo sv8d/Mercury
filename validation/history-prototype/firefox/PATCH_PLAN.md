@@ -229,6 +229,26 @@ cannot flip them). zen/spaces/ZenSpace.mjs now derives the orient of the
 workspace arrowscrollbox and its tab-section vboxes from the
 zen.tabs.vertical pref at markup time.
 
+## Horizontal strip geometry (2026-12-19, source patch)
+
+CSS alone could not make the horizontal strip behave, because two pieces
+of Zen's strip are XUL boxes whose geometry ignores CSS height/max-width:
+
+- `#tabbrowser-arrowscrollbox`'s shadow scrollbox stretches to its content
+  (max-width locked), so overflowing tabs widened the toolbar past the
+  window instead of scrolling. Inline `min-width:0; max-width:100%` fixes
+  it (verified: clientWidth 1269 vs scrollWidth 2757, scrollLeft works).
+- The workspace scrollbox is a tiny box at the bottom of the row, so tab
+  sections drift vertically (measured y=-58 after tabs changed). Any
+  vertical scroll is reset and each section is shifted into the strip with
+  an accumulated `translateY` to a 3px top, re-measured after mutations.
+
+Implemented in `zen/common/modules/ZenVerticalTabsManager.mjs`:
+`_mercuryScheduleHorizontalLayout()` (runs only when
+`zen.tabs.vertical=false`; MutationObserver on the tab container +
+rAF/timeouts) and `_mercuryHorizontalTabsLayout()`. Vertical mode returns
+early and is unchanged (re-verified: 186px sidebar column, nav-bar beside).
+
 ## Per-tab UI (added 2026-12-18)
 
 - Tab context menu gains "Pause History for This Tab" / "Pause History for

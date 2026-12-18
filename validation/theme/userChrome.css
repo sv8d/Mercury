@@ -369,16 +369,48 @@ toolbarseparator {
     flex: 0 0 auto !important;
     width: max-content !important;
   }
-  /* Let the strip containers span the window, not the old sidebar width. */
-  zen-workspace,
+  /* Let the strip containers span the window, not the old sidebar width,
+     while keeping the tab area scrollable: the outer tabbrowser scrollbox
+     must stay window-width so its scrollport can overflow. */
+  /* The workspace is content-sized so the scrollbox can scroll it when the
+     strip overflows; the sections inside span it. */
+  zen-workspace {
+    width: max-content !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    flex: 0 0 auto !important;
+  }
   .workspace-arrowscrollbox,
-  #zen-tabs-wrapper,
-  #tabbrowser-tabs,
   .zen-workspace-tabs-section {
     width: auto !important;
     max-width: none !important;
     min-width: 0 !important;
     flex: 1 1 auto !important;
+  }
+  #zen-tabs-wrapper {
+    width: auto !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  #tabbrowser-tabs {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex: 0 1 auto !important;
+  }
+  /* min-width:auto on these flex items lets the strip's min-content width
+     blow the toolbar past the window; allow them to shrink. */
+  #TabsToolbar-customization-target,
+  #TabsToolbar .toolbar-items {
+    min-width: 0 !important;
+  }
+  /* Scroll the strip horizontally when it overflows (the scrollbar is
+     hidden; wheel/trackpad scroll it). */
+  #tabbrowser-arrowscrollbox {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
   }
   .tabbrowser-tab {
     height: 30px !important;
