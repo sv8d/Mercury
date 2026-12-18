@@ -1,5 +1,5 @@
-// Reports which element is painted on top at the tab label's center.
-// Usage: node overlap-probe.js <port>
+// Finds tabs whose favicon overlaps their label and dumps layout facts only
+// (no URLs or titles). Usage: node overlap-probe.js <port>
 const net = require('net');
 
 const port = Number(process.argv[2] || 2828);
@@ -54,28 +54,46 @@ socket.on('error', (error) => {
 
 const script = `
   return (async () => {
-    const label = document.querySelector(".tabbrowser-tab .tab-label");
-    const r = label.getBoundingClientRect();
-    const cx = Math.round(r.x + r.width / 2);
-    const cy = Math.round(r.y + r.height / 2);
-    const top = document.elementFromPoint(cx, cy);
-    const describe = (el) => {
-      if (!el) return "none";
-      let s = el.tagName.toLowerCase();
-      if (el.id) s += "#" + el.id;
-      if (typeof el.className === "string" && el.className) s += "." + el.className.trim().split(/\\s+/).join(".");
-      return s;
+    const rect = (el) => {
+      const r = el.getBoundingClientRect();
+      return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)];
     };
-    const stack = [];
-    let el = top;
-    while (el && stack.length < 6) { stack.push(describe(el)); el = el.parentElement; }
-    return JSON.stringify({
-      labelRect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) },
-      point: { cx, cy },
-      topElement: describe(top),
-      stack,
-      isLabelOrChild: top ? (top === label || label.contains(top)) : false
-    }, null, 1);
+    const out = [];
+    [...document.querySelectorAll(".tabbrowser-tab")].forEach((t, i) => {
+      const img = t.querySelector(".tab-icon-image");
+      const stack = t.querySelector(".tab-icon-stack");
+      const label = t.querySelector(".tab-label");
+      const labelC = t.querySelector(".tab-label-container");
+      if (!label || !stack) return;
+      const ir = stack.getBoundingClientRect();
+      const lr = label.getBoundingClientRect();
+      const overlap = ir.width > 0 && lr.width > 0 && ir.right > lr.left + 1;
+      if (!overlap) return;
+      const flags = {
+        essential: t.hasAttribute("zen-essential"),
+        pinned: t.hasAttribute("pinned"),
+        pinnedChanged: t.hasAttribute("zen-pinned-changed"),
+        group: !!t.closest("tab-group"),
+        folder: !!t.closest("zen-folder"),
+        selected: t.hasAttribute("selected") || t.hasAttribute("visuallyselected")
+      };
+      const chain = [];
+      let n = t;
+      while (n && chain.length < 8) {
+        chain.push({ tag: n.tagName.toLowerCase(), cls: (n.getAttribute("class") || "").slice(0, 45) });
+        n = n.parentElement;
+      }
+      out.push({
+        i: i, flags: flags, chain: chain,
+        tabRect: rect(t), stackRect: rect(stack), imgRect: img ? rect(img) : null,
+        labelRect: rect(label), labelCRect: labelC ? rect(labelC) : null,
+        stackDisplay: getComputedStyle(stack).display,
+        stackWidth: getComputedStyle(stack).width,
+        imgDisplay: img ? getComputedStyle(img).display : null,
+        imgWidth: img ? getComputedStyle(img).width : null
+      });
+    });
+    return JSON.stringify({ count: out.length, items: out.slice(0, 6) }, null, 1);
   })();
 `;
 

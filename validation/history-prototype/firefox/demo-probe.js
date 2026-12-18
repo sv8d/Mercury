@@ -69,7 +69,7 @@ const setup = `
     window.gZenFolders.createFolder([f1, f2], { label: "Research" });
     const gr1 = g.addTab("https://www.erowid.org/", opts);
     const gr2 = g.addTab("https://www.mozilla.org/", opts);
-    g.addTabGroup([gr1, gr2], { label: "Reading", color: "blue", insertBefore: g.tabs[0] });
+    g.addTabGroup([gr1, gr2], { label: "Reading", color: "blue", insertBefore: g.tabs[g.tabs.length - 1] });
     g.selectedTab = g.tabs[0];
     return "ok tabs=" + g.tabs.length;
   })();
@@ -81,13 +81,40 @@ const dump = `
       const r = el.getBoundingClientRect();
       return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)];
     };
-    return JSON.stringify([...document.querySelectorAll(".tabbrowser-tab")].map((t) => ({
+    const out = {};
+    out.tabs = [...document.querySelectorAll(".tabbrowser-tab")].map((t) => ({
       label: t.textContent.trim().slice(0, 22),
       rect: rect(t),
       ess: t.hasAttribute("zen-essential"),
       pin: t.hasAttribute("pinned"),
       group: !!t.closest("tab-group")
-    })), null, 1);
+    }));
+    const tabsEl = document.querySelector("#tabbrowser-tabs");
+    out.tabbrowserTabsChildren = tabsEl ? [...tabsEl.children].map((el) => ({
+      tag: el.tagName.toLowerCase(), id: el.id || null,
+      cls: (el.getAttribute("class") || "").slice(0, 30), rect: rect(el)
+    })) : null;
+    const grouped = [...document.querySelectorAll(".tabbrowser-tab")].find((t) => t.closest("tab-group"));
+    out.groupChain = [];
+    let n = grouped;
+    while (n && out.groupChain.length < 12) {
+      out.groupChain.push({ tag: n.tagName.toLowerCase(), id: n.id || null,
+        cls: (n.getAttribute("class") || "").slice(0, 30), rect: rect(n) });
+      n = n.parentElement;
+    }
+    const ab = document.querySelector("#tabbrowser-arrowscrollbox");
+    const sb = ab && ab.shadowRoot ? ab.shadowRoot.querySelector('[part~="scrollbox"]') : null;
+    out.scrollState = sb ? {
+      scrollTop: sb.scrollTop, scrollLeft: sb.scrollLeft,
+      scrollHeight: sb.scrollHeight, clientHeight: sb.clientHeight,
+      scrollWidth: sb.scrollWidth, clientWidth: sb.clientWidth
+    } : "none";
+    out.offenders = [...document.querySelectorAll("#tabbrowser-tabs *")].map((el) => {
+      const r = rect(el);
+      return { tag: el.tagName.toLowerCase(), id: el.id || null,
+        cls: (el.getAttribute("class") || "").slice(0, 30), rect: r };
+    }).filter((o) => o.rect[1] < 0 || o.rect[1] + o.rect[3] > 36).slice(0, 30);
+    return JSON.stringify(out, null, 1);
   })();
 `;
 
