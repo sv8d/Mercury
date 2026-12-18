@@ -10,6 +10,25 @@ $ErrorActionPreference = "Stop"
 $repo = "E:\mercury"
 $scriptPath = Join-Path $repo "validation\history-prototype\firefox\$Script"
 
+# Keep the theme in the profile so probes measure the styled UI.
+$chromeDir = Join-Path $ProfileDir "chrome"
+New-Item -ItemType Directory -Force $chromeDir | Out-Null
+Copy-Item (Join-Path $repo "validation\theme\userChrome.css") (Join-Path $chromeDir "userChrome.css") -Force
+Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
+  'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);',
+  'user_pref("layout.css.prefers-color-scheme.content-override", 1);',
+  'user_pref("browser.theme.content-theme", 1);',
+  'user_pref("browser.theme.toolbar-theme", 1);',
+  'user_pref("ui.systemUsesDarkTheme", 0);',
+  'user_pref("extensions.activeThemeID", "default-theme@mozilla.org");',
+  'user_pref("browser.shell.checkDefaultBrowser", false);',
+  'user_pref("datareporting.policy.dataSubmissionEnabled", false);',
+  'user_pref("browser.aboutwelcome.enabled", false);',
+  'user_pref("marionette.enabled", true);',
+  "user_pref(`"marionette.port`", $MarionettePort);",
+  'user_pref("remote.experimental.dynamicstart.prompt.enabled", false);'
+) -Encoding ASCII
+
 $env:MOZ_REMOTE_ALLOW_SYSTEM_ACCESS = "1"
 $proc = Start-Process -FilePath $ZenBin -ArgumentList @("-profile", "`"$ProfileDir`"", "-no-remote", "-marionette") -PassThru -WindowStyle Hidden
 

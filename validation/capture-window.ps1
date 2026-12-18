@@ -1,52 +1,61 @@
-# Captures a top-level window to PNG by process id (works without bringing the
-# window to the foreground). Falls back to a screen copy if PrintWindow yields
-# an empty image.
+# Launches the MERCURY test profile with Marionette and captures the whole
+# browser window to PNG. Iteration loop for the theme revamp.
+# Usage: capture-window.ps1 [-Out E:\mercury\validation\ui-prototype\capture.png]
 param(
-  [Parameter(Mandatory = $true)][int]$ProcessId,
-  [Parameter(Mandatory = $true)][string]$OutFile,
-  [switch]$ForceScreen
+  [string]$Out = "E:\mercury\validation\ui-prototype\capture.png",
+  [string]$ZenBin = "E:\browsers\zen\engine\obj-x86_64-pc-windows-msvc\dist\bin\zen.exe",
+  [string]$ProfileDir = "E:\bench\mercury-test-profile",
+  [int]$MarionettePort = 2828,
+  [string]$Url = ""
 )
+$ErrorActionPreference = "Stop"
+$repo = "E:\mercury"
 
-Add-Type -AssemblyName System.Drawing
-Add-Type @"
-using System;
-using System.Runtime.InteropServices;
-public class WinCap {
-  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
-  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
-  [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdcBlt, uint nFlags);
-  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+# Ensure the theme is in the profile and the light scheme is forced.
+$chromeDir = Join-Path $ProfileDir "chrome"
+New-Item -ItemType Directory -Force $chromeDir | Out-Null
+Copy-Item (Join-Path $repo "validation\theme\userChrome.css") (Join-Path $chromeDir "userChrome.css") -Force
+if (Test-Path (Join-Path $repo "validation\theme\userContent.css")) {
+  Copy-Item (Join-Path $repo "validation\theme\userContent.css") (Join-Path $chromeDir "userContent.css") -Force
 }
-"@
+$userJs = @(
+  'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);',
+  'user_pref("layout.css.prefers-color-scheme.content-override", 1);',
+  'user_pref("browser.theme.content-theme", 1);',
+  'user_pref("browser.theme.toolbar-theme", 1);',
+  'user_pref("ui.systemUsesDarkTheme", 0);',
+  'user_pref("extensions.activeThemeID", "default-theme@mozilla.org");',
+  'user_pref("browser.shell.checkDefaultBrowser", false);',
+  'user_pref("datareporting.policy.dataSubmissionEnabled", false);',
+  'user_pref("browser.aboutwelcome.enabled", false);',
+  'user_pref("mercury.history.tab_paused", false);',
+  'user_pref("mercury.history.paused_sites", "");',
+  'user_pref("mercury.history.pause_all", false);'
+) -join "`r`n"
+Set-Content -Path (Join-Path $ProfileDir "user.js") -Value $userJs -Encoding ASCII
 
-$proc = Get-Process -Id $ProcessId -ErrorAction Stop
-$hwnd = $proc.MainWindowHandle
-if ($hwnd -eq 0) { throw "process $ProcessId has no main window" }
-$rect = New-Object WinCap+RECT
-[void][WinCap]::GetWindowRect($hwnd, [ref]$rect)
-$width = $rect.Right - $rect.Left
-$height = $rect.Bottom - $rect.Top
-if ($width -le 0 -or $height -le 0) { throw "bad window rect ${width}x${height}" }
+Get-Process zen -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 2
 
-$bitmap = New-Object System.Drawing.Bitmap($width, $height)
-$graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-$hdc = $graphics.GetHdc()
-$ok = [WinCap]::PrintWindow($hwnd, $hdc, 2)
-$graphics.ReleaseHdc($hdc)
-$graphics.Dispose()
+$env:MOZ_REMOTE_ALLOW_SYSTEM_ACCESS = "1"
+$args = @("-profile", "`"$ProfileDir`"", "-no-remote", "-marionette")
+if ($Url) { $args += $Url }
+$proc = Start-Process -FilePath $ZenBin -ArgumentList $args -PassThru -WindowStyle Hidden
 
-# Detect an all-black capture and fall back to a screen copy.
-$sample = $bitmap.GetPixel([int]($width / 2), [int]($height / 2))
-if (-not $ok -or ($sample.R -eq 0 -and $sample.G -eq 0 -and $sample.B -eq 0)) {
-  [void][WinCap]::SetForegroundWindow($hwnd)
-  Start-Sleep -Milliseconds 600
-  $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-  $graphics.CopyFromScreen($rect.Left, $rect.Top, 0, 0, (New-Object System.Drawing.Size($width, $height)))
-  $graphics.Dispose()
+$connected = $false
+for ($i = 0; $i -lt 60; $i++) {
+  Start-Sleep -Seconds 2
+  try { $s = New-Object System.Net.Sockets.TcpClient; $s.Connect("127.0.0.1", $MarionettePort); $s.Close(); $connected = $true; break } catch { }
+}
+if (-not $connected) {
+  Write-Error "Marionette not reachable"
+  Get-Process zen -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  exit 1
 }
 
-$dir = Split-Path -Parent $OutFile
-if ($dir) { New-Item -ItemType Directory -Force $dir | Out-Null }
-$bitmap.Save($OutFile, [System.Drawing.Imaging.ImageFormat]::Png)
-$bitmap.Dispose()
-Write-Output "SAVED $OutFile (${width}x${height})"
+$node = "C:\Program Files\nodejs\node.exe"
+if (-not (Test-Path $node)) { $node = "node" }
+& $node (Join-Path $repo "validation\capture-chrome.js") $MarionettePort $Out
+$exit = $LASTEXITCODE
+Get-Process zen -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+exit $exit

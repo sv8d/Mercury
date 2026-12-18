@@ -1,0 +1,81 @@
+/* MERCURY content-area theme (pages like about:newtab, about:home,
+   about:blank). The new tab page is browser content, so it is styled here,
+   not in userChrome.css. */
+
+@-moz-document url("about:newtab"), url("about:home"), url("about:blank") {
+  html,
+  body {
+    background-color: #efece3 !important;
+    color: #141414 !important;
+  }
+
+  /* Fine dither over the paper. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(#d6d1c4 0.5px, transparent 0.5px);
+    background-size: 3px 3px;
+    opacity: 0.8;
+    z-index: 0;
+  }
+}
+
+/* Classical wordmark on blank pages. */
+@-moz-document url("about:blank") {
+  body::after {
+    content: "MERCURY";
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 56px;
+    letter-spacing: 0.42em;
+    text-indent: 0.42em;
+    color: #cfc9bb;
+    pointer-events: none;
+    z-index: 1;
+  }
+}
+
+@-moz-document url("about:newtab"), url("about:home") {
+  /* Search box on the new tab page. */
+  .search-wrapper .search-handoff-button,
+  .search-wrapper input,
+  input {
+    background: #fbf9f3 !important;
+    color: #141414 !important;
+    border: 1px solid #a9a395 !important;
+    border-radius: 0 !important;
+    font-family: Consolas, "Cascadia Mono", monospace !important;
+    box-shadow: none !important;
+  }
+
+  /* Shortcut tiles: square, hairline, monochrome. */
+  .top-site-outer .tile,
+  .top-site-outer .top-site-icon,
+  .card,
+  .ds-card {
+    background: #f6f3ea !important;
+    border: 1px solid #d6d1c4 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: #141414 !important;
+  }
+
+  .top-site-outer:hover .tile {
+    border-color: #8a6a3c !important;
+  }
+
+  .top-site-outer .title,
+  .section-title,
+  h1,
+  h2 {
+    color: #2b2b28 !important;
+    font-family: Georgia, "Times New Roman", serif !important;
+    letter-spacing: 0.08em !important;
+  }
+}

@@ -1,7 +1,9 @@
-/* MERCURY design layer for Firefox / Zen (prototype 1).
+/* ==========================================================================
+   MERCURY design layer for Firefox / Zen.
    Monochrome classical: ivory paper, ink, stone, bronze accent.
-   Selectors are generic Firefox chrome selectors plus Zen surfaces; they are
-   expected to need iteration against the exact Zen version. */
+   Greek-inspired: square geometry, hairlines, serif display, mono technical,
+   faint dither texture.
+   ========================================================================== */
 
 :root {
   --mc-ink: #141414;
@@ -18,10 +20,61 @@
   --mc-serif: Georgia, "Times New Roman", serif;
   --mc-sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --mc-mono: Consolas, "Cascadia Mono", monospace;
+
+  /* Dither: a very fine dot grid, the MERCURY halftone motif. */
+  --mc-dither: radial-gradient(var(--mc-line) 0.5px, transparent 0.5px);
+  --mc-dither-size: 3px 3px;
 }
 
-/* Paper */
-#navigator-toolbox,
+/* Variable overrides that reach into tab / urlbar shadow DOM.
+   `:root:root` outranks Zen's own `:root` declarations even when both are
+   !important. */
+:root:root {
+  --tab-background-color: transparent !important;
+  --tab-background-color-hover: var(--mc-raised) !important;
+  --tab-background-color-selected: var(--mc-raised) !important;
+  --toolbox-background-color: var(--mc-ivory) !important;
+  --toolbar-field-background-color: var(--mc-field) !important;
+  --toolbar-field-border-color: var(--mc-line-strong) !important;
+  --toolbar-field-focus-border-color: var(--mc-bronze) !important;
+  --toolbar-field-color: var(--mc-ink) !important;
+  --urlbar-box-bgcolor: var(--mc-raised) !important;
+  --urlbar-box-hover-bgcolor: var(--mc-raised) !important;
+  --urlbar-box-focus-bgcolor: var(--mc-raised) !important;
+  --arrowpanel-background: var(--mc-ivory) !important;
+  --arrowpanel-color: var(--mc-ink) !important;
+  --arrowpanel-border-color: var(--mc-line-strong) !important;
+  --panel-background: var(--mc-ivory) !important;
+  --panel-color: var(--mc-ink) !important;
+  --panel-border-color: var(--mc-line-strong) !important;
+  --panel-separator-color: var(--mc-line) !important;
+}
+
+moz-urlbar#urlbar {
+  --zen-urlbar-background: var(--mc-field) !important;
+  --zen-urlbar-border: 1px solid var(--mc-line-strong) !important;
+  --toolbar-field-background-color: var(--mc-field) !important;
+  --toolbar-field-border-color: var(--mc-line-strong) !important;
+  --toolbar-field-focus-border-color: var(--mc-bronze) !important;
+  --toolbar-field-color: var(--mc-ink) !important;
+}
+moz-urlbar#urlbar[focused] {
+  --zen-urlbar-border: 1px solid var(--mc-bronze) !important;
+}
+
+/* Set tab variables on the tab elements themselves: a declaration on the
+   element always beats an inherited value from :root. */
+.tabbrowser-tab,
+#tabbrowser-tabs {
+  --tab-background-color: transparent !important;
+  --tab-background-color-hover: var(--mc-raised) !important;
+  --tab-background-color-selected: var(--mc-raised) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Paper surfaces
+   -------------------------------------------------------------------------- */
+#titlebar,
 #TabsToolbar,
 #nav-bar,
 #PersonalToolbar,
@@ -29,8 +82,11 @@
 #sidebar-box,
 #zen-sidebar-top-buttons,
 #zen-appcontent-navbar-container,
-#titlebar {
-  background: var(--mc-ivory) !important;
+#zen-toolbar-background,
+#navigator-toolbox {
+  background-color: var(--mc-ivory) !important;
+  background-image: var(--mc-dither) !important;
+  background-size: var(--mc-dither-size) !important;
   color: var(--mc-ink) !important;
   border-color: var(--mc-line) !important;
   box-shadow: none !important;
@@ -44,25 +100,31 @@
   border-bottom: 1px solid var(--mc-line-strong) !important;
 }
 
-/* Ink text everywhere in chrome */
-#navigator-toolbox *,
-#sidebar-main * {
+/* The vertical tab strip is the sidebar: a single hairline on its right. */
+#TabsToolbar {
+  border-right: 1px solid var(--mc-line-strong) !important;
+}
+
+/* Ink text everywhere in chrome (icons excluded). */
+#navigator-toolbox :is(label, description, span, menuitem, menu, .tab-label) {
   color: var(--mc-ink-soft) !important;
 }
 
-/* Square, hairline geometry */
+/* Square, hairline geometry. */
 * {
   border-radius: 0 !important;
 }
 
-/* Tabs */
+/* --------------------------------------------------------------------------
+   Tabs (vertical list)
+   -------------------------------------------------------------------------- */
 .tabbrowser-tab {
   color: var(--mc-ink-soft) !important;
+  margin: 1px 4px !important;
 }
 .tabbrowser-tab .tab-background {
   background: transparent !important;
   border: 1px solid transparent !important;
-  border-radius: 0 !important;
   box-shadow: none !important;
 }
 .tabbrowser-tab:hover .tab-background {
@@ -70,42 +132,67 @@
   border-color: var(--mc-line) !important;
 }
 .tabbrowser-tab[selected] .tab-background,
-.tabbrowser-tab[visuallyselected] .tab-background {
+.tabbrowser-tab[visuallyselected] .tab-background,
+.tabbrowser-tab[multiselected] .tab-background {
   background: var(--mc-raised) !important;
   border: 1px solid var(--mc-line) !important;
-  border-top: 2px solid var(--mc-bronze) !important;
+  border-left: 2px solid var(--mc-bronze) !important;
   box-shadow: none !important;
 }
 .tab-label {
   font-family: var(--mc-sans) !important;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.02em !important;
+}
+.tab-icon-image {
+  filter: grayscale(1) contrast(0.9) !important;
 }
 
-/* Address field */
-#urlbar-background {
-  background: var(--mc-field) !important;
-  border: 1px solid var(--mc-line-strong) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-#urlbar[focused] #urlbar-background {
-  border-color: var(--mc-bronze) !important;
-  outline: 1px solid var(--mc-bronze) !important;
-}
-#urlbar,
-#urlbar-input {
-  font-family: var(--mc-mono) !important;
-  color: var(--mc-ink) !important;
-  font-size: 12px !important;
-}
-#identity-box {
-  border-right: 1px solid var(--mc-line) !important;
+/* Workspace ("Space") label: a classical section heading. */
+.zen-current-workspace-indicator-name {
+  font-family: var(--mc-serif) !important;
+  font-variant-caps: small-caps !important;
+  letter-spacing: 0.14em !important;
+  color: var(--mc-stone) !important;
+  text-transform: lowercase !important;
 }
 
-/* Toolbar buttons: flat ink glyphs, bronze on hover */
+/* Keep the tab strip in its sans face (the workspace wrappers must not
+   leak serif into the tabs). */
+.tabbrowser-tab,
+.tab-label,
+#tabs-newtab-button,
+#vertical-tabs-newtab-button {
+  font-family: var(--mc-sans) !important;
+  font-variant-caps: normal !important;
+  text-transform: none !important;
+}
+
+/* New-tab and footer buttons in the strip. */
+#tabs-newtab-button,
+#vertical-tabs-newtab-button,
+#zen-create-new-button,
+#zen-library-button,
+#zen-workspaces-button,
+#zen-sidebar-foot-buttons toolbarbutton {
+  color: var(--mc-stone) !important;
+}
+#tabs-newtab-button:hover,
+#vertical-tabs-newtab-button:hover,
+#zen-create-new-button:hover,
+#zen-library-button:hover,
+#zen-workspaces-button:hover,
+#zen-sidebar-foot-buttons toolbarbutton:hover {
+  color: var(--mc-bronze) !important;
+  background: var(--mc-raised) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Toolbar buttons
+   -------------------------------------------------------------------------- */
 toolbarbutton,
 .toolbarbutton-1 {
   color: var(--mc-ink-soft) !important;
+  border-radius: 0 !important;
 }
 toolbarbutton:hover,
 .toolbarbutton-1:hover {
@@ -113,18 +200,105 @@ toolbarbutton:hover,
   color: var(--mc-bronze) !important;
 }
 toolbarbutton .toolbarbutton-icon,
+.toolbarbutton-1 .toolbarbutton-icon,
+toolbarbutton image {
+  filter: grayscale(1) !important;
+}
+toolbarbutton:hover .toolbarbutton-icon,
+.toolbarbutton-1:hover .toolbarbutton-icon,
+toolbarbutton:hover image {
+  filter: grayscale(1) sepia(0.4) !important;
+}
+toolbarbutton .toolbarbutton-icon,
 .toolbarbutton-1 .toolbarbutton-icon {
   fill: currentColor !important;
 }
 
-/* Menus and panels */
+/* Back / forward / reload: hairline separators, like a ruled ledger. */
+#nav-bar toolbarbutton {
+  border-right: 1px solid var(--mc-line) !important;
+}
+#nav-bar toolbarbutton:last-of-type {
+  border-right: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   Address field
+   -------------------------------------------------------------------------- */
+.urlbar-background {
+  background: var(--mc-field) !important;
+  border: 1px solid var(--mc-line-strong) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+#urlbar[focused] .urlbar-background,
+#urlbar[open] .urlbar-background {
+  border-color: var(--mc-bronze) !important;
+  outline: 1px solid var(--mc-bronze) !important;
+  background: var(--mc-field) !important;
+}
+#urlbar:hover .urlbar-background {
+  background: var(--mc-field) !important;
+}
+#urlbar:is(#urlbar),
+#urlbar:is(#urlbar) #urlbar-input:is(#urlbar-input),
+#urlbar:is(#urlbar) #urlbar-input-container:is(#urlbar-input-container) {
+  font-family: var(--mc-mono) !important;
+  color: var(--mc-ink) !important;
+  font-size: 12px !important;
+}
+#urlbar ::placeholder {
+  color: var(--mc-stone) !important;
+  font-style: italic !important;
+}
+#identity-box {
+  border-right: 1px solid var(--mc-line) !important;
+}
+#urlbar[open] > #urlbar-background {
+  border-color: var(--mc-bronze) !important;
+}
+
+/* URL bar results panel. */
+.urlbarView-row {
+  border-radius: 0 !important;
+}
+.urlbarView-row[selected],
+.urlbarView-row:hover {
+  background: var(--mc-raised) !important;
+}
+.urlbarView-row[selected] .urlbarView-title,
+.urlbarView-row:hover .urlbarView-title {
+  color: var(--mc-bronze) !important;
+}
+.urlbarView {
+  font-family: var(--mc-sans) !important;
+}
+.urlbarView-url {
+  font-family: var(--mc-mono) !important;
+  color: var(--mc-stone) !important;
+  font-size: 11px !important;
+}
+
+/* --------------------------------------------------------------------------
+   Menus, panels, popups
+   -------------------------------------------------------------------------- */
 menupopup,
 panel,
 .panel-subview-body,
-#appMenu-popup {
+#appMenu-popup,
+#tabContextMenu,
+#contentAreaContextMenu {
   background: var(--mc-ivory) !important;
   color: var(--mc-ink) !important;
   border: 1px solid var(--mc-line-strong) !important;
+  --panel-background: var(--mc-ivory) !important;
+  --panel-color: var(--mc-ink) !important;
+  --panel-border-color: var(--mc-line-strong) !important;
+  --panel-separator-color: var(--mc-line) !important;
+  --arrowpanel-background: var(--mc-ivory) !important;
+  --arrowpanel-color: var(--mc-ink) !important;
+  --arrowpanel-border-color: var(--mc-line-strong) !important;
 }
 menuitem,
 menu {
@@ -132,18 +306,25 @@ menu {
 }
 menuitem:hover,
 menu:hover,
-menuitem[_moz-menuactive="true"] {
+menuitem[_moz-menuactive="true"],
+menu[_moz-menuactive="true"] {
   background: var(--mc-raised) !important;
   color: var(--mc-bronze) !important;
 }
-
-/* Sidebar (Zen vertical tabs) */
-#sidebar-main,
-#zen-sidebar-top-buttons {
-  border-right: 1px solid var(--mc-line) !important;
+menuseparator {
+  border-color: var(--mc-line) !important;
 }
 
-/* Hide decorative chrome noise, keep the structure legible */
+/* Panels (app menu, extensions) */
+.panel-header,
+.panel-footer,
+toolbarseparator {
+  border-color: var(--mc-line) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Chrome noise
+   -------------------------------------------------------------------------- */
 #navigator-toolbox::after {
   display: none !important;
 }
