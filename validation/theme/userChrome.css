@@ -404,9 +404,130 @@ toolbarseparator {
   min-height: 16px !important;
 }
 
+/* The bundled window-control icon font does not paint in this build;
+   draw the glyphs with the UI font instead. */
+.titlebar-button {
+  font-family: var(--mc-sans) !important;
+  color: var(--mc-ink-soft) !important;
+}
+.titlebar-min {
+  content: "\2013" !important;
+}
+.titlebar-max {
+  content: "\25A1" !important;
+}
+.titlebar-restore {
+  content: "\2750" !important;
+}
+.titlebar-close {
+  content: "\00D7" !important;
+}
+.titlebar-min::before {
+  content: "\2013" !important;
+}
+.titlebar-max::before {
+  content: "\25A1" !important;
+}
+.titlebar-restore::before {
+  content: "\2750" !important;
+}
+.titlebar-close::before {
+  content: "\00D7" !important;
+}
+.titlebar-button::before {
+  font-family: var(--mc-sans) !important;
+  color: var(--mc-ink-soft) !important;
+  font-size: 14px !important;
+}
+
 /* Keep back/forward/reload clear of the window controls. */
-#zen-sidebar-top-buttons-customization-target {
-  padding-right: 145px !important;
+:root:root #zen-sidebar-top-buttons-customization-target {
+  position: fixed !important;
+  top: 40px !important;
+  left: 4px !important;
+  width: 140px !important;
+  height: 32px !important;
+  display: flex !important;
+  align-items: center !important;
+  z-index: 50 !important;
+}
+
+/* Row order: tabs (with window controls) first, then the toolbar. */
+#navigator-toolbox {
+  display: flex !important;
+  flex-direction: column !important;
+}
+#titlebar {
+  order: 1 !important;
+}
+#nav-bar {
+  order: 2 !important;
+}
+#PersonalToolbar {
+  order: 3 !important;
+}
+
+/* Nav buttons: row 2, left of the address bar (Chrome order). */
+#back-button,
+#forward-button,
+#reload-button {
+  position: fixed !important;
+  top: 200px !important;
+  z-index: 60 !important;
+}
+#back-button {
+  left: 4px !important;
+}
+#forward-button {
+  left: 40px !important;
+}
+#reload-button {
+  left: 76px !important;
+}
+
+/* Full-width address bar like Chrome. */
+#urlbar-container {
+  max-width: none !important;
+  margin-left: 120px !important;
+  margin-right: 8px !important;
+  flex: 1 1 auto !important;
+}
+
+/* Extra floating new-tab buttons. */
+#vertical-tabs-newtab-button,
+#tabs-newtab-button {
+  display: none !important;
+}
+
+/* Hide the workspace heading row in the strip. */
+.zen-current-workspace-indicator,
+.zen-current-workspace-indicator-name {
+  display: none !important;
+}
+
+/* Window controls: pin to the viewport corner. */
+.titlebar-buttonbox-container {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+}
+
+/* Zen fades out the navbar wrapper in this layout; the window controls live
+   inside it. */
+#zen-appcontent-navbar-wrapper {
+  opacity: 1 !important;
+}
+
+/* New tab button after the tab list, without its sublabel. */
+#tabbrowser-arrowscrollbox-periphery {
+  order: 2 !important;
+}
+.zen-workspace-tabs-section {
+  order: 1 !important;
+}
+.zen-newtab-sublabel-anchor,
+#tabs-newtab-button .toolbarbutton-text {
+  display: none !important;
 }
 
 #TabsToolbar {
@@ -466,9 +587,12 @@ zen-workspace {
   position: relative !important;
 }
 
-/* Hide the new-tab periphery row in the top strip (Ctrl+T still works). */
+/* New-tab button inline at the end of the tab row. */
 #tabbrowser-arrowscrollbox-periphery {
-  display: none !important;
+  display: flex !important;
+  width: auto !important;
+  height: 34px !important;
+  flex: 0 0 auto !important;
 }
 
 /* The tab section is a grid (rows stack tabs vertically); force a row. */
@@ -481,27 +605,16 @@ zen-workspace {
   overflow: visible !important;
 }
 
-/* Centered omnibox, Chrome-style. */
+/* Omnibox spans the toolbar (Chrome-style), clear of the nav buttons. */
 #urlbar-container {
-  max-width: 1100px !important;
-  margin-inline: auto !important;
+  max-width: none !important;
+  margin-left: 120px !important;
+  margin-right: 8px !important;
 }
 
-/* New-tab button as a compact square at the end of the strip. */
+/* The new-tab button is provided inline in the tab row; hide this duplicate. */
 #tabs-newtab-button {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  min-width: 30px !important;
-  max-width: 30px !important;
-  height: 30px !important;
-  margin: 2px 4px !important;
-  border: 1px solid var(--mc-line) !important;
-  color: var(--mc-stone) !important;
-}
-#tabs-newtab-button:hover {
-  color: var(--mc-bronze) !important;
-  border-color: var(--mc-bronze) !important;
+  display: none !important;
 }
 
 /* --------------------------------------------------------------------------

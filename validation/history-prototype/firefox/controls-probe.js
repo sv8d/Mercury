@@ -54,18 +54,28 @@ socket.on('error', (error) => {
 
 const script = `
   return (async () => {
+    const rect = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return "missing";
+      const r = el.getBoundingClientRect();
+      return Math.round(r.x) + "," + Math.round(r.y) + " " + Math.round(r.width) + "x" + Math.round(r.height);
+    };
     const describe = (el) => {
       if (!el) return "none";
       let s = el.tagName.toLowerCase();
       if (el.id) s += "#" + el.id;
-      if (typeof el.className === "string" && el.className) s += "." + el.className.trim().split(/\\s+/).join(".");
+      if (typeof el.className === "string" && el.className) s += "." + el.className.trim().split(/\\s+/)[0];
       return s;
     };
-    const out = {};
-    for (const [x, y] of [[1220, 20], [1240, 20], [1160, 20], [900, 20]]) {
-      out[x + "," + y] = document.elementsFromPoint(x, y).slice(0, 5).map(describe);
-    }
-    return JSON.stringify(out, null, 1);
+    return JSON.stringify({
+      titlebar: rect("#titlebar"),
+      navBar: rect("#nav-bar"),
+      urlbarContainer: rect("#urlbar-container"),
+      buttonboxContainer: rect(".titlebar-buttonbox-container"),
+      plus1: document.elementsFromPoint(480, 98).slice(0, 3).map(describe),
+      plus2: document.elementsFromPoint(24, 178).slice(0, 3).map(describe),
+      arrows: rect("#back-button")
+    }, null, 1);
   })();
 `;
 
