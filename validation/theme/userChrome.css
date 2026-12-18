@@ -331,6 +331,14 @@ toolbarseparator {
     height: 44px !important;
     contain: none !important;
   }
+  /* The tabbrowser arrowscrollbox keeps its vertical (column) orientation
+     from the sidebar layout; combined with align-items:center that centers
+     the workspace (and its tabs) in the strip. Pin content to the start. */
+  #tabbrowser-arrowscrollbox {
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+  }
   zen-workspace,
   .workspace-arrowscrollbox {
     position: static !important;
