@@ -100,9 +100,11 @@ moz-urlbar#urlbar[focused] {
   border-bottom: 1px solid var(--mc-line-strong) !important;
 }
 
-/* The vertical tab strip is the sidebar: a single hairline on its right. */
+/* The vertical tab strip is the sidebar: a single hairline on its right.
+   In horizontal (Chrome-style) layout the tab strip is on top instead. */
 #TabsToolbar {
-  border-right: 1px solid var(--mc-line-strong) !important;
+  border-right: none !important;
+  border-bottom: 1px solid var(--mc-line-strong) !important;
 }
 
 /* Ink text everywhere in chrome (icons excluded). */
@@ -116,11 +118,11 @@ moz-urlbar#urlbar[focused] {
 }
 
 /* --------------------------------------------------------------------------
-   Tabs (vertical list)
+   Tabs
    -------------------------------------------------------------------------- */
 .tabbrowser-tab {
   color: var(--mc-ink-soft) !important;
-  margin: 1px 4px !important;
+  margin: 1px 2px !important;
 }
 .tabbrowser-tab .tab-background {
   background: transparent !important;
@@ -136,12 +138,22 @@ moz-urlbar#urlbar[focused] {
 .tabbrowser-tab[multiselected] .tab-background {
   background: var(--mc-raised) !important;
   border: 1px solid var(--mc-line) !important;
-  border-left: 2px solid var(--mc-bronze) !important;
+  border-top: 2px solid var(--mc-bronze) !important;
   box-shadow: none !important;
 }
 .tab-label {
   font-family: var(--mc-sans) !important;
-  letter-spacing: 0.02em !important;
+  font-size: 12px !important;
+  letter-spacing: normal !important;
+  color: var(--mc-ink) !important;
+  opacity: 1 !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+}
+.tab-content {
+  width: 100% !important;
 }
 .tab-icon-image {
   filter: grayscale(1) contrast(0.9) !important;
@@ -320,6 +332,99 @@ menuseparator {
 .panel-footer,
 toolbarseparator {
   border-color: var(--mc-line) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Chrome-style top layout (horizontal tabs)
+   -------------------------------------------------------------------------- */
+#browser {
+  flex-direction: column !important;
+}
+
+#navigator-toolbox {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  flex-direction: column !important;
+  border-right: none !important;
+  border-bottom: 1px solid var(--mc-line-strong) !important;
+}
+
+#titlebar {
+  flex-direction: row !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+#TabsToolbar {
+  flex-direction: row !important;
+  width: 100% !important;
+  height: auto !important;
+  border-right: none !important;
+  border-bottom: none !important;
+}
+
+#TabsToolbar-customization-target,
+#tabbrowser-tabs,
+#tabbrowser-arrowscrollbox,
+#tabbrowser-arrowscrollbox .scrollbox-clip,
+#tabbrowser-arrowscrollbox .scrollbox {
+  flex-direction: row !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+
+/* Sidebar-only furniture, hidden in the top strip. */
+.zen-current-workspace-indicator,
+#zen-sidebar-foot-buttons,
+#zen-media-controls-toolbar,
+#pinned-tabs-container,
+#vertical-pinned-tabs-splitter,
+#zen-essentials {
+  display: none !important;
+}
+
+/* Tabs in the top strip: compact rows with a hairline separator. */
+#tabbrowser-tabs {
+  margin: 0 4px !important;
+  min-height: 36px !important;
+}
+.tabbrowser-tab {
+  display: flex !important;
+  flex: 0 1 auto !important;
+  width: 220px !important;
+  max-width: 220px !important;
+  min-width: 60px !important;
+  height: 34px !important;
+}
+#zen-tabs-wrapper,
+#tabbrowser-arrowscrollbox,
+#tabbrowser-arrowscrollbox .scrollbox-clip {
+  min-height: 34px !important;
+}
+
+/* Centered omnibox, Chrome-style. */
+#urlbar-container {
+  max-width: 1100px !important;
+  margin-inline: auto !important;
+}
+
+/* New-tab button as a compact square at the end of the strip. */
+#tabs-newtab-button {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  height: 30px !important;
+  margin: 2px 4px !important;
+  border: 1px solid var(--mc-line) !important;
+  color: var(--mc-stone) !important;
+}
+#tabs-newtab-button:hover {
+  color: var(--mc-bronze) !important;
+  border-color: var(--mc-bronze) !important;
 }
 
 /* --------------------------------------------------------------------------
