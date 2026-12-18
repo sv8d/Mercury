@@ -356,13 +356,14 @@ toolbarseparator {
   }
   .tabbrowser-tab {
     height: 34px !important;
-    max-width: 220px !important;
-    min-width: 100px !important;
-    /* Fixed-width tabs like the reference (Zen sets flex-grow:100). */
-    flex: 0 0 210px !important;
-    width: 210px !important;
-    /* Uniform gap between pill tabs (base margin is 4px per side). */
-    margin-inline: 4px !important;
+    max-width: 230px !important;
+    min-width: 120px !important;
+    /* Fit-content tabs like the reference: the pill hugs its label, so
+       borderless inactive tabs leave no trailing empty gap. */
+    flex: 0 0 auto !important;
+    width: auto !important;
+    /* Uniform gap between pill tabs. */
+    margin-inline: 3px !important;
     margin-block: 0 !important;
   }
   /* Pill tabs like the reference: rounded rectangles separated by a
@@ -391,7 +392,8 @@ toolbarseparator {
     position: relative !important;
   }
   #nav-bar toolbarbutton:hover,
-  #TabsToolbar toolbarbutton:hover {
+  #TabsToolbar toolbarbutton:hover,
+  #nav-bar toolbaritem:hover {
     background: transparent !important;
   }
   #nav-bar toolbarbutton:not(:disabled):hover::before,
@@ -400,12 +402,12 @@ toolbarseparator {
     position: absolute !important;
     top: 50% !important;
     left: 50% !important;
-    width: 28px !important;
-    height: 28px !important;
+    width: 30px !important;
+    height: 30px !important;
     transform: translate(-50%, -50%) !important;
     background: var(--mc-raised) !important;
     border: 1px solid var(--mc-line-strong) !important;
-    border-radius: 6px !important;
+    border-radius: 9px !important;
     pointer-events: none !important;
   }
   #nav-bar toolbarbutton:not(:disabled):active::before,
