@@ -87,19 +87,26 @@ non-draggable. Probes: `validation/history-prototype/firefox/geometry-probe.js`,
 socket probes).
 
 Measured geometry (1280x928 window, horizontal prefs): toolbox/titlebar/
-TabsToolbar span x=0..1280; `#tabbrowser-tabs` spans x=40..1279 at the
+TabsToolbar span x=0..1280; `#tabbrowser-tabs` spans x=0..1279 at the
 top row (y=1..45); `zen-workspace` flows inline at the start of that row
-(x=40, w=221) and the first tab sits at x=55 (y=9, 136x34); nav-bar
-row y=47..85 with the omnibox (x=234, w=867).
+(x=0, w=295) and the first tab sits at x=15 (y=9, 210x34, fixed width,
+single-line label); nav-bar row y=47..85 with the omnibox (x=234, w=867).
 
 Note (2026-12-18): the tabs initially rendered centered in the strip.
 Cause: `#tabbrowser-arrowscrollbox` keeps `orient="vertical"` (column)
 in horizontal mode, and the theme's `align-items: center` on it centered
 its child `zen-workspace` horizontally. Fix in `userChrome.css`:
 `#tabbrowser-arrowscrollbox { align-items: flex-start; justify-content:
-flex-start; }` (measured tab x went 564 -> 55). Probes:
+flex-start; }` (measured tab x went 564 -> 55). Follow-up polish in the
+same block: `.zen-tab-sublabel` hidden (single-line labels; it rendered
+as a clipped second line under the tab title), `.titlebar-spacer` hidden
+(the 40px pre/post-tabs spacer band at the left edge), and tabs set to a
+fixed 210px (`flex: 0 0 210px`, overriding Zen's flex-grow:100) so they
+match the reference width and no longer collapse to min-width inside the
+scrollbox. Probes:
 `validation/history-prototype/firefox/center-probe.js`,
-`arrowbox-rules-probe.js`; capture `ui-prototype/capture-v53-left.png`.
+`arrowbox-rules-probe.js`, `tab-probe.js`; captures
+`ui-prototype/capture-v53-left.png`, `capture-v54-tabs.png`.
 
 Vertical mode (`zen.tabs.vertical=true`, default) was re-checked with
 `run-vertical-eval.ps1`: the sidebar layout is intact (toolbox 186px

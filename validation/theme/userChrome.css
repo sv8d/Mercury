@@ -358,6 +358,18 @@ toolbarseparator {
     height: 34px !important;
     max-width: 220px !important;
     min-width: 100px !important;
+    /* Fixed-width tabs like the reference (Zen sets flex-grow:100). */
+    flex: 0 0 210px !important;
+    width: 210px !important;
+  }
+  /* Single-line tab labels: drop Zen's pinned-url subtitle line. */
+  .zen-tab-sublabel {
+    display: none !important;
+  }
+  /* Titlebar spacers (hidden by Zen in vertical mode) show in horizontal
+     mode otherwise: a 40px dead band at the left edge. */
+  .titlebar-spacer {
+    display: none !important;
   }
   /* Hairline between the tab strip and the toolbar row. */
   #titlebar {
