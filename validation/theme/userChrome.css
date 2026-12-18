@@ -291,36 +291,8 @@ toolbarseparator {
   opacity: 1 !important;
 }
 
+/* Hairline between the tab strip and the toolbar row. */
 @media not -moz-pref("zen.tabs.vertical") {
-  /* Lay the workspace tab sections out inline in the top strip. */
-  zen-workspace,
-  .zen-workspace-tabs-section,
-  .workspace-arrowscrollbox,
-  #tabbrowser-arrowscrollbox,
-  #zen-tabs-wrapper,
-  #tabbrowser-tabs {
-    flex-direction: row !important;
-    align-items: center !important;
-  }
-  zen-workspace {
-    height: 44px !important;
-    contain: none !important;
-  }
-  .zen-current-workspace-indicator {
-    display: none !important;
-  }
-  .tabbrowser-tab {
-    height: 34px !important;
-    max-width: 220px !important;
-    min-width: 100px !important;
-  }
-}
-
-@media not -moz-pref("zen.tabs.vertical") {
-  #vertical-tabs-newtab-button {
-    display: none !important;
-  }
-  /* Hairline between the tab strip and the toolbar row. */
   #titlebar {
     border-bottom: 1px solid var(--mc-line) !important;
   }
