@@ -205,14 +205,17 @@ The layout is now handled in the engine source, gated on
   wrapped in `@media -moz-pref("zen.tabs.vertical")`. With the pref off,
   Firefox's native horizontal tab strip layout applies.
 - `zen/tabs/zen-tabs.css`: the "Very Special Occasions" collapsed-sidebar
-  fixes are wrapped in the same media query, and a MERCURY horizontal-layout
-  block at the end of the file restores a Chrome/Helium-like top strip
-  (`#browser` column, workspace sections flattened to a row, sidebar
-  furniture hidden, compact tab widths).
+  fixes are wrapped in the same media query. The remaining horizontal-layout
+  rules (browser column stacking, workspace section flattening, sidebar
+  furniture hiding) are prototyped in
+  `validation/theme/userChrome.css`; moving them into a dedicated engine
+  stylesheet is the next milestone.
 - `zen/common/modules/ZenVerticalTabsManager.mjs`: `isSidebarExpanded` no
-  longer forced true when tabs are horizontal, and single-toolbar mode
-  requires its own pref instead of activating automatically in horizontal
-  mode.
+  longer forced true when tabs are horizontal, single-toolbar mode requires
+  its own pref, and the workspace containers
+  (`.workspace-arrowscrollbox`, `.zen-workspace-tabs-section`) get their XUL
+  `orient` attribute aligned with the tab strip (they are created
+  vertical, which CSS cannot override).
 - Profile prefs for horizontal: `zen.tabs.vertical=false`,
   `zen.view.use-single-toolbar=false` (see `run-mercury-test.ps1`).
 - `validation/theme/userChrome.css` is purely aesthetic now; it does not
