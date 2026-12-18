@@ -273,14 +273,6 @@ toolbarseparator {
   display: none !important;
 }
 
-/* Horizontal tab layout: the browser hbox arranges the toolbox as a left
-   column; stack it on top instead when vertical tabs are off. */
-@media not -moz-pref("zen.tabs.vertical") {
-  #browser {
-    flex-direction: column !important;
-  }
-}
-
 /* Zen's animated generic background (accent gradient) shows through
    transparent chrome; keep MERCURY paper instead. */
 #zen-browser-background,
@@ -291,7 +283,40 @@ toolbarseparator {
   opacity: 1 !important;
 }
 
+/* Horizontal tab layout: the browser hbox arranges the toolbox as a left
+   column; stack it on top instead when vertical tabs are off. */
 @media not -moz-pref("zen.tabs.vertical") {
+  #browser {
+    flex-direction: column !important;
+  }
+}
+
+@media not -moz-pref("zen.tabs.vertical") {
+  /* No sidebar in horizontal mode: un-clamp the toolbox (source rule
+     clamps it to the collapsed-sidebar max-width) and let the top-row
+     containers span the window. */
+  #navigator-toolbox {
+    max-width: none !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  #titlebar,
+  #TabsToolbar {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+  /* Remove the unclickable workspace/sidebar chrome. */
+  #zen-sidebar-top-buttons,
+  #zen-sidebar-foot-buttons,
+  .zen-current-workspace-indicator,
+  #zen-workspaces-button,
+  #zen-create-new-button {
+    display: none !important;
+  }
+  #vertical-tabs-newtab-button {
+    display: none !important;
+  }
   /* Lay the workspace tab sections out inline in the top strip. */
   zen-workspace,
   .zen-workspace-tabs-section,
@@ -306,45 +331,34 @@ toolbarseparator {
     height: 44px !important;
     contain: none !important;
   }
-  .zen-current-workspace-indicator {
-    display: none !important;
+  zen-workspace,
+  .workspace-arrowscrollbox {
+    position: static !important;
+  }
+  /* Let the strip containers span the window, not the old sidebar width. */
+  zen-workspace,
+  .workspace-arrowscrollbox,
+  #zen-tabs-wrapper,
+  #tabbrowser-tabs,
+  .zen-workspace-tabs-section {
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
   }
   .tabbrowser-tab {
     height: 34px !important;
     max-width: 220px !important;
     min-width: 100px !important;
   }
-}
-
-@media not -moz-pref("zen.tabs.vertical") {
-  #vertical-tabs-newtab-button {
-    display: none !important;
-  }
   /* Hairline between the tab strip and the toolbar row. */
   #titlebar {
     border-bottom: 1px solid var(--mc-line) !important;
-  }
-}
-
-@media not -moz-pref("zen.tabs.vertical") {
-  /* Remove the unclickable workspace strip left over from the sidebar UI. */
-  #zen-sidebar-top-buttons,
-  #zen-sidebar-foot-buttons,
-  .zen-current-workspace-indicator,
-  #zen-workspaces-button,
-  #zen-create-new-button {
-    display: none !important;
-  }
-  #titlebar {
     min-height: 34px !important;
-    border-bottom: 1px solid var(--mc-line) !important;
   }
   #TabsToolbar {
     min-height: 34px !important;
   }
-}
-
-@media not -moz-pref("zen.tabs.vertical") {
   /* Tab strip containers inherit no paper; paint them like the rest. */
   #tabbrowser-tabs,
   .zen-workspace-tabs-section,
@@ -358,7 +372,6 @@ toolbarseparator {
     background-image: var(--mc-dither) !important;
     background-size: var(--mc-dither-size) !important;
   }
-  /* Breathing room above the tab. */
   .tabbrowser-tab {
     margin-top: 4px !important;
   }
@@ -370,21 +383,7 @@ toolbarseparator {
     height: 30px !important;
     z-index: 100 !important;
   }
-}
-
-@media not -moz-pref("zen.tabs.vertical") {
-  /* Let the strip containers span the window, not the old sidebar width. */
-  zen-workspace,
-  .workspace-arrowscrollbox,
-  #zen-tabs-wrapper,
-  #tabbrowser-tabs,
-  .zen-workspace-tabs-section {
-    width: auto !important;
-    max-width: none !important;
-    min-width: 0 !important;
-    flex: 1 1 auto !important;
-  }
-  /* Window drag: the strip background is draggable, its controls are not. */
+  /* Window drag: the top row backgrounds are draggable; controls are not. */
   #titlebar,
   #TabsToolbar,
   #tabbrowser-tabs,

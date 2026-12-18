@@ -1,6 +1,6 @@
 # Foundation Validation — Status
 
-Updated: 2026-12-18 (second pass)
+Updated: 2026-12-18 (third pass)
 Exit condition: we can build it, customize it, implement the defining feature,
 and demonstrate acceptable performance.
 
@@ -56,3 +56,38 @@ labels disappeared, including the tab context menu. Fix: copy
 `locales\en-US\browser\browser\*.ftl` into
 `engine\browser\locales\en-US\browser\` and rebuild. Diagnostics:
 `history-prototype/firefox/menu-debug.js` + `run-marionette-eval.ps1`.
+
+## Top-bar (Helium-style) horizontal mode (2026-12-18, continued)
+
+With `zen.tabs.vertical=false` (set by `run-mercury-test.ps1` /
+`capture-window.ps1`), the window uses a Chrome/Helium-style two-row top:
+row 1 = the tab strip (tabs + workspace container), window controls at
+top-right; row 2 = nav buttons + full-width omnibox.
+
+Source changes (engine tree, recorded in
+`validation/history-prototype/firefox/PATCH_PLAN.md`):
+
+- `zen/common/modules/ZenVerticalTabsManager.mjs`: `isSidebarExpanded`
+  is no longer forced true when tabs are horizontal (it was clamping the
+  toolbox to the collapsed-sidebar max-width, which kept the whole top
+  row trapped in the old sidebar width).
+- `zen/common/modules/ZenVerticalTabsManager.mjs` + `zen/spaces/ZenSpace.mjs`:
+  the workspace XUL containers (`.workspace-arrowscrollbox`,
+  `.zen-workspace-tabs-section`) are created/updated with the tab-strip
+  orientation (they are created vertical, which CSS cannot override).
+
+Theme (`validation/theme/userChrome.css`): the horizontal-mode rules are
+consolidated into one `@media not -moz-pref("zen.tabs.vertical")` block;
+it un-clamps the toolbox, lets `#navigator-toolbox`/`#titlebar`/
+`#TabsToolbar` span the window, hides the leftover sidebar chrome,
+lays the workspace containers inline (position static), and marks the
+top-row backgrounds as window-drag regions while keeping the controls
+non-draggable. Probes: `validation/history-prototype/firefox/geometry-probe.js`,
+`dump-tree-probe.js`, `width-rules-probe.js` (chrome-context Marionette
+socket probes).
+
+Measured geometry (1280x928 window, horizontal prefs): toolbox/titlebar/
+TabsToolbar span x=0..1280; `#tabbrowser-tabs` spans x=40..1279 at the
+top row (y=1..45); `zen-workspace` flows inline in that row (x=549,
+w=221) instead of being absolutely positioned over the strip; nav-bar
+row y=47..85 with the omnibox (x=234, w=867).

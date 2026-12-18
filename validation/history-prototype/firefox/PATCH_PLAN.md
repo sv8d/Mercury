@@ -221,6 +221,14 @@ The layout is now handled in the engine source, gated on
 - `validation/theme/userChrome.css` is purely aesthetic now; it does not
   restructure the window.
 
+## Horizontal top-bar (2026-12-18, continued)
+
+The workspace containers are also created with the tab-strip orientation
+(they are XUL boxes whose layout follows their orient attribute, so CSS
+cannot flip them). zen/spaces/ZenSpace.mjs now derives the orient of the
+workspace arrowscrollbox and its tab-section vboxes from the
+zen.tabs.vertical pref at markup time.
+
 ## Per-tab UI (added 2026-12-18)
 
 - Tab context menu gains "Pause History for This Tab" / "Pause History for
