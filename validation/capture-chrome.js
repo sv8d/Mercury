@@ -56,6 +56,12 @@ socket.on('error', (error) => {
 
 async function run() {
   await send('WebDriver:NewSession', { capabilities: {} });
+  const targetUrl = process.argv[4];
+  if (targetUrl) {
+    await send('Marionette:SetContext', { value: 'content' });
+    await send('WebDriver:Navigate', { url: targetUrl }).catch(() => {});
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+  }
   await send('Marionette:SetContext', { value: 'chrome' });
   // Give the window a moment to settle after session start.
   await new Promise((resolve) => setTimeout(resolve, 1500));
