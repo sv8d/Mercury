@@ -371,6 +371,12 @@ toolbarseparator {
   .titlebar-spacer {
     display: none !important;
   }
+  /* The pinned-section separator row squeezes its close button into a
+     6px sliver at the corner, painting a stray chevron glyph. */
+  .pinned-tabs-container-separator,
+  .zen-workspace-close-unpinned-tabs-button {
+    display: none !important;
+  }
   /* Hairline between the tab strip and the toolbar row. */
   #titlebar {
     border-bottom: 1px solid var(--mc-line) !important;
