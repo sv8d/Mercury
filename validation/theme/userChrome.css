@@ -368,9 +368,6 @@ toolbarseparator {
   flex-direction: column !important;
   border-right: none !important;
   border-bottom: 1px solid var(--mc-line-strong) !important;
-  /* The tab strip is absolutely positioned inside the toolbox; reserve
-     space so the content area does not paint over it. */
-  padding-bottom: 40px !important;
 }
 
 #titlebar {
