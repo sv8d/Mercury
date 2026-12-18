@@ -59,11 +59,22 @@ async function run() {
   await send('Marionette:SetContext', { value: 'chrome' });
   const script = `
     return (async () => {
-      const label = document.querySelector(".tabbrowser-tab .tab-label");
-      label.style.setProperty("background", "red", "important");
-      label.style.setProperty("color", "black", "important");
-      await new Promise(r => setTimeout(r, 300));
-      return "label painted red";
+      const container = document.querySelector(".titlebar-buttonbox-container");
+      const box = document.querySelector(".titlebar-buttonbox");
+      const buttons = [...document.querySelectorAll(".titlebar-button")];
+      const style = document.createElement("style");
+      style.textContent = \`
+        .titlebar-buttonbox-container { position: fixed !important; top: 0 !important; right: 0 !important;
+          height: 34px !important; min-height: 34px !important; z-index: 2147483647 !important;
+          display: flex !important; align-items: center !important; }
+        .titlebar-buttonbox { height: 34px !important; min-height: 34px !important; display: flex !important; }
+        .titlebar-button { height: 34px !important; min-height: 34px !important; width: 46px !important;
+          min-width: 46px !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+      \`;
+      document.documentElement.appendChild(style);
+      await new Promise(r => setTimeout(r, 400));
+      const r = container.getBoundingClientRect();
+      return JSON.stringify({ container: Math.round(r.x) + "," + Math.round(r.y) + " " + Math.round(r.width) + "x" + Math.round(r.height), buttonCount: buttons.length, btn: buttons.length ? (b => Math.round(b.x) + "," + Math.round(b.y) + " " + Math.round(b.width) + "x" + Math.round(b.height))(buttons[0].getBoundingClientRect()) : null });
     })();
   `;
   const result = await send('WebDriver:ExecuteScript', { script, args: [] });

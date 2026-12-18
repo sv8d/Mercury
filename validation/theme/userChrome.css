@@ -378,6 +378,35 @@ toolbarseparator {
   width: 100% !important;
   height: auto !important;
   min-height: 36px !important;
+  position: relative !important;
+}
+
+/* Window controls belong in the top-right corner. */
+.titlebar-buttonbox-container {
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  height: 34px !important;
+  z-index: 10 !important;
+}
+.titlebar-buttonbox-container,
+.titlebar-buttonbox,
+.titlebar-button {
+  height: 34px !important;
+  min-height: 34px !important;
+}
+.titlebar-button .toolbarbutton-icon,
+.titlebar-button image {
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+}
+
+/* Keep back/forward/reload clear of the window controls. */
+#zen-sidebar-top-buttons-customization-target {
+  padding-right: 145px !important;
 }
 
 #TabsToolbar {
@@ -440,6 +469,16 @@ zen-workspace {
 /* Hide the new-tab periphery row in the top strip (Ctrl+T still works). */
 #tabbrowser-arrowscrollbox-periphery {
   display: none !important;
+}
+
+/* The tab section is a grid (rows stack tabs vertically); force a row. */
+.zen-workspace-tabs-section {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  overflow: visible !important;
 }
 
 /* Centered omnibox, Chrome-style. */
