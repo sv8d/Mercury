@@ -361,20 +361,20 @@ toolbarseparator {
     /* Fixed-width tabs like the reference (Zen sets flex-grow:100). */
     flex: 0 0 210px !important;
     width: 210px !important;
-    /* Tighten the inter-tab gap (base margin is 4px per side). */
-    margin-inline: 2px !important;
-    margin-bottom: 0 !important;
+    /* Uniform gap between pill tabs (base margin is 4px per side). */
+    margin-inline: 4px !important;
+    margin-block: 0 !important;
   }
-  /* Tab highlights: inactive tabs get a hairline box so they read as tabs
-     (not floating text next to a gap); the selected tab is raised, with a
-     bronze start edge and no bottom border so it sits flush on the strip
-     hairline below. */
+  /* Pill tabs like the reference: rounded rectangles separated by a
+     uniform gap. Inactive tabs are borderless (icon + label only); hover
+     and the selected tab get the pill fill. */
   .tabbrowser-tab .tab-background {
-    border-color: var(--mc-line-strong) !important;
+    border-radius: 8px !important;
+    border-color: transparent !important;
   }
   .tabbrowser-tab:hover .tab-background {
     background: var(--mc-raised) !important;
-    border-color: var(--mc-line-strong) !important;
+    border-color: var(--mc-line) !important;
   }
   .tabbrowser-tab[selected] .tab-background,
   .tabbrowser-tab[visuallyselected] .tab-background,
@@ -382,7 +382,6 @@ toolbarseparator {
     background: var(--mc-raised) !important;
     border: 1px solid var(--mc-line-strong) !important;
     border-left: 2px solid var(--mc-bronze) !important;
-    border-bottom-color: transparent !important;
   }
   /* Button highlights: a small rounded square centered on the icon,
      instead of a full-button slab. Applies to the nav buttons, the
@@ -453,8 +452,9 @@ toolbarseparator {
     background-image: var(--mc-dither) !important;
     background-size: var(--mc-dither-size) !important;
   }
-  .tabbrowser-tab {
-    margin-top: 4px !important;
+  /* Tabs are vertically centered in the strip (pill look, not flush). */
+  #TabsToolbar .toolbar-items {
+    align-items: center !important;
   }
   /* Window controls on the tab row, like the reference. */
   .titlebar-buttonbox-container {

@@ -104,11 +104,10 @@ as a clipped second line under the tab title), `.titlebar-spacer` hidden
 `.pinned-tabs-container-separator` hidden (its close button was squeezed
 into a 6px sliver painting a stray chevron glyph at the corner; nav-bar
 buttons verified unclipped and non-overlapping in both profiles -- back
-0-29, forward 29-59, reload 59-89), inactive tabs given hairline boxes
-(they were fully transparent, reading as floating text with a gap after
-the selected tab), the selected tab's bottom border removed so it sits
-flush on the strip hairline, the inter-tab gap tightened from 8px to
-4px, inactive tab borders darkened to line-strong, toolbar-button
+0-29, forward 29-59, reload 59-89), tabs restyled as Helium-style pills
+(rounded rectangles with a uniform 8px gap; inactive tabs borderless,
+hover gets a subtle pill, the selected tab is a raised pill with a
+bronze start edge, vertically centered rather than flush), toolbar-button
 hovers replaced with 28px rounded squares centered on the icon (they
 were full-button slabs painting beside the glyph), the new-tab button
 pulled tight to the last tab, and tabs set to a
@@ -120,7 +119,8 @@ scrollbox. Probes:
 `corner-probe.js`, `hover-probe.js`, `plus-probe.js`; captures
 `ui-prototype/capture-v53-left.png`, `capture-v54-tabs.png`,
 `capture-v55-nav.png`, `capture-v56-corner.png`,
-`capture-v57-highlights.png`, `capture-v58-roundhover.png`.
+`capture-v57-highlights.png`, `capture-v58-roundhover.png`,
+`capture-v59-pilltabs.png`.
 
 Vertical mode (`zen.tabs.vertical=true`, default) was re-checked with
 `run-vertical-eval.ps1`: the sidebar layout is intact (toolbox 186px
