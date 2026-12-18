@@ -343,3 +343,31 @@ toolbarseparator {
     min-height: 34px !important;
   }
 }
+
+@media not -moz-pref("zen.tabs.vertical") {
+  /* Tab strip containers inherit no paper; paint them like the rest. */
+  #tabbrowser-tabs,
+  .zen-workspace-tabs-section,
+  zen-workspace,
+  #zen-tabs-wrapper {
+    background: transparent !important;
+  }
+  #TabsToolbar,
+  #titlebar {
+    background-color: var(--mc-ivory) !important;
+    background-image: var(--mc-dither) !important;
+    background-size: var(--mc-dither-size) !important;
+  }
+  /* Breathing room above the tab. */
+  .tabbrowser-tab {
+    margin-top: 4px !important;
+  }
+  /* Window controls on the tab row, like the reference. */
+  .titlebar-buttonbox-container {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    height: 30px !important;
+    z-index: 100 !important;
+  }
+}
