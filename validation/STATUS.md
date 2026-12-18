@@ -106,7 +106,9 @@ as a clipped second line under the tab title), `.titlebar-spacer` hidden
 `.pinned-tabs-container-separator` hidden (its close button was squeezed
 into a 6px sliver painting a stray chevron glyph at the corner; nav-bar
 buttons verified unclipped and non-overlapping in both profiles -- back
-0-29, forward 29-59, reload 59-89), tabs restyled as Helium-style pills
+0-29, forward 29-59, reload 59-89; later re-measured at 1920 wide after the
+Helium spacing pass: back 6-36, forward 36-66, reload 66-96 with the nav
+target inset 6px), tabs restyled as Helium-style pills
 (fixed 240px rounded rectangles touching with no gap -- first pill inset
 6px by section padding; inactive tabs are borderless (text only, like
 Helium), the selected tab a raised pill (no hairline/bronze edge), a short
@@ -118,7 +120,7 @@ are 36px wide, the address field is a rounded filled pill starting
 just after a 10px spring past the reload button, with no divider after
 the identity icon, like the reference;
 vertically centered in a compact 36px row),
-toolbar-button hovers replaced with 30px rounded squares (9px radius)
+toolbar-button hovers replaced with 26px rounded squares (8px radius)
 centered on the icon (they
 were full-button slabs painting beside the glyph), the new-tab button
 pulled tight to the last tab, and tabs set to a
@@ -136,7 +138,9 @@ fixed 240px width (`flex: 0 0 240px`, overriding Zen's flex-grow:100). Probes:
 `capture-v67-helium2.png`, `capture-v68-helium3.png`,
 `capture-v69-clean.png`, `capture-v70-shorter.png`,
 `capture-v71-shorter2.png`, `capture-v72-noident.png`,
-`capture-v73-nodivider.png`, `capture-v74-cleanstrip.png`.
+`capture-v73-nodivider.png`, `capture-v74-cleanstrip.png`,
+`capture-v75-gaps.png` (+ `hover-back2-mercury.png`,
+`hover-reload2-mercury.png`).
 
 Vertical mode (`zen.tabs.vertical=true`, default) was re-checked with
 `run-vertical-eval.ps1`: the sidebar layout is intact (toolbox 186px

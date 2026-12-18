@@ -437,12 +437,12 @@ toolbarseparator {
     position: absolute !important;
     top: 50% !important;
     left: 50% !important;
-    width: 30px !important;
-    height: 30px !important;
+    width: 26px !important;
+    height: 26px !important;
     transform: translate(-50%, -50%) !important;
     background: var(--mc-raised) !important;
     border: 1px solid var(--mc-line-strong) !important;
-    border-radius: 9px !important;
+    border-radius: 8px !important;
     pointer-events: none !important;
   }
   #nav-bar toolbarbutton:not(:disabled):active::before,
@@ -454,12 +454,19 @@ toolbarseparator {
   #tabs-newtab-button {
     margin-inline: 3px !important;
   }
-  /* Wider nav buttons like the reference (36px hit areas). */
+  /* Nav buttons like the reference: ~30px hit areas inset from the
+     window edge, so the hover square keeps an even gap on all sides. */
+  #nav-bar-customization-target {
+    padding-inline-start: 6px !important;
+  }
   #back-button,
   #forward-button,
   #reload-button,
   #stop-button {
-    flex: 0 0 36px !important;
+    flex: 0 0 30px !important;
+  }
+  #PanelUI-menu-button {
+    margin-inline-end: 6px !important;
   }
   /* Pill address field like the reference: rounded, filled a step
      darker than the strip, borderless until focused, with just the
@@ -468,7 +475,10 @@ toolbarseparator {
     border-right: none !important;
   }
   #customizableui-special-spring1 {
-    flex: 0 0 10px !important;
+    flex: 0 0 6px !important;
+  }
+  #customizableui-special-spring2 {
+    flex: 0 0 8px !important;
   }
   .urlbar-background {
     border-radius: 14px !important;
