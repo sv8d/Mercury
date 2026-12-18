@@ -54,11 +54,24 @@ socket.on('error', (error) => {
 
 const script = `
   return (async () => {
-    const label = document.querySelector(".tabbrowser-tab .tab-label");
-    label.style.setProperty("background", "red", "important");
-    label.style.setProperty("color", "black", "important");
-    await new Promise(r => setTimeout(r, 300));
-    return "label painted red";
+    const info = (sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return "missing";
+      const r = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return { rect: Math.round(r.x) + "," + Math.round(r.y) + " " + Math.round(r.width) + "x" + Math.round(r.height),
+               display: cs.display, flexDirection: cs.flexDirection, position: cs.position,
+               width: cs.width, minWidth: cs.minWidth, maxWidth: cs.maxWidth, order: cs.order };
+    };
+    return JSON.stringify({
+      browser: info("#browser"),
+      toolbox: info("#navigator-toolbox"),
+      titlebar: info("#titlebar"),
+      tabsToolbar: info("#TabsToolbar"),
+      navBar: info("#nav-bar"),
+      tabbox: info("#tabbrowser-tabbox"),
+      rootAttrs: [...document.documentElement.attributes].map(a => a.name).filter(n => n.startsWith("zen-"))
+    }, null, 1);
   })();
 `;
 

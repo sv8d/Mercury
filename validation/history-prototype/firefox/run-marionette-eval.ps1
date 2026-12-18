@@ -34,6 +34,7 @@ Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
 ) -Encoding ASCII
 
 $env:MOZ_REMOTE_ALLOW_SYSTEM_ACCESS = "1"
+$beforeIds = @(Get-Process zen -ErrorAction SilentlyContinue | ForEach-Object { $_.Id })
 $proc = Start-Process -FilePath $ZenBin -ArgumentList @("-profile", "`"$ProfileDir`"", "-no-remote", "-marionette") -PassThru -WindowStyle Hidden
 
 $connected = $false
@@ -43,7 +44,9 @@ for ($i = 0; $i -lt 60; $i++) {
 }
 if (-not $connected) {
   Write-Error "Marionette not reachable"
-  Get-Process zen -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Get-Process zen -ErrorAction SilentlyContinue |
+    Where-Object { $beforeIds -notcontains $_.Id } |
+    Stop-Process -Force -ErrorAction SilentlyContinue
   exit 1
 }
 
@@ -51,5 +54,8 @@ $node = "C:\Program Files\nodejs\node.exe"
 if (-not (Test-Path $node)) { $node = "node" }
 & $node $scriptPath $MarionettePort
 $exit = $LASTEXITCODE
-Get-Process zen -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+# Stop only the processes started by this run, not the user's browser.
+Get-Process zen -ErrorAction SilentlyContinue |
+  Where-Object { $beforeIds -notcontains $_.Id } |
+  Stop-Process -Force -ErrorAction SilentlyContinue
 exit $exit
