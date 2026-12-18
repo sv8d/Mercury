@@ -91,3 +91,10 @@ TabsToolbar span x=0..1280; `#tabbrowser-tabs` spans x=40..1279 at the
 top row (y=1..45); `zen-workspace` flows inline in that row (x=549,
 w=221) instead of being absolutely positioned over the strip; nav-bar
 row y=47..85 with the omnibox (x=234, w=867).
+
+Vertical mode (`zen.tabs.vertical=true`, default) was re-checked with
+`run-vertical-eval.ps1`: the sidebar layout is intact (toolbox 186px
+wide column, workspace arrowscrollbox in that column, nav-bar beside
+it), and the workspace `orient` now matches the tab-strip axis in both
+modes. The history-gate suite (which runs in vertical mode) still
+reports ALL_PASS.
