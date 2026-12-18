@@ -356,14 +356,13 @@ toolbarseparator {
   }
   .tabbrowser-tab {
     height: 34px !important;
-    max-width: 230px !important;
-    min-width: 120px !important;
-    /* Fit-content tabs like the reference: the pill hugs its label, so
-       borderless inactive tabs leave no trailing empty gap. */
-    flex: 0 0 auto !important;
-    width: auto !important;
-    /* Uniform gap between pill tabs. */
-    margin-inline: 3px !important;
+    max-width: 220px !important;
+    min-width: 100px !important;
+    /* Fixed-width pill tabs (Zen sets flex-grow:100). */
+    flex: 0 0 210px !important;
+    width: 210px !important;
+    /* Tight uniform gap between pills. */
+    margin-inline: 1px !important;
     margin-block: 0 !important;
   }
   /* Pill tabs like the reference: rounded rectangles separated by a
