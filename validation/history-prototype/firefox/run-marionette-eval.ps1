@@ -16,10 +16,6 @@ New-Item -ItemType Directory -Force $chromeDir | Out-Null
 Copy-Item (Join-Path $repo "validation\theme\userChrome.css") (Join-Path $chromeDir "userChrome.css") -Force
 Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
   'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);',
-  'user_pref("zen.tabs.vertical", false);',
-  'user_pref("sidebar.verticalTabs", false);',
-  'user_pref("zen.view.sidebar-expanded", true);',
-  'user_pref("zen.view.use-single-toolbar", false);',
   'user_pref("layout.css.prefers-color-scheme.content-override", 1);',
   'user_pref("browser.theme.content-theme", 1);',
   'user_pref("browser.theme.toolbar-theme", 1);',

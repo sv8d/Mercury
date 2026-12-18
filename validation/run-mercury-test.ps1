@@ -17,10 +17,6 @@ New-Item -ItemType Directory -Force $ProfileDir | Out-Null
 # user.js: theme support + history-pause prefs + clean first run.
 Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
   'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);',
-  'user_pref("zen.tabs.vertical", false);',
-  'user_pref("sidebar.verticalTabs", false);',
-  'user_pref("zen.view.sidebar-expanded", true);',
-  'user_pref("zen.view.use-single-toolbar", false);',
   'user_pref("mercury.history.tab_paused", false);',
   'user_pref("mercury.history.paused_sites", "");',
   'user_pref("mercury.history.pause_all", false);',

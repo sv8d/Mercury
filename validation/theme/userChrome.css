@@ -3,6 +3,9 @@
    Monochrome classical: ivory paper, ink, stone, bronze accent.
    Greek-inspired: square geometry, hairlines, serif display, mono technical,
    faint dither texture.
+
+   Layout: Zen's original sidebar (vertical tabs). This file only styles;
+   it does not restructure the window.
    ========================================================================== */
 
 :root {
@@ -26,9 +29,8 @@
   --mc-dither-size: 3px 3px;
 }
 
-/* Variable overrides that reach into tab / urlbar shadow DOM.
-   `:root:root` outranks Zen's own `:root` declarations even when both are
-   !important. */
+/* Variable overrides for tab internals (shadow DOM). `:root:root` outranks
+   Zen's own `:root` declarations even when both are !important. */
 :root:root {
   --tab-background-color: transparent !important;
   --tab-background-color-hover: var(--mc-raised) !important;
@@ -48,27 +50,6 @@
   --panel-color: var(--mc-ink) !important;
   --panel-border-color: var(--mc-line-strong) !important;
   --panel-separator-color: var(--mc-line) !important;
-}
-
-moz-urlbar#urlbar {
-  --zen-urlbar-background: var(--mc-field) !important;
-  --zen-urlbar-border: 1px solid var(--mc-line-strong) !important;
-  --toolbar-field-background-color: var(--mc-field) !important;
-  --toolbar-field-border-color: var(--mc-line-strong) !important;
-  --toolbar-field-focus-border-color: var(--mc-bronze) !important;
-  --toolbar-field-color: var(--mc-ink) !important;
-}
-moz-urlbar#urlbar[focused] {
-  --zen-urlbar-border: 1px solid var(--mc-bronze) !important;
-}
-
-/* Set tab variables on the tab elements themselves: a declaration on the
-   element always beats an inherited value from :root. */
-.tabbrowser-tab,
-#tabbrowser-tabs {
-  --tab-background-color: transparent !important;
-  --tab-background-color-hover: var(--mc-raised) !important;
-  --tab-background-color-selected: var(--mc-raised) !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -100,11 +81,9 @@ moz-urlbar#urlbar[focused] {
   border-bottom: 1px solid var(--mc-line-strong) !important;
 }
 
-/* The vertical tab strip is the sidebar: a single hairline on its right.
-   In horizontal (Chrome-style) layout the tab strip is on top instead. */
+/* The vertical tab strip is the sidebar: a single hairline on its right. */
 #TabsToolbar {
-  border-right: none !important;
-  border-bottom: 1px solid var(--mc-line-strong) !important;
+  border-right: 1px solid var(--mc-line-strong) !important;
 }
 
 /* Ink text everywhere in chrome (icons excluded). */
@@ -118,11 +97,11 @@ moz-urlbar#urlbar[focused] {
 }
 
 /* --------------------------------------------------------------------------
-   Tabs
+   Tabs (vertical list)
    -------------------------------------------------------------------------- */
 .tabbrowser-tab {
   color: var(--mc-ink-soft) !important;
-  margin: 1px 2px !important;
+  margin: 1px 4px !important;
 }
 .tabbrowser-tab .tab-background {
   background: transparent !important;
@@ -138,42 +117,14 @@ moz-urlbar#urlbar[focused] {
 .tabbrowser-tab[multiselected] .tab-background {
   background: var(--mc-raised) !important;
   border: 1px solid var(--mc-line) !important;
-  border-top: 2px solid var(--mc-bronze) !important;
+  border-left: 2px solid var(--mc-bronze) !important;
   box-shadow: none !important;
 }
 .tab-label {
   font-family: var(--mc-sans) !important;
   font-size: 12px !important;
-  letter-spacing: normal !important;
+  letter-spacing: 0.02em !important;
   color: var(--mc-ink) !important;
-  opacity: 1 !important;
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  width: auto !important;
-  max-width: none !important;
-}
-.tab-content {
-  width: 100% !important;
-}
-
-/* Horizontal strip: Zen's vertical-tab label fade mask is sized for the
-   sidebar and clips labels down to one glyph. Disable it. */
-.tab-label-container,
-.tab-label {
-  mask-image: none !important;
-  overflow: visible !important;
-}
-
-/* The label fade-in animation can leave the label at opacity 0 in
-   offscreen/hidden windows; force it visible. */
-.tab-label[fadein] {
-  animation: none !important;
-  opacity: 1 !important;
-}
-
-/* Zen's sublabel can overlay/obscure the main tab label. */
-.zen-tab-sublabel {
-  display: none !important;
 }
 .tab-icon-image {
   filter: grayscale(1) contrast(0.9) !important;
@@ -186,17 +137,6 @@ moz-urlbar#urlbar[focused] {
   letter-spacing: 0.14em !important;
   color: var(--mc-stone) !important;
   text-transform: lowercase !important;
-}
-
-/* Keep the tab strip in its sans face (the workspace wrappers must not
-   leak serif into the tabs). */
-.tabbrowser-tab,
-.tab-label,
-#tabs-newtab-button,
-#vertical-tabs-newtab-button {
-  font-family: var(--mc-sans) !important;
-  font-variant-caps: normal !important;
-  text-transform: none !important;
 }
 
 /* New-tab and footer buttons in the strip. */
@@ -224,7 +164,6 @@ moz-urlbar#urlbar[focused] {
 toolbarbutton,
 .toolbarbutton-1 {
   color: var(--mc-ink-soft) !important;
-  border-radius: 0 !important;
 }
 toolbarbutton:hover,
 .toolbarbutton-1:hover {
@@ -236,22 +175,9 @@ toolbarbutton .toolbarbutton-icon,
 toolbarbutton image {
   filter: grayscale(1) !important;
 }
-toolbarbutton:hover .toolbarbutton-icon,
-.toolbarbutton-1:hover .toolbarbutton-icon,
-toolbarbutton:hover image {
-  filter: grayscale(1) sepia(0.4) !important;
-}
 toolbarbutton .toolbarbutton-icon,
 .toolbarbutton-1 .toolbarbutton-icon {
   fill: currentColor !important;
-}
-
-/* Back / forward / reload: hairline separators, like a ruled ledger. */
-#nav-bar toolbarbutton {
-  border-right: 1px solid var(--mc-line) !important;
-}
-#nav-bar toolbarbutton:last-of-type {
-  border-right: none !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -268,30 +194,30 @@ toolbarbutton .toolbarbutton-icon,
 #urlbar[open] .urlbar-background {
   border-color: var(--mc-bronze) !important;
   outline: 1px solid var(--mc-bronze) !important;
-  background: var(--mc-field) !important;
 }
 #urlbar:hover .urlbar-background {
   background: var(--mc-field) !important;
 }
-#urlbar:is(#urlbar),
-#urlbar:is(#urlbar) #urlbar-input:is(#urlbar-input),
-#urlbar:is(#urlbar) #urlbar-input-container:is(#urlbar-input-container) {
+moz-urlbar#urlbar {
+  font-family: var(--mc-mono) !important;
+}
+#urlbar-input {
   font-family: var(--mc-mono) !important;
   color: var(--mc-ink) !important;
   font-size: 12px !important;
 }
-#urlbar ::placeholder {
+#urlbar-input::placeholder {
   color: var(--mc-stone) !important;
   font-style: italic !important;
 }
 #identity-box {
   border-right: 1px solid var(--mc-line) !important;
 }
-#urlbar[open] > #urlbar-background {
-  border-color: var(--mc-bronze) !important;
-}
 
 /* URL bar results panel. */
+.urlbarView {
+  font-family: var(--mc-sans) !important;
+}
 .urlbarView-row {
   border-radius: 0 !important;
 }
@@ -302,9 +228,6 @@ toolbarbutton .toolbarbutton-icon,
 .urlbarView-row[selected] .urlbarView-title,
 .urlbarView-row:hover .urlbarView-title {
   color: var(--mc-bronze) !important;
-}
-.urlbarView {
-  font-family: var(--mc-sans) !important;
 }
 .urlbarView-url {
   font-family: var(--mc-mono) !important;
@@ -324,13 +247,6 @@ panel,
   background: var(--mc-ivory) !important;
   color: var(--mc-ink) !important;
   border: 1px solid var(--mc-line-strong) !important;
-  --panel-background: var(--mc-ivory) !important;
-  --panel-color: var(--mc-ink) !important;
-  --panel-border-color: var(--mc-line-strong) !important;
-  --panel-separator-color: var(--mc-line) !important;
-  --arrowpanel-background: var(--mc-ivory) !important;
-  --arrowpanel-color: var(--mc-ink) !important;
-  --arrowpanel-border-color: var(--mc-line-strong) !important;
 }
 menuitem,
 menu {
@@ -346,272 +262,10 @@ menu[_moz-menuactive="true"] {
 menuseparator {
   border-color: var(--mc-line) !important;
 }
-
-/* Panels (app menu, extensions) */
 .panel-header,
 .panel-footer,
 toolbarseparator {
   border-color: var(--mc-line) !important;
-}
-
-/* --------------------------------------------------------------------------
-   Chrome-style top layout (horizontal tabs)
-   -------------------------------------------------------------------------- */
-#browser {
-  flex-direction: column !important;
-}
-
-#navigator-toolbox {
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
-  flex-direction: column !important;
-  border-right: none !important;
-  border-bottom: 1px solid var(--mc-line-strong) !important;
-}
-
-#titlebar {
-  flex-direction: row !important;
-  width: 100% !important;
-  height: auto !important;
-  min-height: 36px !important;
-  position: relative !important;
-}
-
-/* Window controls belong in the top-right corner. */
-.titlebar-buttonbox-container {
-  position: absolute !important;
-  top: 0 !important;
-  right: 0 !important;
-  height: 34px !important;
-  z-index: 10 !important;
-}
-.titlebar-buttonbox-container,
-.titlebar-buttonbox,
-.titlebar-button {
-  height: 34px !important;
-  min-height: 34px !important;
-}
-.titlebar-button .toolbarbutton-icon,
-.titlebar-button image {
-  display: block !important;
-  width: 16px !important;
-  height: 16px !important;
-  min-width: 16px !important;
-  min-height: 16px !important;
-}
-
-/* The bundled window-control icon font does not paint in this build;
-   draw the glyphs with the UI font instead. */
-.titlebar-button {
-  font-family: var(--mc-sans) !important;
-  color: var(--mc-ink-soft) !important;
-}
-.titlebar-min {
-  content: "\2013" !important;
-}
-.titlebar-max {
-  content: "\25A1" !important;
-}
-.titlebar-restore {
-  content: "\2750" !important;
-}
-.titlebar-close {
-  content: "\00D7" !important;
-}
-.titlebar-min::before {
-  content: "\2013" !important;
-}
-.titlebar-max::before {
-  content: "\25A1" !important;
-}
-.titlebar-restore::before {
-  content: "\2750" !important;
-}
-.titlebar-close::before {
-  content: "\00D7" !important;
-}
-.titlebar-button::before {
-  font-family: var(--mc-sans) !important;
-  color: var(--mc-ink-soft) !important;
-  font-size: 14px !important;
-}
-
-/* Keep back/forward/reload clear of the window controls. */
-:root:root #zen-sidebar-top-buttons-customization-target {
-  position: fixed !important;
-  top: 40px !important;
-  left: 4px !important;
-  width: 140px !important;
-  height: 32px !important;
-  display: flex !important;
-  align-items: center !important;
-  z-index: 50 !important;
-}
-
-/* Row order: tabs (with window controls) first, then the toolbar. */
-#navigator-toolbox {
-  display: flex !important;
-  flex-direction: column !important;
-}
-#titlebar {
-  order: 1 !important;
-}
-#nav-bar {
-  order: 2 !important;
-}
-#PersonalToolbar {
-  order: 3 !important;
-}
-
-/* Nav buttons: row 2, left of the address bar (Chrome order). */
-#back-button,
-#forward-button,
-#reload-button {
-  position: fixed !important;
-  top: 200px !important;
-  z-index: 60 !important;
-}
-#back-button {
-  left: 4px !important;
-}
-#forward-button {
-  left: 40px !important;
-}
-#reload-button {
-  left: 76px !important;
-}
-
-/* Full-width address bar like Chrome. */
-#urlbar-container {
-  max-width: none !important;
-  margin-left: 120px !important;
-  margin-right: 8px !important;
-  flex: 1 1 auto !important;
-}
-
-/* Extra floating new-tab buttons. */
-#vertical-tabs-newtab-button,
-#tabs-newtab-button {
-  display: none !important;
-}
-
-/* Hide the workspace heading row in the strip. */
-.zen-current-workspace-indicator,
-.zen-current-workspace-indicator-name {
-  display: none !important;
-}
-
-/* Window controls: pin to the viewport corner. */
-.titlebar-buttonbox-container {
-  position: fixed !important;
-  top: 0 !important;
-  right: 0 !important;
-}
-
-/* Zen fades out the navbar wrapper in this layout; the window controls live
-   inside it. */
-#zen-appcontent-navbar-wrapper {
-  opacity: 1 !important;
-}
-
-/* New tab button after the tab list, without its sublabel. */
-#tabbrowser-arrowscrollbox-periphery {
-  order: 2 !important;
-}
-.zen-workspace-tabs-section {
-  order: 1 !important;
-}
-.zen-newtab-sublabel-anchor,
-#tabs-newtab-button .toolbarbutton-text {
-  display: none !important;
-}
-
-#TabsToolbar {
-  flex-direction: row !important;
-  width: 100% !important;
-  height: auto !important;
-  min-height: 36px !important;
-  border-right: none !important;
-  border-bottom: none !important;
-}
-
-#TabsToolbar-customization-target,
-#tabbrowser-tabs,
-#tabbrowser-arrowscrollbox,
-#tabbrowser-arrowscrollbox .scrollbox-clip,
-#tabbrowser-arrowscrollbox .scrollbox {
-  flex-direction: row !important;
-  height: auto !important;
-  min-height: 0 !important;
-}
-
-/* Sidebar-only furniture, hidden in the top strip. */
-.zen-current-workspace-indicator,
-#zen-sidebar-foot-buttons,
-#zen-media-controls-toolbar,
-#pinned-tabs-container,
-#vertical-pinned-tabs-splitter,
-#zen-essentials {
-  display: none !important;
-}
-
-/* Tabs in the top strip: compact rows with a hairline separator. */
-#tabbrowser-tabs {
-  margin: 0 4px !important;
-  min-height: 36px !important;
-}
-.tabbrowser-tab {
-  display: flex !important;
-  flex: 0 1 auto !important;
-  width: 220px !important;
-  max-width: 220px !important;
-  min-width: 60px !important;
-  height: 34px !important;
-}
-#zen-tabs-wrapper,
-#tabbrowser-arrowscrollbox,
-#tabbrowser-arrowscrollbox .scrollbox-clip {
-  min-height: 34px !important;
-}
-
-/* zen-workspace uses size containment with a tiny height, which clips the
-   whole tab strip in horizontal mode. */
-zen-workspace {
-  contain: none !important;
-  height: auto !important;
-  min-height: 34px !important;
-  position: relative !important;
-}
-
-/* New-tab button inline at the end of the tab row. */
-#tabbrowser-arrowscrollbox-periphery {
-  display: flex !important;
-  width: auto !important;
-  height: 34px !important;
-  flex: 0 0 auto !important;
-}
-
-/* The tab section is a grid (rows stack tabs vertically); force a row. */
-.zen-workspace-tabs-section {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  height: 36px !important;
-  min-height: 36px !important;
-  overflow: visible !important;
-}
-
-/* Omnibox spans the toolbar (Chrome-style), clear of the nav buttons. */
-#urlbar-container {
-  max-width: none !important;
-  margin-left: 120px !important;
-  margin-right: 8px !important;
-}
-
-/* The new-tab button is provided inline in the tab row; hide this duplicate. */
-#tabs-newtab-button {
-  display: none !important;
 }
 
 /* --------------------------------------------------------------------------
