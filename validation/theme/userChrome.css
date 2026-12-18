@@ -361,6 +361,28 @@ toolbarseparator {
     /* Fixed-width tabs like the reference (Zen sets flex-grow:100). */
     flex: 0 0 210px !important;
     width: 210px !important;
+    /* Tighten the inter-tab gap (base margin is 4px per side). */
+    margin-inline: 2px !important;
+    margin-bottom: 0 !important;
+  }
+  /* Tab highlights: inactive tabs get a hairline box so they read as tabs
+     (not floating text next to a gap); the selected tab is raised, with a
+     bronze start edge and no bottom border so it sits flush on the strip
+     hairline below. */
+  .tabbrowser-tab .tab-background {
+    border-color: var(--mc-line) !important;
+  }
+  .tabbrowser-tab:hover .tab-background {
+    background: var(--mc-raised) !important;
+    border-color: var(--mc-line-strong) !important;
+  }
+  .tabbrowser-tab[selected] .tab-background,
+  .tabbrowser-tab[visuallyselected] .tab-background,
+  .tabbrowser-tab[multiselected] .tab-background {
+    background: var(--mc-raised) !important;
+    border: 1px solid var(--mc-line-strong) !important;
+    border-left: 2px solid var(--mc-bronze) !important;
+    border-bottom-color: transparent !important;
   }
   /* Single-line tab labels: drop Zen's pinned-url subtitle line. */
   .zen-tab-sublabel {

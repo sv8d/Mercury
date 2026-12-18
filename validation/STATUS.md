@@ -89,7 +89,7 @@ socket probes).
 Measured geometry (1280x928 window, horizontal prefs): toolbox/titlebar/
 TabsToolbar span x=0..1280; `#tabbrowser-tabs` spans x=0..1279 at the
 top row (y=1..45); `zen-workspace` flows inline at the start of that row
-(x=0, w=284) and the first tab sits at x=4 (y=9, 210x34, fixed width,
+(x=0, w=284) and the first tab sits at x=2 (y=8, 210x34, fixed width,
 single-line label); nav-bar row y=47..85 with the omnibox (x=234, w=867).
 
 Note (2026-12-18): the tabs initially rendered centered in the strip.
@@ -104,7 +104,11 @@ as a clipped second line under the tab title), `.titlebar-spacer` hidden
 `.pinned-tabs-container-separator` hidden (its close button was squeezed
 into a 6px sliver painting a stray chevron glyph at the corner; nav-bar
 buttons verified unclipped and non-overlapping in both profiles -- back
-0-29, forward 29-59, reload 59-89), and tabs set to a
+0-29, forward 29-59, reload 59-89), inactive tabs given hairline boxes
+(they were fully transparent, reading as floating text with a gap after
+the selected tab), the selected tab's bottom border removed so it sits
+flush on the strip hairline, the inter-tab gap tightened from 8px to
+4px, and tabs set to a
 fixed 210px (`flex: 0 0 210px`, overriding Zen's flex-grow:100) so they
 match the reference width and no longer collapse to min-width inside the
 scrollbox. Probes:
