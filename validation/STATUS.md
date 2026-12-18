@@ -89,7 +89,7 @@ socket probes).
 Measured geometry (1280x928 window, horizontal prefs): toolbox/titlebar/
 TabsToolbar span x=0..1280; `#tabbrowser-tabs` spans x=0..1279 at the
 top row (y=1..45); `zen-workspace` flows inline at the start of that row
-(x=0) and the first tab sits at x=6 (y=5, 210x32, fixed width,
+(x=0) and the first tab sits at x=12 (y=6, 240x34, fixed width,
 single-line label); nav-bar row y=47..85 with the omnibox (x=234, w=867).
 
 Note (2026-12-18): the tabs initially rendered centered in the strip.
@@ -105,17 +105,19 @@ as a clipped second line under the tab title), `.titlebar-spacer` hidden
 into a 6px sliver painting a stray chevron glyph at the corner; nav-bar
 buttons verified unclipped and non-overlapping in both profiles -- back
 0-29, forward 29-59, reload 59-89), tabs restyled as Helium-style pills
-(fixed 210px rounded rectangles touching with no gap -- first pill inset
+(fixed 240px rounded rectangles touching with no gap -- first pill inset
 6px by section padding; inactive tabs are filled pills a step darker
 than the strip, the selected tab a lighter raised pill (borderless --
 fill-step distinction like Helium, no hairline/bronze edge), a short
 centered separator before the new-tab button; hover gets the raised
-fill; vertically centered in a compact 40px row),
+fill and every pill shows its x (painted via ::before -- the stock
+list-style-image icon resource is missing in this source import);
+vertically centered in a compact 40px row),
 toolbar-button hovers replaced with 30px rounded squares (9px radius)
 centered on the icon (they
 were full-button slabs painting beside the glyph), the new-tab button
 pulled tight to the last tab, and tabs set to a
-fixed 210px width (`flex: 0 0 210px`, overriding Zen's flex-grow:100). Probes:
+fixed 240px width (`flex: 0 0 240px`, overriding Zen's flex-grow:100). Probes:
 `validation/history-prototype/firefox/center-probe.js`,
 `arrowbox-rules-probe.js`, `tab-probe.js`, `nav-probe.js`,
 `corner-probe.js`, `hover-probe.js`, `plus-probe.js`, `hover2-probe.js`; captures
@@ -124,7 +126,8 @@ fixed 210px width (`flex: 0 0 210px`, overriding Zen's flex-grow:100). Probes:
 `capture-v57-highlights.png`, `capture-v58-roundhover.png`,
 `capture-v59-pilltabs.png`, `capture-v60-fitTabs.png`,
 `capture-v61-tightgap.png`, `capture-v62-nogap.png`,
-`capture-v63-compact.png`, `capture-v64-heliumcopy.png`.
+`capture-v63-compact.png`, `capture-v64-heliumcopy.png`,
+`capture-v65-tight.png`, `capture-v66-tightclose.png`.
 
 Vertical mode (`zen.tabs.vertical=true`, default) was re-checked with
 `run-vertical-eval.ps1`: the sidebar layout is intact (toolbox 186px
