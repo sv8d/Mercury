@@ -89,7 +89,7 @@ socket probes).
 Measured geometry (1280x928 window, horizontal prefs): toolbox/titlebar/
 TabsToolbar span x=0..1280; `#tabbrowser-tabs` spans x=0..1279 at the
 top row (y=1..45); `zen-workspace` flows inline at the start of that row
-(x=0) and the first tab sits at x=12 (y=4, 240x30, fixed width,
+(x=0) and the first tab sits at x=12 (y=4, ~100x30 for "New Tab", content-sized,
 single-line label); nav-bar row y=38..76 with the omnibox (x=123, w=1651
 at 1920 wide). Tab strip row is 36px tall (`#tabbrowser-tabs` min-height
 44px from browser CSS overridden to 0), pills 30px.
@@ -109,14 +109,17 @@ buttons verified unclipped and non-overlapping in both profiles -- back
 0-29, forward 29-59, reload 59-89; later re-measured at 1920 wide after the
 Helium spacing pass: back 6-36, forward 36-66, reload 66-96 with the nav
 target inset 6px), tabs restyled as Helium-style pills
-(fixed 240px rounded rectangles touching with no gap -- first pill inset
+(content-sized rounded rectangles touching with no gap -- first pill inset
 6px by section padding; inactive tabs are borderless (text only, like
-Helium), the selected tab a raised pill (no hairline/bronze edge), a short
-centered separator before the new-tab button; hover gets the raised
+Helium), the selected tab a raised pill (no hairline/bronze edge; 10px
+radius), a short
+centered separator before the new-tab button; the strip band runs a step
+darker than the toolbar row with a bronze accent rule between them
+(echoing the reference's colored underline); hover gets the raised
 fill and the x shows only on the active pill (painted via ::before --
 the stock list-style-image icon resource is missing in this source
 import); nav buttons
-are 36px wide, the address field is a rounded filled pill starting
+are 30px wide, the address field is a rounded filled pill starting
 just after a 10px spring past the reload button, with no divider after
 the identity icon, like the reference;
 vertically centered in a compact 36px row),
@@ -124,7 +127,7 @@ toolbar-button hovers replaced with 26px rounded squares (8px radius)
 centered on the icon (they
 were full-button slabs painting beside the glyph), the new-tab button
 pulled tight to the last tab, and tabs set to a
-fixed 240px width (`flex: 0 0 240px`, overriding Zen's flex-grow:100). Probes:
+content-sized width (`flex: 0 1 auto`, max 240px, overriding Zen's flex-grow:100). Probes:
 `validation/history-prototype/firefox/center-probe.js`,
 `arrowbox-rules-probe.js`, `tab-probe.js`, `nav-probe.js`,
 `corner-probe.js`, `hover-probe.js`, `plus-probe.js`, `hover2-probe.js`; captures
@@ -140,7 +143,9 @@ fixed 240px width (`flex: 0 0 240px`, overriding Zen's flex-grow:100). Probes:
 `capture-v71-shorter2.png`, `capture-v72-noident.png`,
 `capture-v73-nodivider.png`, `capture-v74-cleanstrip.png`,
 `capture-v75-gaps.png` (+ `hover-back2-mercury.png`,
-`hover-reload2-mercury.png`).
+`hover-reload2-mercury.png`), `capture-v76-tabmatch.png`,
+`capture-v77-cleanprofile.png`, `capture-v78-autotabs.png`,
+`capture-v79-two.png`, `capture-v80-two.png`.
 
 Vertical mode (`zen.tabs.vertical=true`, default) was re-checked with
 `run-vertical-eval.ps1`: the sidebar layout is intact (toolbox 186px

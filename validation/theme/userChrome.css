@@ -363,11 +363,12 @@ toolbarseparator {
   }
   .tabbrowser-tab {
     height: 30px !important;
-    max-width: 250px !important;
-    min-width: 100px !important;
-    /* Fixed-width pill tabs (Zen sets flex-grow:100). */
-    flex: 0 0 240px !important;
-    width: 240px !important;
+    max-width: 240px !important;
+    min-width: 88px !important;
+    /* Content-sized pills like Helium (Zen sets flex-grow:100); they grow
+       no further than 240px and shrink when the strip fills up. */
+    flex: 0 1 auto !important;
+    width: auto !important;
     /* No gap between pills: they touch. First pill inset via section
        padding below. */
     margin-inline: 0 !important;
@@ -385,7 +386,7 @@ toolbarseparator {
      strip (like Helium's inactive tab); hover lightens toward the
      selected raised fill. */
   .tabbrowser-tab .tab-background {
-    border-radius: 8px !important;
+    border-radius: 10px !important;
     border-color: transparent !important;
     background: transparent !important;
   }
@@ -518,9 +519,10 @@ toolbarseparator {
   .zen-workspace-close-unpinned-tabs-button {
     display: none !important;
   }
-  /* Hairline between the tab strip and the toolbar row. */
+  /* Accent rule between the tab strip and the toolbar row, echoing the
+     reference's colored underline in MERCURY bronze. */
   #titlebar {
-    border-bottom: 1px solid var(--mc-line) !important;
+    border-bottom: 1px solid var(--mc-bronze) !important;
     min-height: 34px !important;
   }
   #TabsToolbar {
@@ -535,7 +537,7 @@ toolbarseparator {
   }
   #TabsToolbar,
   #titlebar {
-    background-color: var(--mc-ivory) !important;
+    background-color: #efe9d9 !important;
     background-image: var(--mc-dither) !important;
     background-size: var(--mc-dither-size) !important;
   }
