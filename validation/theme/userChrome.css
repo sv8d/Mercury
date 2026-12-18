@@ -572,6 +572,11 @@ toolbarseparator {
   .tab-group-container {
     display: contents !important;
   }
+  /* Collapsed folders/groups hide their container with [hidden]; don't let
+     the flattening rule above keep their tabs visible. */
+  .tab-group-container[hidden] {
+    display: none !important;
+  }
   .tab-group-label-container {
     align-self: center !important;
     margin: 0 4px 0 8px !important;
@@ -586,6 +591,12 @@ toolbarseparator {
     line-height: 20px !important;
     border-radius: 10px !important;
     font-size: 11px !important;
+  }
+  /* Collapsed tab groups hide their tabs: the stock rule targets tabs as
+     direct children of tab-group, which this DOM doesn't have. Keep the
+     selected tab visible like Firefox does. */
+  tab-group[collapsed] .tabbrowser-tab:not([visuallyselected], [multiselected]) {
+    display: none !important;
   }
   /* Tabs inside a group keep the same pill geometry as normal tabs. */
   .tab-group-container .tabbrowser-tab {

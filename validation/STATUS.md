@@ -144,8 +144,12 @@ into the 36px strip (`transform: translateY(-15px)`, because the workspace
 arrowscrollbox is a 6px XUL scrollport pinned to the bottom of the row and
 clips its content -- `overflow: visible` restores painting); tab content is
 30px tall; tab labels clip with ellipsis instead of overflowing across
-neighbouring tabs. Remaining vertical-biased areas not yet converted:
-split view groups, glance tabs, the workspace switcher and sidebar expand/
+neighbouring tabs; collapsed folders/groups hide their tabs (the
+`[hidden]` container is respected and collapsed groups hide non-selected
+tabs, verified 3->0->3 and 2->0->2 visible tabs on label click/collapse/
+expand); split view renders inline as a 219px wrapper with two 109px tabs
+at y=3 (verified). Remaining vertical-biased areas not yet converted:
+glance tabs, the workspace switcher and sidebar expand/
 collapse chrome (the latter hidden in horizontal mode by design).
 Horizontal strip geometry is also corrected from source in
 `ZenVerticalTabsManager.mjs` (`_mercuryScheduleHorizontalLayout` /
