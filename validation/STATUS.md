@@ -89,8 +89,10 @@ socket probes).
 Measured geometry (1280x928 window, horizontal prefs): toolbox/titlebar/
 TabsToolbar span x=0..1280; `#tabbrowser-tabs` spans x=0..1279 at the
 top row (y=1..45); `zen-workspace` flows inline at the start of that row
-(x=0) and the first tab sits at x=12 (y=6, 240x34, fixed width,
-single-line label); nav-bar row y=47..85 with the omnibox (x=234, w=867).
+(x=0) and the first tab sits at x=12 (y=4, 240x30, fixed width,
+single-line label); nav-bar row y=38..76 with the omnibox (x=123, w=1651
+at 1920 wide). Tab strip row is 36px tall (`#tabbrowser-tabs` min-height
+44px from browser CSS overridden to 0), pills 30px.
 
 Note (2026-12-18): the tabs initially rendered centered in the strip.
 Cause: `#tabbrowser-arrowscrollbox` keeps `orient="vertical"` (column)
@@ -115,7 +117,7 @@ the stock list-style-image icon resource is missing in this source
 import); nav buttons
 are 36px wide, the address field is a rounded filled pill starting
 just after a 20px spring past the reload button, like the reference;
-vertically centered in a compact 40px row),
+vertically centered in a compact 36px row),
 toolbar-button hovers replaced with 30px rounded squares (9px radius)
 centered on the icon (they
 were full-button slabs painting beside the glyph), the new-tab button
@@ -132,7 +134,8 @@ fixed 240px width (`flex: 0 0 240px`, overriding Zen's flex-grow:100). Probes:
 `capture-v63-compact.png`, `capture-v64-heliumcopy.png`,
 `capture-v65-tight.png`, `capture-v66-tightclose.png`,
 `capture-v67-helium2.png`, `capture-v68-helium3.png`,
-`capture-v69-clean.png`.
+`capture-v69-clean.png`, `capture-v70-shorter.png`,
+`capture-v71-shorter2.png`.
 
 Vertical mode (`zen.tabs.vertical=true`, default) was re-checked with
 `run-vertical-eval.ps1`: the sidebar layout is intact (toolbox 186px

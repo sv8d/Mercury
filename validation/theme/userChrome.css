@@ -328,8 +328,15 @@ toolbarseparator {
     align-items: center !important;
   }
   zen-workspace {
-    height: 40px !important;
+    height: 36px !important;
     contain: none !important;
+  }
+  /* Zen's browser CSS keeps a 44px min-height on the tab strip; drop it so
+     the row collapses to the pill height. */
+  #tabbrowser-tabs,
+  #tabbrowser-arrowscrollbox,
+  #zen-tabs-wrapper {
+    min-height: 0 !important;
   }
   /* The tabbrowser arrowscrollbox keeps its vertical (column) orientation
      from the sidebar layout; combined with align-items:center that centers
@@ -355,7 +362,7 @@ toolbarseparator {
     flex: 1 1 auto !important;
   }
   .tabbrowser-tab {
-    height: 34px !important;
+    height: 30px !important;
     max-width: 250px !important;
     min-width: 100px !important;
     /* Fixed-width pill tabs (Zen sets flex-grow:100). */
