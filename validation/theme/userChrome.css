@@ -371,3 +371,34 @@ toolbarseparator {
     z-index: 100 !important;
   }
 }
+
+@media not -moz-pref("zen.tabs.vertical") {
+  /* Let the strip containers span the window, not the old sidebar width. */
+  zen-workspace,
+  .workspace-arrowscrollbox,
+  #zen-tabs-wrapper,
+  #tabbrowser-tabs,
+  .zen-workspace-tabs-section {
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  /* Window drag: the strip background is draggable, its controls are not. */
+  #titlebar,
+  #TabsToolbar,
+  #tabbrowser-tabs,
+  zen-workspace,
+  .zen-workspace-tabs-section,
+  .zen-workspace-empty-space {
+    -moz-window-dragging: drag !important;
+  }
+  .tabbrowser-tab,
+  toolbarbutton,
+  #nav-bar,
+  #urlbar,
+  menubar,
+  .titlebar-buttonbox-container {
+    -moz-window-dragging: no-drag !important;
+  }
+}
