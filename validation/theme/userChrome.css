@@ -364,10 +364,6 @@ toolbarseparator {
     height: 30px !important;
     max-height: 30px !important;
     align-items: center !important;
-    transform: translateY(-15px);
-    /* Size to content so sections don't overlap each other's tabs. */
-    flex: 0 0 auto !important;
-    width: max-content !important;
   }
   /* Let the strip containers span the window, not the old sidebar width,
      while keeping the tab area scrollable: the outer tabbrowser scrollbox
@@ -405,12 +401,11 @@ toolbarseparator {
   #TabsToolbar .toolbar-items {
     min-width: 0 !important;
   }
-  /* Scroll the strip horizontally when it overflows (the scrollbar is
-     hidden; wheel/trackpad scroll it). */
+  /* The strip scrolls inside the arrowscrollbox's own scrollbox; the host
+     must NOT be a scroll container or scrollIntoView/ensureSelectedTabIsVisible
+     targets it and silently fails. */
   #tabbrowser-arrowscrollbox {
-    overflow-x: auto !important;
-    overflow-y: hidden !important;
-    scrollbar-width: none !important;
+    overflow: visible !important;
   }
   .tabbrowser-tab {
     height: 30px !important;
@@ -456,6 +451,8 @@ toolbarseparator {
     border-radius: 10px !important;
     border-color: transparent !important;
     background: transparent !important;
+    /* Soft pill state changes instead of hard flips. */
+    transition: background-color 0.12s ease, border-color 0.12s ease !important;
   }
   .tabbrowser-tab:hover .tab-background {
     background: var(--mc-raised) !important;
