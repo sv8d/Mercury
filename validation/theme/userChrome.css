@@ -370,7 +370,7 @@ toolbarseparator {
      bronze start edge and no bottom border so it sits flush on the strip
      hairline below. */
   .tabbrowser-tab .tab-background {
-    border-color: var(--mc-line) !important;
+    border-color: var(--mc-line-strong) !important;
   }
   .tabbrowser-tab:hover .tab-background {
     background: var(--mc-raised) !important;
@@ -383,6 +383,39 @@ toolbarseparator {
     border: 1px solid var(--mc-line-strong) !important;
     border-left: 2px solid var(--mc-bronze) !important;
     border-bottom-color: transparent !important;
+  }
+  /* Button highlights: a small rounded square centered on the icon,
+     instead of a full-button slab. Applies to the nav buttons, the
+     new-tab (+) button and the app-menu (settings) button. */
+  #nav-bar toolbarbutton,
+  #TabsToolbar toolbarbutton {
+    position: relative !important;
+  }
+  #nav-bar toolbarbutton:hover,
+  #TabsToolbar toolbarbutton:hover {
+    background: transparent !important;
+  }
+  #nav-bar toolbarbutton:not(:disabled):hover::before,
+  #TabsToolbar toolbarbutton:not(:disabled):hover::before {
+    content: "" !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    width: 28px !important;
+    height: 28px !important;
+    transform: translate(-50%, -50%) !important;
+    background: var(--mc-raised) !important;
+    border: 1px solid var(--mc-line-strong) !important;
+    border-radius: 6px !important;
+    pointer-events: none !important;
+  }
+  #nav-bar toolbarbutton:not(:disabled):active::before,
+  #TabsToolbar toolbarbutton:not(:disabled):active::before {
+    background: var(--mc-line) !important;
+  }
+  /* Pull the new-tab (+) button tight against the last tab. */
+  #tabs-newtab-button {
+    margin-inline: 3px !important;
   }
   /* Single-line tab labels: drop Zen's pinned-url subtitle line. */
   .zen-tab-sublabel {

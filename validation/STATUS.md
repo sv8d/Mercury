@@ -108,15 +108,19 @@ buttons verified unclipped and non-overlapping in both profiles -- back
 (they were fully transparent, reading as floating text with a gap after
 the selected tab), the selected tab's bottom border removed so it sits
 flush on the strip hairline, the inter-tab gap tightened from 8px to
-4px, and tabs set to a
+4px, inactive tab borders darkened to line-strong, toolbar-button
+hovers replaced with 28px rounded squares centered on the icon (they
+were full-button slabs painting beside the glyph), the new-tab button
+pulled tight to the last tab, and tabs set to a
 fixed 210px (`flex: 0 0 210px`, overriding Zen's flex-grow:100) so they
 match the reference width and no longer collapse to min-width inside the
 scrollbox. Probes:
 `validation/history-prototype/firefox/center-probe.js`,
 `arrowbox-rules-probe.js`, `tab-probe.js`, `nav-probe.js`,
-`corner-probe.js`; captures
+`corner-probe.js`, `hover-probe.js`, `plus-probe.js`; captures
 `ui-prototype/capture-v53-left.png`, `capture-v54-tabs.png`,
-`capture-v55-nav.png`, `capture-v56-corner.png`.
+`capture-v55-nav.png`, `capture-v56-corner.png`,
+`capture-v57-highlights.png`, `capture-v58-roundhover.png`.
 
 Vertical mode (`zen.tabs.vertical=true`, default) was re-checked with
 `run-vertical-eval.ps1`: the sidebar layout is intact (toolbox 186px
