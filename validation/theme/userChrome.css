@@ -557,6 +557,18 @@ toolbarseparator {
   .tabbrowser-tab[zen-essential] .tab-icon-stack {
     margin: 0 auto !important;
   }
+  /* Breathing room between favicon and label (the vertical strip gets it
+     from margins that only exist in vertical-tabs.css). */
+  .tabbrowser-tab:not([zen-essential]) .tab-icon-stack {
+    margin-inline-end: 6px !important;
+  }
+  /* Folder reset button only on hover, like the vertical strip. */
+  .tab-group-label-container .tab-reset-button {
+    visibility: collapse !important;
+  }
+  .tab-group-label-container:hover .tab-reset-button {
+    visibility: visible !important;
+  }
   /* Pinned tabs stack in a column in the vertical strip; flow them inline. */
   .zen-workspace-pinned-tabs-section,
   #pinned-tabs-container {

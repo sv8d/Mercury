@@ -148,7 +148,8 @@ neighbouring tabs; collapsed folders/groups hide their tabs (the
 `[hidden]` container is respected and collapsed groups hide non-selected
 tabs, verified 3->0->3 and 2->0->2 visible tabs on label click/collapse/
 expand); split view renders inline as a 219px wrapper with two 109px tabs
-at y=3 (verified). Remaining vertical-biased areas not yet converted:
+at y=3 (verified); favicon-to-label spacing is 6px and the folder reset
+button appears only on hover. Remaining vertical-biased areas not yet converted:
 glance tabs, the workspace switcher and sidebar expand/
 collapse chrome (the latter hidden in horizontal mode by design).
 Horizontal strip geometry is also corrected from source in
