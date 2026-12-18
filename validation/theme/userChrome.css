@@ -361,9 +361,17 @@ toolbarseparator {
     /* Fixed-width pill tabs (Zen sets flex-grow:100). */
     flex: 0 0 210px !important;
     width: 210px !important;
-    /* Tight uniform gap between pills. */
-    margin-inline: 1px !important;
+    /* No gap between pills: they touch. First pill inset via section
+       padding below. */
+    margin-inline: 0 !important;
     margin-block: 0 !important;
+  }
+  .zen-workspace-normal-tabs-section,
+  .zen-workspace-pinned-tabs-section {
+    padding-left: 6px !important;
+  }
+  .tabbrowser-tab .tab-content {
+    padding-inline: 6px !important;
   }
   /* Pill tabs like the reference: rounded rectangles separated by a
      uniform gap. Inactive tabs are borderless (icon + label only); hover
