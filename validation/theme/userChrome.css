@@ -336,7 +336,10 @@ toolbarseparator {
     display: none !important;
   }
   #titlebar {
-    min-height: 0 !important;
-    border-bottom: none !important;
+    min-height: 34px !important;
+    border-bottom: 1px solid var(--mc-line) !important;
+  }
+  #TabsToolbar {
+    min-height: 34px !important;
   }
 }
