@@ -194,6 +194,27 @@ Final mechanism after probing the real navigation path:
 Precedence: private browsing (callers/BrowserParent) > tab pause > site
 pause > global pause > record.
 
+## Horizontal (Chrome/Helium-style) layout (2026-12-18, source surgery)
+
+The layout is now handled in the engine source, gated on
+`zen.tabs.vertical`:
+
+- `zen/tabs/zen-tabs/vertical-tabs.css`: the whole file (the sidebar
+  layout: column direction on `#titlebar`/`#TabsToolbar`/`#tabbrowser-tabs`,
+  collapsed-sidebar rules, `--tab-min-width` overrides, tab internals) is
+  wrapped in `@media -moz-pref("zen.tabs.vertical")`. With the pref off,
+  Firefox's native horizontal tab strip layout applies.
+- `zen/tabs/zen-tabs.css`: the "Very Special Occasions" collapsed-sidebar
+  fixes are wrapped in the same media query.
+- `zen/common/modules/ZenVerticalTabsManager.mjs`: `isSidebarExpanded` no
+  longer forced true when tabs are horizontal, and single-toolbar mode
+  requires its own pref instead of activating automatically in horizontal
+  mode.
+- Profile prefs for horizontal: `zen.tabs.vertical=false`,
+  `zen.view.use-single-toolbar=false` (see `run-mercury-test.ps1`).
+- `validation/theme/userChrome.css` is purely aesthetic now; it does not
+  restructure the window.
+
 ## Per-tab UI (added 2026-12-18)
 
 - Tab context menu gains "Pause History for This Tab" / "Pause History for
