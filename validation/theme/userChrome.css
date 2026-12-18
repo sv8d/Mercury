@@ -328,7 +328,7 @@ toolbarseparator {
     align-items: center !important;
   }
   zen-workspace {
-    height: 44px !important;
+    height: 40px !important;
     contain: none !important;
   }
   /* The tabbrowser arrowscrollbox keeps its vertical (column) orientation
@@ -355,7 +355,7 @@ toolbarseparator {
     flex: 1 1 auto !important;
   }
   .tabbrowser-tab {
-    height: 34px !important;
+    height: 32px !important;
     max-width: 220px !important;
     min-width: 100px !important;
     /* Fixed-width pill tabs (Zen sets flex-grow:100). */
@@ -374,11 +374,13 @@ toolbarseparator {
     padding-inline: 6px !important;
   }
   /* Pill tabs like the reference: rounded rectangles separated by a
-     uniform gap. Inactive tabs are borderless (icon + label only); hover
-     and the selected tab get the pill fill. */
+     uniform gap. Inactive tabs are filled pills a step darker than the
+     strip (like Helium's inactive tab); hover lightens toward the
+     selected raised fill. */
   .tabbrowser-tab .tab-background {
     border-radius: 8px !important;
     border-color: transparent !important;
+    background: #e6e1d2 !important;
   }
   .tabbrowser-tab:hover .tab-background {
     background: var(--mc-raised) !important;
@@ -421,9 +423,15 @@ toolbarseparator {
   #TabsToolbar toolbarbutton:not(:disabled):active::before {
     background: var(--mc-line) !important;
   }
-  /* Pull the new-tab (+) button tight against the last tab. */
+  /* Pull the new-tab (+) button tight against the last tab, behind a
+     hairline separator like the reference. */
   #tabs-newtab-button {
     margin-inline: 3px !important;
+  }
+  #tabbrowser-arrowscrollbox-periphery {
+    border-left: 1px solid var(--mc-line-strong) !important;
+    padding-left: 8px !important;
+    margin-left: 8px !important;
   }
   /* Single-line tab labels: drop Zen's pinned-url subtitle line. */
   .zen-tab-sublabel {
