@@ -155,6 +155,26 @@ moz-urlbar#urlbar[focused] {
 .tab-content {
   width: 100% !important;
 }
+
+/* Horizontal strip: Zen's vertical-tab label fade mask is sized for the
+   sidebar and clips labels down to one glyph. Disable it. */
+.tab-label-container,
+.tab-label {
+  mask-image: none !important;
+  overflow: visible !important;
+}
+
+/* The label fade-in animation can leave the label at opacity 0 in
+   offscreen/hidden windows; force it visible. */
+.tab-label[fadein] {
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+/* Zen's sublabel can overlay/obscure the main tab label. */
+.zen-tab-sublabel {
+  display: none !important;
+}
 .tab-icon-image {
   filter: grayscale(1) contrast(0.9) !important;
 }
@@ -348,19 +368,23 @@ toolbarseparator {
   flex-direction: column !important;
   border-right: none !important;
   border-bottom: 1px solid var(--mc-line-strong) !important;
+  /* The tab strip is absolutely positioned inside the toolbox; reserve
+     space so the content area does not paint over it. */
+  padding-bottom: 40px !important;
 }
 
 #titlebar {
   flex-direction: row !important;
   width: 100% !important;
   height: auto !important;
-  min-height: 0 !important;
+  min-height: 36px !important;
 }
 
 #TabsToolbar {
   flex-direction: row !important;
   width: 100% !important;
   height: auto !important;
+  min-height: 36px !important;
   border-right: none !important;
   border-bottom: none !important;
 }
@@ -402,6 +426,15 @@ toolbarseparator {
 #tabbrowser-arrowscrollbox,
 #tabbrowser-arrowscrollbox .scrollbox-clip {
   min-height: 34px !important;
+}
+
+/* zen-workspace uses size containment with a tiny height, which clips the
+   whole tab strip in horizontal mode. */
+zen-workspace {
+  contain: none !important;
+  height: auto !important;
+  min-height: 34px !important;
+  position: relative !important;
 }
 
 /* Centered omnibox, Chrome-style. */
