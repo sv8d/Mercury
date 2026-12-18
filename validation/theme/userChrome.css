@@ -424,16 +424,10 @@ toolbarseparator {
   .zen-workspace-pinned-tabs-section {
     padding-left: 6px !important;
   }
-  /* Labels must clip inside their pill; Zen's vertical styling lets the
+  /* Labels must stay inside their pill; Zen's vertical styling lets the
      label text overflow across neighbouring tabs in horizontal mode. */
   .tabbrowser-tab .tab-label-container {
-    overflow: hidden !important;
     min-width: 0 !important;
-  }
-  .tabbrowser-tab .tab-label {
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
   }
   .tabbrowser-tab .tab-content {
     padding-inline: 6px !important;
@@ -692,8 +686,8 @@ toolbarseparator {
   }
   #tabbrowser-arrowscrollbox-periphery {
     margin-left: 14px !important;
-    /* Keep the + button container inside the 36px row (it measured 44px
-       tall, 4px above the strip). */
+    /* Keep the + button inside the 36px row (it measured 44px tall, 4px
+       above the strip). */
     height: 30px !important;
     margin-block: 3px !important;
     align-items: center !important;
@@ -755,6 +749,10 @@ toolbarseparator {
     right: 0 !important;
     height: 30px !important;
     z-index: 100 !important;
+  }
+  /* Reserve their width so tabs never paint underneath the controls. */
+  #TabsToolbar {
+    padding-inline-end: 144px !important;
   }
   /* Window drag: the top row backgrounds are draggable; controls are not. */
   #titlebar,

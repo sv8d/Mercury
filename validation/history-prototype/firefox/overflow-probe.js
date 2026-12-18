@@ -74,6 +74,8 @@ const dump = `
     };
     const ab = document.querySelector("#tabbrowser-arrowscrollbox");
     const sb = ab?.shadowRoot?.querySelector('[part~="scrollbox"]');
+    const per = document.querySelector("#tabbrowser-arrowscrollbox-periphery");
+    const perCS = per ? getComputedStyle(per) : null;
     const tabs = [...document.querySelectorAll(".tabbrowser-tab")].map((t) => ({
       label: t.textContent.trim().slice(0, 10), rect: rect(t),
       hidden: t.hidden, closing: t.hasAttribute("closing")
@@ -83,6 +85,9 @@ const dump = `
     return JSON.stringify({
       scroll: sb ? { left: Math.round(sb.scrollLeft), max: sb.scrollWidth - sb.clientWidth,
                      sw: sb.scrollWidth, cw: sb.clientWidth, top: sb.scrollTop } : null,
+      periphery: per ? { rect: rect(per), display: perCS.display, position: perCS.position,
+                         right: perCS.right, insetInlineEnd: perCS.insetInlineEnd,
+                         parent: per.parentElement ? per.parentElement.tagName.toLowerCase() + "." + (per.parentElement.getAttribute("class") || "").slice(0, 30) : null } : null,
       tabs: tabs.map((t) => t.rect),
       labels: tabs.map((t) => t.label),
       widthCount: widthCount,

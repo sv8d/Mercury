@@ -64,7 +64,7 @@ const script = `
       (el.getAttribute("class") ? "." + el.getAttribute("class").split(" ").slice(0, 2).join(".") : "");
     const root = document.querySelector("#tabbrowser-tabs");
     if (!root) return "no-tabs";
-    const out = { outside: [], overlaps: [] };
+    const out = { outside: [], overlaps: [], corner: [] };
     const els = [...root.querySelectorAll("*")].filter((el) => {
       const r = el.getBoundingClientRect();
       return r.width > 8 && r.height > 8;
@@ -99,6 +99,18 @@ const script = `
     }
     out.outside = out.outside.slice(0, 25);
     out.overlaps = out.overlaps.slice(0, 25);
+    // Everything painting in the top-left 30x16 corner (pointer-events
+    // included, unlike elementsFromPoint).
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
+      if (r.left < 30 && r.top < 16 && r.right > 0 && r.bottom > 0) {
+        out.corner.push({ el: name(el), rect: rect(el),
+          pe: getComputedStyle(el).pointerEvents,
+          opacity: getComputedStyle(el).opacity,
+          parent: el.parentElement ? name(el.parentElement) : null });
+      }
+    }
+    out.corner = out.corner.slice(0, 30);
     return JSON.stringify(out, null, 1);
   })();
 `;
