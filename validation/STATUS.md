@@ -133,7 +133,21 @@ sidebar strip, so grouped tabs stacked on top of each other (y=-10/20 for
 two tabs, icons overlapping labels). In horizontal mode it is flattened
 with `display: contents` and the group label renders as an inline 20px
 chip before the group's tabs (measured: chip x=108 w=60, tabs at y=5
-h=30 like normal tabs). Probes:
+h=30 like normal tabs).
+Vertical-strip parity pass (features Zen only styles for the sidebar,
+converted in the horizontal block): essentials render inline as 30x30
+icon squares (label/close/reset hidden, hover/selected fills kept);
+pinned tabs section flows as a row instead of a column; Zen folders
+(`zen-folder`) are a row with the folder icon + label as a chip and their
+tabs inline; the workspace tab sections are pinned to 30px and shifted
+into the 36px strip (`transform: translateY(-15px)`, because the workspace
+arrowscrollbox is a 6px XUL scrollport pinned to the bottom of the row and
+clips its content -- `overflow: visible` restores painting); tab content is
+30px tall; tab labels clip with ellipsis instead of overflowing across
+neighbouring tabs. Remaining vertical-biased areas not yet converted:
+split view groups, glance tabs, the workspace switcher and sidebar expand/
+collapse chrome (the latter hidden in horizontal mode by design).
+Probes:
 `validation/history-prototype/firefox/center-probe.js`,
 `arrowbox-rules-probe.js`, `tab-probe.js`, `nav-probe.js`,
 `corner-probe.js`, `hover-probe.js`, `plus-probe.js`, `hover2-probe.js`; captures
@@ -152,7 +166,9 @@ h=30 like normal tabs). Probes:
 `hover-reload2-mercury.png`), `capture-v76-tabmatch.png`,
 `capture-v77-cleanprofile.png`, `capture-v78-autotabs.png`,
 `capture-v79-two.png`, `capture-v80-two.png`,
-`capture-group-probe.png`.
+`capture-group-probe.png`, `capture-v81-session.png`,
+`capture-v82-overflow.png`, `capture-v83-maxcontent.png`,
+`capture-v84-labelclip.png`, `capture-demo-strip.png`.
 
 Vertical mode (`zen.tabs.vertical=true`, default) was re-checked with
 `run-vertical-eval.ps1`: the sidebar layout is intact (toolbox 186px

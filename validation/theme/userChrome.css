@@ -350,6 +350,25 @@ toolbarseparator {
   .workspace-arrowscrollbox {
     position: static !important;
   }
+  /* The workspace scrollbox is a 6px-tall XUL box pinned to the bottom of
+     the row, so its 30px sections center 15px too low and get clipped by
+     the strip. Shift the sections up to sit inside the row (the essentials
+     container shares the same class but already sits correctly). */
+  .workspace-arrowscrollbox {
+    align-items: center !important;
+    /* Its 6px scrollport clips the shifted sections to a sliver. The outer
+       tabbrowser scrollbox handles horizontal overflow instead. */
+    overflow: visible !important;
+  }
+  .zen-workspace-tabs-section:not(.zen-essentials-container) {
+    height: 30px !important;
+    max-height: 30px !important;
+    align-items: center !important;
+    transform: translateY(-15px);
+    /* Size to content so sections don't overlap each other's tabs. */
+    flex: 0 0 auto !important;
+    width: max-content !important;
+  }
   /* Let the strip containers span the window, not the old sidebar width. */
   zen-workspace,
   .workspace-arrowscrollbox,
@@ -378,8 +397,24 @@ toolbarseparator {
   .zen-workspace-pinned-tabs-section {
     padding-left: 6px !important;
   }
+  /* Labels must clip inside their pill; Zen's vertical styling lets the
+     label text overflow across neighbouring tabs in horizontal mode. */
+  .tabbrowser-tab .tab-label-container {
+    overflow: hidden !important;
+    min-width: 0 !important;
+  }
+  .tabbrowser-tab .tab-label {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
   .tabbrowser-tab .tab-content {
     padding-inline: 6px !important;
+    /* Zen's tab-content keeps a ~44px min-height from the vertical strip,
+       which inflates every section and pushes the strip out of the row. */
+    height: 30px !important;
+    min-height: 0 !important;
+    align-items: center !important;
   }
   /* Pill tabs like the reference: rounded rectangles separated by a
      uniform gap. Inactive tabs are filled pills a step darker than the
@@ -450,6 +485,54 @@ toolbarseparator {
   #TabsToolbar toolbarbutton:not(:disabled):active::before {
     background: var(--mc-line) !important;
   }
+  /* Essentials: the vertical strip renders them as icon squares in a grid
+     above the tabs. In horizontal mode they sit inline at the start of the
+     strip as compact icon squares (label and close hidden like vertical). */
+  #zen-essentials {
+    display: flex !important;
+    width: auto !important;
+    margin: 0 4px 0 6px !important;
+    padding: 0 !important;
+  }
+  .zen-essentials-container {
+    display: flex !important;
+    position: static !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 0 !important;
+    gap: 2px !important;
+    grid-template-columns: none !important;
+  }
+  .tabbrowser-tab[zen-essential] {
+    flex: 0 0 30px !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    max-width: 30px !important;
+    height: 30px !important;
+    margin: 0 !important;
+  }
+  .tabbrowser-tab[zen-essential] .tab-content {
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+  .tabbrowser-tab[zen-essential] .tab-label-container,
+  .tabbrowser-tab[zen-essential] .tab-close-button,
+  .tabbrowser-tab[zen-essential] .tab-reset-button,
+  .tabbrowser-tab[zen-essential] .tab-reset-pin-button {
+    display: none !important;
+  }
+  .tabbrowser-tab[zen-essential] .tab-icon-stack {
+    margin: 0 auto !important;
+  }
+  /* Pinned tabs stack in a column in the vertical strip; flow them inline. */
+  .zen-workspace-pinned-tabs-section,
+  #pinned-tabs-container {
+    flex-direction: row !important;
+    align-items: center !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
   /* Tab groups: Zen lays the group out as a vertical column for the
      sidebar strip, which stacks grouped tabs on top of each other in the
      horizontal bar. Flatten it so grouped tabs flow inline, and render
@@ -475,6 +558,37 @@ toolbarseparator {
   /* Tabs inside a group keep the same pill geometry as normal tabs. */
   .tab-group-container .tabbrowser-tab {
     margin-block: 0 !important;
+  }
+  /* Zen folders: the vertical strip stacks folder tabs in a column and
+     sizes the folder to the sidebar. Inline them like normal tabs. */
+  zen-folder {
+    flex-direction: row !important;
+    align-items: center !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    visibility: visible !important;
+  }
+  zen-folder .tabbrowser-tab {
+    margin-inline: 0 !important;
+  }
+  zen-folder > .tab-group-label-container {
+    height: 30px !important;
+    margin: 0 4px !important;
+    padding: 0 8px !important;
+    align-items: center !important;
+  }
+  zen-folder > .tab-group-label-container .tab-group-folder-icon {
+    position: static !important;
+    width: 16px !important;
+    height: 16px !important;
+    margin-inline-end: 4px !important;
+  }
+  /* Zen hides folder labels when the toolbox lacks [zen-sidebar-expanded];
+     horizontal mode has no sidebar, so force the label visible. */
+  zen-folder .tab-group-label {
+    visibility: visible !important;
   }
   /* Pull the new-tab (+) button tight against the last tab, behind a
      hairline separator like the reference. */
