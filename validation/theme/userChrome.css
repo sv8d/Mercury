@@ -675,6 +675,10 @@ toolbarseparator {
   #PanelUI-menu-button {
     margin-inline-end: 6px !important;
   }
+  /* The reference keeps the extensions shortcut visible in the nav row. */
+  #unified-extensions-button {
+    display: inline-flex !important;
+  }
   /* Pill address field like the reference: rounded, filled a step
      darker than the strip, borderless until focused, with just the
      search glyph at the left (no divider after the identity icon). */
@@ -688,7 +692,7 @@ toolbarseparator {
     flex: 0 0 8px !important;
   }
   .urlbar-background {
-    border-radius: 14px !important;
+    border-radius: 999px !important;
     background: #e6e1d2 !important;
     border-color: transparent !important;
   }
