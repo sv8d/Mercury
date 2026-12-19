@@ -63,7 +63,7 @@
     /* First layer: the wallpaper experiment (ignored when absent).
        Second layer: the MERCURY dither. */
     background-image:
-      url("file:///E:/bench/mercury-wallpaper.jpg"),
+      url("file:///E:/mercury/ink.jpg"),
       radial-gradient(circle at center, #d6d1c4 0.6px, transparent 0.9px) !important;
     background-size: cover, 3px 3px !important;
     background-position: center, 0 0 !important;
@@ -89,7 +89,7 @@
     .content {
       background-color: #1e1e1e !important;
       background-image:
-        url("file:///E:/bench/mercury-wallpaper.jpg"),
+        url("file:///E:/mercury/ink.jpg"),
         radial-gradient(circle at center, #383838 0.6px, transparent 0.9px) !important;
       background-size: cover, 3px 3px !important;
       background-position: center, 0 0 !important;
@@ -119,3 +119,4 @@
     display: none !important;
   }
 }
+
