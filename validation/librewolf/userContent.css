@@ -45,9 +45,8 @@
   /* Paper with the MERCURY halftone screen. Painted on the root and the
      page wrappers are cleared, because the rendered app puts its own
      background over the body. */
-  /* Paper with the MERCURY halftone screen. The texture is painted on the
-     root AND on the page wrappers, because the rendered app draws its own
-     background on one of them. */
+  /* Paper with the MERCURY halftone screen, identical to the chrome's so
+     the toolbar flows into the page without a seam. */
   html,
   body,
   #root,
@@ -55,10 +54,10 @@
   .outer-wrapper > main,
   main,
   .content {
-    background-color: #f4f0e4 !important;
+    background-color: #efece3 !important;
     background-image:
-      radial-gradient(circle at center, #cfc8b6 1px, transparent 1.3px) !important;
-    background-size: 4px 4px !important;
+      radial-gradient(circle at center, #d6d1c4 0.6px, transparent 0.9px) !important;
+    background-size: 3px 3px !important;
     background-position: 0 0 !important;
   }
   /* The app paints its own background through this token; make it

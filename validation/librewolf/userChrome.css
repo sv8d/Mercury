@@ -93,11 +93,13 @@
 #TabsToolbar {
   border-bottom: 1px solid var(--mc-line) !important;
 }
+/* No seam between the toolbar and the page: the new-tab paper continues
+   the chrome's texture. */
 #nav-bar {
-  border-bottom: 1px solid var(--mc-line) !important;
+  border-bottom: none !important;
 }
 #navigator-toolbox {
-  border-bottom: 1px solid var(--mc-line-strong) !important;
+  border-bottom: none !important;
 }
 
 /* --------------------------------------------------------------------------
