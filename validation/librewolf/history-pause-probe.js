@@ -81,6 +81,7 @@ const script = `
     out.pausedAfterCommand = checked();
     out.pausedAttr = tab.getAttribute("mercury-history-paused");
     out.pausedStored = (() => { try { return SessionStore.getCustomTabValue(tab, "mercury-history-paused"); } catch (e) { return "err"; } })();
+    out.tabOutline = (() => { const cs = getComputedStyle(tab); return cs.outlineStyle + " " + cs.outlineWidth + " " + cs.outlineColor + " offset=" + cs.outlineOffset; })();
     g.reloadTab(tab);
     await wait(3500);
     out.phase1b = await visits("https://example.com/?mercury=1");
@@ -131,6 +132,7 @@ async function run() {
   socket.end();
   process.exit(0);
 }
+
 
 
 

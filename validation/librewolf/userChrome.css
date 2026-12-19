@@ -129,14 +129,18 @@
 }
 
 /* History pause indicator (set by chrome-js/mercury.uc.js): dashed edge.
-   Bronze = this tab is paused, stone = the whole site is paused. */
+   Bronze = this tab is paused, stone = the whole site is paused. Drawn as an
+   inset outline so it isn't covered by the selected tab's own outline. */
+.tabbrowser-tab[mercury-history-paused] {
+  outline: 2px dashed var(--mc-bronze) !important;
+  outline-offset: -4px !important;
+}
 .tabbrowser-tab[mercury-history-paused] .tab-background {
-  border: 1px dashed var(--mc-bronze) !important;
   box-shadow: none !important;
 }
-.tabbrowser-tab[mercury-site-paused]:not([mercury-history-paused]) .tab-background {
-  border: 1px dashed var(--mc-line-strong) !important;
-  box-shadow: none !important;
+.tabbrowser-tab[mercury-site-paused]:not([mercury-history-paused]) {
+  outline: 2px dashed var(--mc-line-strong) !important;
+  outline-offset: -4px !important;
 }
 .tabbrowser-tab[mercury-history-paused] .tab-label {
   opacity: 0.6 !important;
