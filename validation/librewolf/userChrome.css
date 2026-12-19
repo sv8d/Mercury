@@ -72,6 +72,12 @@
   --panel-separator-color: var(--mc-line) !important;
   --panel-item-hover-bgcolor: var(--mc-raised) !important;
 
+  /* Promo cards (account sign-in, history import) */
+  --promo-background-color-vibrant: var(--mc-raised) !important;
+  --promo-message-text-color-vibrant: var(--mc-ink) !important;
+  --promo-background-color-subtle: var(--mc-raised) !important;
+  --promo-message-text-color-subtle: var(--mc-ink) !important;
+
   color-scheme: light !important;
 }
 
@@ -130,14 +136,10 @@
   opacity: 0.6 !important;
 }
 
-/* App menu: the account promo in MERCURY tones instead of lavender. */
-#appMenu-fxa-sign-in-promo {
-  background: var(--mc-raised) !important;
-}
-#appMenu-fxa-sign-in-promo :is(label, description) {
-  color: var(--mc-ink) !important;
-}
-#appMenu-fxa-sign-in-promo .fxa-sign-in-promo-link,
-#appMenu-fxa-sign-in-promo button {
-  color: var(--mc-bronze) !important;
+/* App menu / sidebar promos: MERCURY tones instead of the lavender accents. */
+#appMenu-fxa-separator {
+  background: var(--mc-line) !important;
+  background-image: none !important;
+  height: 1px !important;
+  min-height: 1px !important;
 }

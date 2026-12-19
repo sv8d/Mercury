@@ -1,4 +1,4 @@
-// Opens the app menu and dumps the elements carrying backgrounds/gradients.
+﻿// Opens the app menu and dumps the elements carrying backgrounds/gradients.
 // Usage: node appmenu-probe.js <port>
 const net = require('net');
 const fs = require('fs');
@@ -86,7 +86,12 @@ async function run() {
         const cs = getComputedStyle(el);
         const bg = cs.backgroundColor;
         const bgi = String(cs.backgroundImage);
-        const hasBg = (bg && bg !== "rgba(0, 0, 0, 0)") || (bgi && bgi !== "none");
+        const bt = cs.borderTopColor, bb = cs.borderBottomColor;
+        const hasBorder = (cs.borderTopWidth !== "0px" && bt !== "rgba(0, 0, 0, 0)") ||
+                          (cs.borderBottomWidth !== "0px" && bb !== "rgba(0, 0, 0, 0)");
+        const before = getComputedStyle(el, "::before");
+        const hasBefore = before.backgroundImage !== "none" || (before.backgroundColor !== "rgba(0, 0, 0, 0)" && before.content !== "none");
+        const hasBg = (bg && bg !== "rgba(0, 0, 0, 0)") || (bgi && bgi !== "none") || hasBorder || hasBefore;
         if (!hasBg) continue;
         const key = (el.id || "") + "|" + (el.getAttribute("class") || "");
         if (seen.has(key)) continue;
@@ -95,8 +100,33 @@ async function run() {
         if (r.width < 4 || r.height < 4) continue;
         items.push({ tag: el.tagName.toLowerCase(), id: el.id || null,
           cls: (el.getAttribute("class") || "").slice(0, 45), rect: rect(el),
-          bg: bg, bgImage: bgi.slice(0, 70) });
+          bg: bg, bgImage: bgi.slice(0, 70),
+          borderTop: cs.borderTopWidth + " " + bt,
+          borderBottom: cs.borderBottomWidth + " " + bb,
+          beforeBg: hasBefore ? (before.backgroundColor + " / " + String(before.backgroundImage).slice(0, 50)) : null });
         if (items.length > 30) break;
+      }
+      const promo = document.getElementById("appMenu-fxa-sign-in-promo");
+      if (promo) {
+        for (const which of ["::before", "::after"]) {
+          const ps = getComputedStyle(promo, which);
+          items.push({ tag: "promo" + which, id: null, cls: "",
+            rect: null, bg: ps.backgroundColor, bgImage: String(ps.backgroundImage).slice(0, 80),
+            borderTop: ps.borderTopWidth + " " + ps.borderTopColor,
+            borderBottom: ps.borderBottomWidth + " " + ps.borderBottomColor,
+            beforeBg: ps.content + " h=" + ps.height });
+        }
+        let sib = promo.nextElementSibling;
+        for (let i = 0; i < 3 && sib; i++) {
+          const cs2 = getComputedStyle(sib);
+          items.push({ tag: sib.tagName.toLowerCase(), id: sib.id || null,
+            cls: (sib.getAttribute("class") || "").slice(0, 40), rect: rect(sib),
+            bg: cs2.backgroundColor, bgImage: String(cs2.backgroundImage).slice(0, 80),
+            borderTop: cs2.borderTopWidth + " " + cs2.borderTopColor,
+            borderBottom: cs2.borderBottomWidth + " " + cs2.borderBottomColor,
+            beforeBg: null });
+          sib = sib.nextElementSibling;
+        }
       }
       return JSON.stringify(items, null, 1);
     })();
@@ -110,3 +140,5 @@ async function run() {
   socket.end();
   process.exit(0);
 }
+
+

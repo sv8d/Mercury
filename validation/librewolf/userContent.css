@@ -39,3 +39,17 @@
     background: #f4f0e4 !important;
   }
 }
+
+/* History sidebar: MERCURY palette for the import promo and page. */
+@-moz-document url-prefix("about:sidebar-history") {
+  :root {
+    --promo-background-color-vibrant: #f6f3ea !important;
+    --promo-message-text-color-vibrant: #141414 !important;
+    --button-background-color-primary: #8a6a3c !important;
+    --button-background-color-primary-hover: #b99a6b !important;
+  }
+  body {
+    background: #efece3 !important;
+    color: #141414 !important;
+  }
+}
