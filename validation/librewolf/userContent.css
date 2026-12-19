@@ -35,7 +35,28 @@
     box-shadow: none !important;
     color: #2b2b28 !important;
   }
+  /* Paper with the MERCURY halftone: a fine dot screen, a denser second
+     screen offset half a cell, and a soft vignette so it reads as printed
+     dither rather than a flat tint. */
   body {
-    background: #f4f0e4 !important;
+    background-color: #f4f0e4 !important;
+    background-image:
+      radial-gradient(circle at center, rgba(43, 43, 40, 0.16) 0.6px, transparent 0.9px),
+      radial-gradient(circle at center, rgba(43, 43, 40, 0.07) 0.6px, transparent 0.9px),
+      radial-gradient(ellipse at center, transparent 45%, rgba(43, 43, 40, 0.06) 100%) !important;
+    background-size: 3px 3px, 3px 3px, 100% 100% !important;
+    background-position: 0 0, 1.5px 1.5px, 0 0 !important;
+  }
+
+  /* ASCII-style rule under the wordmark. */
+  .logo-and-wordmark-wrapper::after {
+    content: "· · · · · · · · · · · ·";
+    display: block;
+    text-align: center;
+    font-family: Consolas, "Cascadia Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.4em;
+    color: #a9a395;
+    margin-top: 10px;
   }
 }

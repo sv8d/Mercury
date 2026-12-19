@@ -80,7 +80,9 @@ async function run() {
         const before = wordmark ? getComputedStyle(wordmark, "::before") : null;
         const classes = [...document.querySelectorAll("body *")].map((e) => e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + (typeof e.className === "string" && e.className ? "." + e.className.split(" ").slice(0, 2).join(".") : "")).slice(0, 80);
         return JSON.stringify({
-          doc: doc, classes: classes, hasWordmark: !!wordmark, hasLogo: !!logo, hasSearch: !!search,
+          doc: doc, classes: classes,
+          bodyBg: String(getComputedStyle(document.body).backgroundImage).slice(0, 90),
+          bodyBgColor: getComputedStyle(document.body).backgroundColor, hasWordmark: !!wordmark, hasLogo: !!logo, hasSearch: !!search,
           wordmarkBg: cs ? cs.backgroundImage : null,
           wordmarkFont: cs ? cs.fontFamily + " " + cs.fontSize : null,
           wordmarkColor: cs ? cs.color : null,
@@ -98,6 +100,7 @@ async function run() {
   socket.end();
   process.exit(0);
 }
+
 
 
 
