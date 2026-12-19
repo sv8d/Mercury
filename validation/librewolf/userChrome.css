@@ -348,26 +348,22 @@ toolbarseparator {
   margin-inline: 4px !important;
 }
 
-/* Address bar: a paper pill, fully rounded, borderless until focused. */
+/* Address bar: LibreWolf keeps its shape, focus ring and animations;
+   MERCURY supplies the colours. */
 .urlbar-background,
 #searchbar {
-  border-radius: 999px !important;
   background: #e6e1d2 !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
 }
 #urlbar[focused] .urlbar-background,
 #urlbar[open] .urlbar-background {
   background: var(--mc-field) !important;
-  border-color: var(--mc-line-strong) !important;
-  outline: none !important;
 }
-#urlbar {
-  font-family: var(--mc-mono) !important;
+:root {
+  --toolbar-field-border-color: var(--mc-line-strong) !important;
+  --toolbar-field-focus-border-color: var(--mc-bronze) !important;
+  --focus-outline-color: var(--mc-bronze) !important;
 }
 #urlbar-input {
-  font-family: var(--mc-mono) !important;
-  font-size: 12px !important;
   color: var(--mc-ink) !important;
 }
 #urlbar-input::placeholder {
@@ -375,16 +371,22 @@ toolbarseparator {
   font-style: italic !important;
 }
 #identity-box {
-  border-right: none !important;
+  border-right-color: var(--mc-line) !important;
 }
 
-/* Nav buttons: 30px hit areas with small rounded hover squares. */
-#back-button,
-#forward-button,
-#reload-button,
-#stop-button {
-  flex: 0 0 30px !important;
+/* The theme's square-geometry reset flattens LibreWolf's own rounded
+   shapes; restore the native ones inside the address bar. */
+.urlbar-background {
+  border-radius: var(--urlbar-border-radius) !important;
 }
+.urlbarView {
+  border-radius: var(--urlbarview-border-radius) !important;
+}
+.searchmode-switcher {
+  border-radius: 999px !important;
+}
+
+/* Nav buttons keep their native geometry; only the hover fill is ours. */
 #nav-bar toolbarbutton:not(:disabled):hover::before {
   content: "" !important;
   position: absolute !important;
@@ -410,36 +412,10 @@ toolbarseparator {
   align-self: center !important;
 }
 
-/* Expanded address bar: one paper card with the results sheet attached,
-   no purple focus ring from the default theme. */
-#urlbar {
-  --focus-outline-color: transparent !important;
-}
-/* The purple ring is an outline on the input container, not the pill. */
-#urlbar,
-.urlbar-input-container,
-#urlbar-input {
-  outline: none !important;
-}
-#urlbar[focused] > .urlbar-background,
-#urlbar[open] > .urlbar-background,
-#urlbar[breakout][breakout-extend] > .urlbar-background {
-  border-radius: 14px !important;
-  background: var(--mc-ivory) !important;
-  border: 1px solid var(--mc-line-strong) !important;
-  outline: none !important;
-  box-shadow: 0 6px 24px rgba(43, 43, 40, 0.12) !important;
-}
-#urlbar[open] > .urlbar-background {
-  border-bottom-left-radius: 0 !important;
-  border-bottom-right-radius: 0 !important;
-}
+/* Results sheet: native layout, paper palette. */
 .urlbarView {
   background: var(--mc-ivory) !important;
   color: var(--mc-ink) !important;
-  border: 1px solid var(--mc-line-strong) !important;
-  border-top: none !important;
-  border-radius: 0 0 14px 14px !important;
 }
 .urlbarView-row[selected],
 .urlbarView-row:hover {
@@ -448,15 +424,6 @@ toolbarseparator {
 .urlbarView-title,
 .urlbarView-url {
   color: var(--mc-ink) !important;
-}
-#urlbar-input {
-  color: var(--mc-ink) !important;
-}
-
-/* Search-mode switcher keeps vanilla LibreWolf's pill shape (the theme's
-   square-geometry reset had flattened it). */
-.searchmode-switcher {
-  border-radius: 999px !important;
 }
 .searchmode-switcher:hover {
   background: var(--mc-raised) !important;
