@@ -17,8 +17,8 @@ New-Item -ItemType Directory -Force $ProfileDir | Out-Null
 # user.js: theme support + history-pause prefs + clean first run.
 Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
   'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);',
-  'user_pref("zen.tabs.vertical", false);',
-  'user_pref("sidebar.verticalTabs", false);',
+  'user_pref("zen.tabs.vertical", true);',
+  'user_pref("sidebar.verticalTabs", true);',
   'user_pref("zen.view.sidebar-expanded", true);',
   'user_pref("zen.view.use-single-toolbar", false);',
   'user_pref("mercury.history.tab_paused", false);',
@@ -42,3 +42,4 @@ Copy-Item $theme (Join-Path $chromeDir "userChrome.css") -Force
 
 Start-Process -FilePath $ZenBin -ArgumentList @("-profile", "`"$ProfileDir`"", "-no-remote")
 Write-Output "Launched $ZenBin with profile $ProfileDir"
+
