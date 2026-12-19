@@ -72,6 +72,7 @@
     background-size: cover, 3px 3px !important;
     background-position: center, 0 0 !important;
     background-repeat: no-repeat, repeat !important;
+    background-attachment: fixed, scroll !important;
   }
   /* The app paints its own background through this token; make it
      transparent so the paper texture shows through. */
@@ -98,6 +99,7 @@
       background-size: cover, 3px 3px !important;
       background-position: center, 0 0 !important;
       background-repeat: no-repeat, repeat !important;
+      background-attachment: fixed, scroll !important;
     }
     .logo-and-wordmark .wordmark {
       color: #c9a86b !important;
