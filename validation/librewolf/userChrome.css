@@ -60,6 +60,7 @@
   --toolbar-field-focus-background-color: #e6e1d2 !important;
   --toolbar-field-color: var(--mc-ink) !important;
   --toolbar-field-border-color: var(--mc-line-strong) !important;
+  --toolbar-field-border-color-focus: var(--mc-bronze) !important;
   --toolbar-field-focus-border-color: var(--mc-bronze) !important;
   --focus-outline-color: var(--mc-bronze) !important;
 
@@ -155,4 +156,20 @@
 #appMenu-fxa-sign-in-promo .fxa-sign-in-promo-link,
 #appMenu-fxa-sign-in-promo button {
   color: var(--mc-bronze) !important;
+}
+
+/* The address bar's focus ring resolves these closer than :root. */
+#urlbar,
+.urlbar-input-container,
+.urlbar-background {
+  --focus-outline-color: var(--mc-bronze) !important;
+  --toolbar-field-border-color-focus: var(--mc-bronze) !important;
+  --toolbar-field-focus-border-color: var(--mc-bronze) !important;
+}
+
+/* Whatever native rule paints the focused ring, keep it bronze. */
+#urlbar[focused],
+#urlbar[focused] .urlbar-input-container {
+  outline: 2px solid var(--mc-bronze) !important;
+  outline-offset: -2px !important;
 }
