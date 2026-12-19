@@ -15,11 +15,11 @@
     margin: 0 !important;
     display: inline-block !important;
     font-family: Georgia, "Times New Roman", serif !important;
-    font-size: 56px !important;
+    font-size: 52px !important;
     font-weight: 400 !important;
-    letter-spacing: 0.3em !important;
-    text-indent: 0.3em !important; /* balance the trailing letter-space */
-    color: #2b2b28 !important;
+    letter-spacing: 0.34em !important;
+    text-indent: 0.34em !important; /* balance the trailing letter-space */
+    color: #b99a6b !important;
     line-height: 1 !important;
   }
   .logo-and-wordmark .wordmark::before {
@@ -35,28 +35,14 @@
     box-shadow: none !important;
     color: #2b2b28 !important;
   }
-  /* Paper with the MERCURY halftone: a fine dot screen, a denser second
-     screen offset half a cell, and a soft vignette so it reads as printed
-     dither rather than a flat tint. */
+  /* Paper with the MERCURY halftone screen: two very fine dot grids, the
+     second offset half a cell, like the Zen-era new tab. */
   body {
     background-color: #f4f0e4 !important;
     background-image:
-      radial-gradient(circle at center, rgba(43, 43, 40, 0.16) 0.6px, transparent 0.9px),
-      radial-gradient(circle at center, rgba(43, 43, 40, 0.07) 0.6px, transparent 0.9px),
-      radial-gradient(ellipse at center, transparent 45%, rgba(43, 43, 40, 0.06) 100%) !important;
-    background-size: 3px 3px, 3px 3px, 100% 100% !important;
-    background-position: 0 0, 1.5px 1.5px, 0 0 !important;
-  }
-
-  /* ASCII-style rule under the wordmark. */
-  .logo-and-wordmark-wrapper::after {
-    content: "· · · · · · · · · · · ·";
-    display: block;
-    text-align: center;
-    font-family: Consolas, "Cascadia Mono", monospace;
-    font-size: 10px;
-    letter-spacing: 0.4em;
-    color: #a9a395;
-    margin-top: 10px;
+      radial-gradient(circle at center, rgba(43, 43, 40, 0.08) 0.5px, transparent 0.8px),
+      radial-gradient(circle at center, rgba(43, 43, 40, 0.04) 0.5px, transparent 0.8px) !important;
+    background-size: 3px 3px, 3px 3px !important;
+    background-position: 0 0, 1.5px 1.5px !important;
   }
 }
