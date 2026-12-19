@@ -35,15 +35,25 @@
     box-shadow: none !important;
     color: #2b2b28 !important;
   }
-  /* Paper with the MERCURY halftone screen: two fine dot grids, the
-     second offset half a cell, using the same dot colour as the chrome
-     texture so it reads on the page. */
+  /* Paper with the MERCURY halftone screen. Painted on the root and the
+     page wrappers are cleared, because the rendered app puts its own
+     background over the body. */
+  html,
   body {
     background-color: #f4f0e4 !important;
     background-image:
-      radial-gradient(circle at center, #d6d1c4 0.6px, transparent 0.9px),
-      radial-gradient(circle at center, rgba(214, 209, 196, 0.5) 0.6px, transparent 0.9px) !important;
+      radial-gradient(circle at center, #d6d1c4 0.7px, transparent 1px),
+      radial-gradient(circle at center, rgba(214, 209, 196, 0.5) 0.7px, transparent 1px) !important;
     background-size: 3px 3px, 3px 3px !important;
     background-position: 0 0, 1.5px 1.5px !important;
+  }
+  #root,
+  #root > *,
+  .outer-wrapper,
+  .outer-wrapper > main,
+  main,
+  .content {
+    background-color: transparent !important;
+    background-image: none !important;
   }
 }
