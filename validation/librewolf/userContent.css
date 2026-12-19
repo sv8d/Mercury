@@ -105,3 +105,10 @@
   }
 }
 
+
+/* LibreWolf-branded first-run import promo: not part of MERCURY. */
+@-moz-document url-prefix("about:sidebar-history") {
+  .import-history-promo {
+    display: none !important;
+  }
+}
