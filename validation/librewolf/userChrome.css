@@ -214,16 +214,16 @@
    chrome-js/mercury.uc.js; persisted in mercury.ink)
    -------------------------------------------------------------------------- */
 :root[mercury-mode="ink"] {
-  --mc-ink: #ece8dc;
-  --mc-ink-soft: #d5d0c3;
-  --mc-ivory: #171613;
-  --mc-raised: #24221f;
-  --mc-field: #1e1c19;
-  --mc-pill: #24221f;
-  --mc-stone: #8f8a7c;
-  --mc-stone-light: #6b675d;
-  --mc-line: #3a3833;
-  --mc-line-strong: #57534a;
+  --mc-ink: #e6e4df;
+  --mc-ink-soft: #cfcdc7;
+  --mc-ivory: #1e1e1e;
+  --mc-raised: #2a2a2a;
+  --mc-field: #242424;
+  --mc-pill: #2a2a2a;
+  --mc-stone: #9a9791;
+  --mc-stone-light: #6f6d68;
+  --mc-line: #383838;
+  --mc-line-strong: #4f4f4d;
   --mc-bronze: #c9a86b;
   --mc-bronze-soft: #a98d5c;
 
@@ -246,4 +246,5 @@
   content: "☀" !important;
   color: var(--mc-bronze) !important;
 }
+
 
