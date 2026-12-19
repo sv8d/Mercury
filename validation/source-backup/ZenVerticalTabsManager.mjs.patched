@@ -449,6 +449,20 @@ window.gZenVerticalTabsManager = {
         r.width > 0 && !tab.hidden && r.width <= 44
       );
     }
+    // Cap the essentials row so it can never starve the strip. Zen's CSS
+    // forces it to span the strip (min-width: calc(100% + 10px)), which
+    // pushes the tabs out of the window once there are many essentials.
+    const essentials = document.getElementById("zen-essentials");
+    if (essentials) {
+      const count = essentials.querySelectorAll(".tabbrowser-tab").length;
+      const cap = Math.round(window.innerWidth * 0.4);
+      // scrollWidth is the real content width even while the row is squeezed.
+      const width = Math.min(
+        Math.max(essentials.scrollWidth, count * 32 + 8),
+        cap
+      );
+      essentials.style.setProperty("width", width + "px", "important");
+    }
   },
 
   recalculateURLBarHeight() {

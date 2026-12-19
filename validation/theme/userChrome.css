@@ -537,18 +537,34 @@ toolbarseparator {
      strip as compact icon squares (label and close hidden like vertical). */
   #zen-essentials {
     display: flex !important;
-    width: auto !important;
+    /* Width is set by the layout manager (capped essentials row); Zen's
+       own min-width: calc(100% + 10px) would otherwise starve the strip. */
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 30px !important;
+    flex: 0 0 auto !important;
+    align-items: center !important;
     margin: 0 4px 0 6px !important;
     padding: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
   }
   .zen-essentials-container {
     display: flex !important;
     position: static !important;
     width: auto !important;
+    /* Essentials must never eat the strip: cap the row and scroll it. */
+    max-width: 40vw !important;
     min-width: 0 !important;
-    max-width: none !important;
+    height: 30px !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important;
     padding: 0 !important;
     gap: 2px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
     grid-template-columns: none !important;
   }
   .tabbrowser-tab[zen-essential] {
