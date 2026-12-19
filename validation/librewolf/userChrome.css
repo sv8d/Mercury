@@ -1,11 +1,9 @@
 ﻿/* ==========================================================================
-   MERCURY design layer for Firefox / Zen.
-   Monochrome classical: ivory paper, ink, stone, bronze accent.
-   Greek-inspired: square geometry, hairlines, serif display, mono technical,
-   faint dither texture.
+   MERCURY for LibreWolf / Firefox (native horizontal chrome).
 
-   Layout: Zen's original sidebar (vertical tabs). This file only styles;
-   it does not restructure the window.
+   Visual layer only. LibreWolf keeps its layout, geometry, shapes and
+   animations; this file changes colours, type and texture:
+   ivory paper, ink, stone, bronze accent, hairlines, faint dither.
    ========================================================================== */
 
 :root {
@@ -27,22 +25,18 @@
   /* Dither: a very fine dot grid, the MERCURY halftone motif. */
   --mc-dither: radial-gradient(var(--mc-line) 0.5px, transparent 0.5px);
   --mc-dither-size: 3px 3px;
+
+  color-scheme: light !important;
 }
 
-/* Variable overrides for tab internals (shadow DOM). `:root:root` outranks
-   Zen's own `:root` declarations even when both are !important. */
-:root:root {
-  --tab-background-color: transparent !important;
-  --tab-background-color-hover: var(--mc-raised) !important;
-  --tab-background-color-selected: var(--mc-raised) !important;
-  --toolbox-background-color: var(--mc-ivory) !important;
-  --toolbar-field-background-color: var(--mc-field) !important;
+/* Theme variables LibreWolf's chrome consumes (colours only). */
+:root {
   --toolbar-field-border-color: var(--mc-line-strong) !important;
   --toolbar-field-focus-border-color: var(--mc-bronze) !important;
   --toolbar-field-color: var(--mc-ink) !important;
-  --urlbar-box-bgcolor: var(--mc-raised) !important;
-  --urlbar-box-hover-bgcolor: var(--mc-raised) !important;
-  --urlbar-box-focus-bgcolor: var(--mc-raised) !important;
+  --focus-outline-color: var(--mc-bronze) !important;
+  --tab-background-color-hover: var(--mc-raised) !important;
+  --tab-background-color-selected: var(--mc-raised) !important;
   --arrowpanel-background: var(--mc-ivory) !important;
   --arrowpanel-color: var(--mc-ink) !important;
   --arrowpanel-border-color: var(--mc-line-strong) !important;
@@ -50,75 +44,61 @@
   --panel-color: var(--mc-ink) !important;
   --panel-border-color: var(--mc-line-strong) !important;
   --panel-separator-color: var(--mc-line) !important;
+  --urlbar-box-bgcolor: var(--mc-raised) !important;
+  --urlbar-box-hover-bgcolor: var(--mc-raised) !important;
+  --urlbar-box-focus-bgcolor: var(--mc-raised) !important;
 }
 
 /* --------------------------------------------------------------------------
    Paper surfaces
    -------------------------------------------------------------------------- */
+#navigator-toolbox,
 #titlebar,
 #TabsToolbar,
 #nav-bar,
-#PersonalToolbar,
-#sidebar-main,
-#sidebar-box,
-#zen-sidebar-top-buttons,
-#zen-appcontent-navbar-container,
-#zen-toolbar-background,
-#navigator-toolbox {
+#PersonalToolbar {
   background-color: var(--mc-ivory) !important;
   background-image: var(--mc-dither) !important;
   background-size: var(--mc-dither-size) !important;
   color: var(--mc-ink) !important;
-  border-color: var(--mc-line) !important;
   box-shadow: none !important;
 }
 
 #nav-bar {
   border-bottom: 1px solid var(--mc-line) !important;
 }
-
+#TabsToolbar {
+  border-bottom: 1px solid var(--mc-line) !important;
+}
 #navigator-toolbox {
   border-bottom: 1px solid var(--mc-line-strong) !important;
 }
 
-/* The vertical tab strip is the sidebar: a single hairline on its right. */
-#TabsToolbar {
-  border-right: 1px solid var(--mc-line-strong) !important;
-}
-
-/* Ink text everywhere in chrome (icons excluded). */
+/* Ink text in the chrome (icons excluded). */
 #navigator-toolbox :is(label, description, span, menuitem, menu, .tab-label) {
   color: var(--mc-ink-soft) !important;
 }
 
-/* Square, hairline geometry. */
-* {
-  border-radius: 0 !important;
-}
-
 /* --------------------------------------------------------------------------
-   Tabs (vertical list)
+   Tabs: native pills, MERCURY fills
    -------------------------------------------------------------------------- */
 .tabbrowser-tab {
   color: var(--mc-ink-soft) !important;
-  margin: 1px 4px !important;
 }
 .tabbrowser-tab .tab-background {
   background: transparent !important;
-  border: 1px solid transparent !important;
   box-shadow: none !important;
+  border: none !important;
+  transition: background-color 0.12s ease !important;
 }
 .tabbrowser-tab:hover .tab-background {
   background: var(--mc-raised) !important;
-  border-color: var(--mc-line) !important;
 }
 .tabbrowser-tab[selected] .tab-background,
 .tabbrowser-tab[visuallyselected] .tab-background,
 .tabbrowser-tab[multiselected] .tab-background {
   background: var(--mc-raised) !important;
-  border: 1px solid var(--mc-line) !important;
-  border-left: 2px solid var(--mc-bronze) !important;
-  box-shadow: none !important;
+  box-shadow: inset 0 0 0 1px var(--mc-line-strong) !important;
 }
 .tab-label {
   font-family: var(--mc-sans) !important;
@@ -130,32 +110,12 @@
   filter: grayscale(1) contrast(0.9) !important;
 }
 
-/* Workspace ("Space") label: a classical section heading. */
-.zen-current-workspace-indicator-name {
-  font-family: var(--mc-serif) !important;
-  font-variant-caps: small-caps !important;
-  letter-spacing: 0.14em !important;
-  color: var(--mc-stone) !important;
-  text-transform: lowercase !important;
+/* History pause indicator (set by chrome-js/mercury.uc.js). */
+.tabbrowser-tab[mercury-history-paused] .tab-background {
+  box-shadow: inset 0 0 0 1px var(--mc-bronze) !important;
 }
-
-/* New-tab and footer buttons in the strip. */
-#tabs-newtab-button,
-#vertical-tabs-newtab-button,
-#zen-create-new-button,
-#zen-library-button,
-#zen-workspaces-button,
-#zen-sidebar-foot-buttons toolbarbutton {
-  color: var(--mc-stone) !important;
-}
-#tabs-newtab-button:hover,
-#vertical-tabs-newtab-button:hover,
-#zen-create-new-button:hover,
-#zen-library-button:hover,
-#zen-workspaces-button:hover,
-#zen-sidebar-foot-buttons toolbarbutton:hover {
-  color: var(--mc-bronze) !important;
-  background: var(--mc-raised) !important;
+.tabbrowser-tab[mercury-history-paused] .tab-label {
+  opacity: 0.6 !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -167,29 +127,25 @@ toolbarbutton,
 }
 toolbarbutton:hover,
 .toolbarbutton-1:hover {
-  background: var(--mc-raised) !important;
   color: var(--mc-bronze) !important;
 }
 toolbarbutton .toolbarbutton-icon,
-.toolbarbutton-1 .toolbarbutton-icon,
-toolbarbutton image {
-  filter: grayscale(1) !important;
-}
-toolbarbutton .toolbarbutton-icon,
 .toolbarbutton-1 .toolbarbutton-icon {
-  fill: currentColor !important;
+  filter: grayscale(1) !important;
 }
 
 /* --------------------------------------------------------------------------
-   Address field (colours only: LibreWolf keeps its shape and behavior)
+   Address bar: LibreWolf's shape and behaviour, MERCURY colours
    -------------------------------------------------------------------------- */
-.urlbar-background {
+.urlbar-background,
+#searchbar {
+  background: #e6e1d2 !important;
+}
+#urlbar[focused] .urlbar-background,
+#urlbar[open] .urlbar-background {
   background: var(--mc-field) !important;
 }
-#urlbar:hover .urlbar-background {
-  background: var(--mc-field) !important;
-}
-moz-urlbar#urlbar {
+#urlbar {
   font-family: var(--mc-mono) !important;
 }
 #urlbar-input {
@@ -201,9 +157,10 @@ moz-urlbar#urlbar {
   font-style: italic !important;
 }
 
-/* URL bar results panel. */
+/* Results sheet. */
 .urlbarView {
-  font-family: var(--mc-sans) !important;
+  background: var(--mc-ivory) !important;
+  color: var(--mc-ink) !important;
 }
 .urlbarView-row[selected],
 .urlbarView-row:hover {
@@ -212,6 +169,23 @@ moz-urlbar#urlbar {
 .urlbarView-url {
   font-family: var(--mc-mono) !important;
   color: var(--mc-stone) !important;
+}
+
+/* Keep the input row's outline above the results sheet. */
+.urlbar-input-container {
+  position: relative !important;
+  z-index: 3 !important;
+}
+
+/* MERCURY bronze ring instead of the theme accent. */
+#urlbar {
+  --focus-outline-color: var(--mc-bronze) !important;
+}
+
+/* Search-mode highlight: clip its inner square fill to a pill. */
+.searchmode-switcher {
+  border-radius: 999px !important;
+  overflow: hidden !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -238,200 +212,3 @@ menu[_moz-menuactive="true"] {
   background: var(--mc-raised) !important;
   color: var(--mc-bronze) !important;
 }
-menuseparator {
-  border-color: var(--mc-line) !important;
-}
-.panel-header,
-.panel-footer,
-toolbarseparator {
-  border-color: var(--mc-line) !important;
-}
-
-/* Chrome noise */
-#navigator-toolbox::after {
-  display: none !important;
-}
-
-/* Zen's animated generic background (accent gradient) shows through
-   transparent chrome; keep MERCURY paper instead. */
-#zen-browser-background,
-.zen-browser-generic-background,
-.zen-browser-grain {
-  background: var(--mc-ivory) !important;
-  background-image: none !important;
-  opacity: 1 !important;
-}
-
-/* Horizontal tab layout: the browser hbox arranges the toolbox as a left
-   column; stack it on top instead when vertical tabs are off. */
-@media not -moz-pref("zen.tabs.vertical") {
-  #browser {
-    flex-direction: column !important;
-  }
-}
-
-
-/* --------------------------------------------------------------------------
-   Horizontal tab strip (native Firefox/LibreWolf layout)
-   -------------------------------------------------------------------------- */
-#tabbrowser-tabs {
-  align-items: center !important;
-}
-.tabbrowser-tab {
-  height: 32px !important;
-  align-self: center !important;
-  margin: 0 !important;
-  padding-inline: 2px !important;
-  max-width: 240px !important;
-  min-width: 36px !important;
-  flex: 1 1 150px !important;
-}
-.tabbrowser-tab[selected] {
-  flex: 2 1 150px !important;
-}
-.tabbrowser-tab .tab-background {
-  border-radius: 10px !important;
-  border: 1px solid transparent !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  transition: background-color 0.12s ease, border-color 0.12s ease !important;
-  /* Match the 32px tab box exactly (Zen-style sizing leaves it offset). */
-  height: 32px !important;
-  min-height: 0 !important;
-  max-height: 32px !important;
-  margin-block: 0 !important;
-}
-.tabbrowser-tab[mercury-history-paused] .tab-background {
-  border: 1px dashed var(--mc-bronze) !important;
-}
-.tabbrowser-tab[mercury-history-paused] .tab-label {
-  opacity: 0.6 !important;
-}
-.tabbrowser-tab:hover .tab-background {
-  background: var(--mc-raised) !important;
-}
-.tabbrowser-tab[selected] .tab-background,
-.tabbrowser-tab[visuallyselected] .tab-background,
-.tabbrowser-tab[multiselected] .tab-background {
-  background: var(--mc-raised) !important;
-  border-color: var(--mc-line-strong) !important;
-}
-.tabbrowser-tab .tab-close-button {
-  border-radius: 6px !important;
-}
-.tabbrowser-tab .tab-icon-image {
-  margin-inline-end: 6px !important;
-}
-#tabs-newtab-button,
-#new-tab-button {
-  margin-inline: 4px !important;
-}
-
-/* Address bar: LibreWolf keeps its shape, focus ring and animations;
-   MERCURY supplies the colours. */
-.urlbar-background,
-#searchbar {
-  background: #e6e1d2 !important;
-}
-#urlbar[focused] .urlbar-background,
-#urlbar[open] .urlbar-background {
-  background: var(--mc-field) !important;
-}
-:root {
-  --toolbar-field-border-color: var(--mc-line-strong) !important;
-  --toolbar-field-focus-border-color: var(--mc-bronze) !important;
-  --focus-outline-color: var(--mc-bronze) !important;
-}
-#urlbar-input {
-  color: var(--mc-ink) !important;
-}
-#urlbar-input::placeholder {
-  color: var(--mc-stone) !important;
-  font-style: italic !important;
-}
-#identity-box {
-  border-right-color: var(--mc-line) !important;
-}
-
-/* The theme's square-geometry reset flattens LibreWolf's own rounded
-   shapes; restore the native ones inside the address bar. */
-.urlbar-background {
-  border-radius: var(--urlbar-background-border-radius) !important;
-}
-.urlbar-input-container {
-  border-radius: var(--urlbar-border-radius) !important;
-}
-#urlbar[open] > .urlbar-background {
-  border-top-left-radius: var(--urlbar-background-border-top-radius-open) !important;
-  border-top-right-radius: var(--urlbar-background-border-top-radius-open) !important;
-}
-.urlbarView {
-  border-radius: var(--urlbarview-border-radius) !important;
-}
-/* Keep the pill's outline above the results sheet instead of adding a gap:
-   the input row paints over the dropdown's top edge. */
-.urlbar-input-container {
-  position: relative !important;
-  z-index: 3 !important;
-}
-.urlbarView-row {
-  border-radius: calc(var(--urlbarview-row-gutter) + var(--urlbar-inner-border-radius)) !important;
-}
-.searchmode-switcher {
-  border-radius: 999px !important;
-  /* Clip the inner square highlight to the pill. */
-  overflow: hidden !important;
-}
-/* The visible highlight lives in the moz-button shadow part; the host
-   radius alone doesn't shape it. */
-.searchmode-switcher::part(button) {
-  border-radius: 999px !important;
-  background-color: var(--mc-raised) !important;
-}
-.searchmode-switcher:hover::part(button) {
-  background-color: var(--mc-line) !important;
-}
-
-/* Nav buttons keep their native geometry; only the hover fill is ours. */
-#nav-bar toolbarbutton:not(:disabled):hover::before {
-  content: "" !important;
-  position: absolute !important;
-  top: 50% !important;
-  left: 50% !important;
-  width: 26px !important;
-  height: 26px !important;
-  transform: translate(-50%, -50%) !important;
-  background: var(--mc-raised) !important;
-  border: 1px solid var(--mc-line-strong) !important;
-  border-radius: 8px !important;
-  pointer-events: none !important;
-}
-#nav-bar toolbarbutton:hover {
-  background: transparent !important;
-}
-#nav-bar toolbarbutton {
-  position: relative !important;
-}
-
-/* Window controls stay on the tab row. */
-.titlebar-buttonbox-container {
-  align-self: center !important;
-}
-
-/* Results sheet: native layout, paper palette. */
-.urlbarView {
-  background: var(--mc-ivory) !important;
-  color: var(--mc-ink) !important;
-}
-.urlbarView-row[selected],
-.urlbarView-row:hover {
-  background: var(--mc-raised) !important;
-}
-.urlbarView-title,
-.urlbarView-url {
-  color: var(--mc-ink) !important;
-}
-.searchmode-switcher:hover {
-  background: var(--mc-raised) !important;
-}
-
