@@ -28,6 +28,10 @@
   const markPaused = (tab, since) => {
     pausedTabs.set(tab, since);
     tab.setAttribute("mercury-history-paused", "true");
+    // The Places gate reads the <browser> element of the tab's context.
+    try {
+      tab.linkedBrowser?.setAttribute("mercury-history-paused", "true");
+    } catch (e) {}
     try {
       SessionStore.setCustomTabValue(
         tab,
@@ -41,6 +45,9 @@
     pausedTabs.delete(tab);
     pausedHosts.delete(tab);
     tab.removeAttribute("mercury-history-paused");
+    try {
+      tab.linkedBrowser?.removeAttribute("mercury-history-paused");
+    } catch (e) {}
     try {
       SessionStore.setCustomTabValue(tab, "mercury-history-paused", "");
     } catch (e) {}
