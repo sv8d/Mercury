@@ -452,3 +452,12 @@ toolbarseparator {
 #urlbar-input {
   color: var(--mc-ink) !important;
 }
+
+/* Search-mode switcher keeps vanilla LibreWolf's pill shape (the theme's
+   square-geometry reset had flattened it). */
+.searchmode-switcher {
+  border-radius: 999px !important;
+}
+.searchmode-switcher:hover {
+  background: var(--mc-raised) !important;
+}
