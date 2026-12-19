@@ -1,4 +1,4 @@
-# Launches the portable LibreWolf with Marionette and captures the window.
+﻿# Launches the portable LibreWolf with Marionette and captures the window.
 # Usage: capture-librewolf.ps1 [-Out ...] [-ProfileDir ...] [-Url ...]
 param(
   [string]$Out = "E:\mercury\validation\ui-prototype\capture-librewolf.png",
@@ -6,7 +6,8 @@ param(
   [string]$ProfileDir = "E:\bench\librewolf-test-profile",
   [int]$MarionettePort = 2829,
   [string]$Url = "",
-  [string]$ThemePath = "E:\mercury\validation\librewolf\userChrome.css"
+  [string]$ThemePath = "E:\mercury\validation\librewolf\userChrome.css",
+  [switch]$Probe
 )
 $ErrorActionPreference = "Stop"
 $repo = "E:\mercury"
@@ -28,7 +29,23 @@ $userJs = @(
   'user_pref("ui.systemUsesDarkTheme", 0);',
   'user_pref("marionette.enabled", true);',
   "user_pref(`"marionette.port`", $MarionettePort);",
-  'user_pref("remote.experimental.dynamicstart.prompt.enabled", false);'
+  'user_pref("remote.experimental.dynamicstart.prompt.enabled", false);',
+  # Ad/tracker blocking: strict content blocking plus a filtering DNS resolver.
+  'user_pref("browser.contentblocking.category", "strict");',
+  'user_pref("privacy.trackingprotection.enabled", true);',
+  'user_pref("privacy.trackingprotection.socialtracking.enabled", true);',
+  'user_pref("network.trr.mode", 2);',
+  'user_pref("network.trr.uri", "https://dns.adguard-dns.com/dns-query");',
+  # Speed / memory: unload idle tabs, drop bfcache viewers, no preloads.
+  'user_pref("browser.tabs.unloadOnLowMemory", true);',
+  'user_pref("browser.tabs.min_inactive_duration_before_unload", 600000);',
+  'user_pref("browser.sessionhistory.max_total_viewers", 0);',
+  'user_pref("browser.newtab.preload", false);',
+  'user_pref("browser.newtabpage.activity-stream.prerender", false);',
+  'user_pref("dom.ipc.processPrelaunch.enabled", false);',
+  'user_pref("dom.ipc.processCount", 4);',
+  'user_pref("media.autoplay.default", 5);',
+  'user_pref("media.autoplay.blocking_policy", 2);'
 ) -join "`r`n"
 Set-Content -Path (Join-Path $ProfileDir "user.js") -Value $userJs -Encoding ASCII
 
@@ -52,7 +69,12 @@ if (-not $connected) {
 
 $node = "C:\Program Files\nodejs\node.exe"
 if (-not (Test-Path $node)) { $node = "node" }
-& $node (Join-Path $repo "validation\capture-chrome.js") $MarionettePort $Out
+if ($Probe) {
+  & $node (Join-Path $repo "validation\librewolf\memory-probe.js") $MarionettePort
+} else {
+  & $node (Join-Path $repo "validation\capture-chrome.js") $MarionettePort $Out
+}
 $exit = $LASTEXITCODE
 Get-Process librewolf -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 exit $exit
+
