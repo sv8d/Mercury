@@ -1,19 +1,19 @@
 ﻿/* ==========================================================================
-   MERCURY for LibreWolf / Firefox (native horizontal chrome).
+   MERCURY for LibreWolf / Firefox.
 
-   Visual layer only. LibreWolf keeps its layout, geometry, shapes and
-   animations; this file changes colours, type and texture:
-   ivory paper, ink, stone, bronze accent, hairlines, faint dither.
+   Palette mapping over LibreWolf's native design system. Every shape,
+   size, animation and behaviour stays LibreWolf's; only colours, type and
+   the paper texture are MERCURY.
    ========================================================================== */
 
 :root {
+  /* ---- MERCURY palette ------------------------------------------------ */
   --mc-ink: #141414;
   --mc-ink-soft: #2b2b28;
   --mc-ivory: #efece3;
   --mc-raised: #f6f3ea;
   --mc-field: #fbf9f3;
   --mc-stone: #8c8779;
-  --mc-stone-light: #b8b3a6;
   --mc-line: #d6d1c4;
   --mc-line-strong: #a9a395;
   --mc-bronze: #8a6a3c;
@@ -26,17 +26,41 @@
   --mc-dither: radial-gradient(var(--mc-line) 0.5px, transparent 0.5px);
   --mc-dither-size: 3px 3px;
 
-  color-scheme: light !important;
-}
+  /* ---- LibreWolf design-system mapping -------------------------------- */
+  /* Accent: bronze instead of the stock violet. */
+  --color-accent-primary: var(--mc-bronze) !important;
+  --color-accent-primary-hover: var(--mc-bronze-soft) !important;
+  --color-accent-primary-active: var(--mc-bronze) !important;
 
-/* Theme variables LibreWolf's chrome consumes (colours only). */
-:root {
-  --toolbar-field-border-color: var(--mc-line-strong) !important;
-  --toolbar-field-focus-border-color: var(--mc-bronze) !important;
-  --toolbar-field-color: var(--mc-ink) !important;
-  --focus-outline-color: var(--mc-bronze) !important;
+  /* Chrome + buttons. */
+  --toolbar-background-color: var(--mc-ivory) !important;
+  --toolbar-color: var(--mc-ink) !important;
+  --toolbarbutton-icon-fill: var(--mc-ink-soft) !important;
+  --toolbarbutton-background-color-hover: var(--mc-raised) !important;
+  --toolbarbutton-background-color-active: var(--mc-line) !important;
+  --toolbarbutton-outline-color: var(--mc-line-strong) !important;
+  --toolbarbutton-outline-color-hover: var(--mc-line-strong) !important;
+  --toolbarbutton-outline-color-selected: var(--mc-line-strong) !important;
+
+  /* Tabs. */
+  --tab-background-color: transparent !important;
   --tab-background-color-hover: var(--mc-raised) !important;
   --tab-background-color-selected: var(--mc-raised) !important;
+  --tab-icon-margin-inline-end: 6px !important;
+
+  /* Address bar. */
+  --urlbar-background-color: #e6e1d2 !important;
+  --urlbar-box-bgcolor: var(--mc-raised) !important;
+  --urlbar-box-hover-bgcolor: var(--mc-raised) !important;
+  --urlbar-box-focus-bgcolor: var(--mc-raised) !important;
+  --toolbar-field-background-color: #e6e1d2 !important;
+  --toolbar-field-focus-background-color: var(--mc-field) !important;
+  --toolbar-field-color: var(--mc-ink) !important;
+  --toolbar-field-border-color: var(--mc-line-strong) !important;
+  --toolbar-field-focus-border-color: var(--mc-bronze) !important;
+  --focus-outline-color: var(--mc-bronze) !important;
+
+  /* Panels and menus. */
   --arrowpanel-background: var(--mc-ivory) !important;
   --arrowpanel-color: var(--mc-ink) !important;
   --arrowpanel-border-color: var(--mc-line-strong) !important;
@@ -44,13 +68,13 @@
   --panel-color: var(--mc-ink) !important;
   --panel-border-color: var(--mc-line-strong) !important;
   --panel-separator-color: var(--mc-line) !important;
-  --urlbar-box-bgcolor: var(--mc-raised) !important;
-  --urlbar-box-hover-bgcolor: var(--mc-raised) !important;
-  --urlbar-box-focus-bgcolor: var(--mc-raised) !important;
+  --panel-item-hover-bgcolor: var(--mc-raised) !important;
+
+  color-scheme: light !important;
 }
 
 /* --------------------------------------------------------------------------
-   Paper surfaces
+   Paper surfaces (the only structural touch: the halftone texture)
    -------------------------------------------------------------------------- */
 #navigator-toolbox,
 #titlebar,
@@ -64,151 +88,42 @@
   box-shadow: none !important;
 }
 
-#nav-bar {
+#TabsToolbar {
   border-bottom: 1px solid var(--mc-line) !important;
 }
-#TabsToolbar {
+#nav-bar {
   border-bottom: 1px solid var(--mc-line) !important;
 }
 #navigator-toolbox {
   border-bottom: 1px solid var(--mc-line-strong) !important;
 }
 
-/* Ink text in the chrome (icons excluded). */
-#navigator-toolbox :is(label, description, span, menuitem, menu, .tab-label) {
-  color: var(--mc-ink-soft) !important;
-}
-
 /* --------------------------------------------------------------------------
-   Tabs: native pills, MERCURY fills
+   Typography
    -------------------------------------------------------------------------- */
-.tabbrowser-tab {
-  color: var(--mc-ink-soft) !important;
-}
-.tabbrowser-tab .tab-background {
-  background: transparent !important;
-  box-shadow: none !important;
-  border: none !important;
-  transition: background-color 0.12s ease !important;
-}
-.tabbrowser-tab:hover .tab-background {
-  background: var(--mc-raised) !important;
-}
-.tabbrowser-tab[selected] .tab-background,
-.tabbrowser-tab[visuallyselected] .tab-background,
-.tabbrowser-tab[multiselected] .tab-background {
-  background: var(--mc-raised) !important;
-  box-shadow: inset 0 0 0 1px var(--mc-line-strong) !important;
-}
 .tab-label {
   font-family: var(--mc-sans) !important;
   font-size: 12px !important;
   letter-spacing: 0.02em !important;
-  color: var(--mc-ink) !important;
-}
-.tab-icon-image {
-  filter: grayscale(1) contrast(0.9) !important;
-}
-
-/* History pause indicator (set by chrome-js/mercury.uc.js). */
-.tabbrowser-tab[mercury-history-paused] .tab-background {
-  box-shadow: inset 0 0 0 1px var(--mc-bronze) !important;
-}
-.tabbrowser-tab[mercury-history-paused] .tab-label {
-  opacity: 0.6 !important;
-}
-
-/* --------------------------------------------------------------------------
-   Toolbar buttons
-   -------------------------------------------------------------------------- */
-toolbarbutton,
-.toolbarbutton-1 {
-  color: var(--mc-ink-soft) !important;
-}
-toolbarbutton:hover,
-.toolbarbutton-1:hover {
-  color: var(--mc-bronze) !important;
-}
-toolbarbutton .toolbarbutton-icon,
-.toolbarbutton-1 .toolbarbutton-icon {
-  filter: grayscale(1) !important;
-}
-
-/* --------------------------------------------------------------------------
-   Address bar: LibreWolf's shape and behaviour, MERCURY colours
-   -------------------------------------------------------------------------- */
-.urlbar-background,
-#searchbar {
-  background: #e6e1d2 !important;
-}
-#urlbar[focused] .urlbar-background,
-#urlbar[open] .urlbar-background {
-  background: var(--mc-field) !important;
-}
-#urlbar {
-  font-family: var(--mc-mono) !important;
 }
 #urlbar-input {
   font-family: var(--mc-mono) !important;
-  color: var(--mc-ink) !important;
 }
 #urlbar-input::placeholder {
   color: var(--mc-stone) !important;
   font-style: italic !important;
-}
-
-/* Results sheet. */
-.urlbarView {
-  background: var(--mc-ivory) !important;
-  color: var(--mc-ink) !important;
-}
-.urlbarView-row[selected],
-.urlbarView-row:hover {
-  background: var(--mc-raised) !important;
 }
 .urlbarView-url {
   font-family: var(--mc-mono) !important;
   color: var(--mc-stone) !important;
 }
 
-/* Keep the input row's outline above the results sheet. */
-.urlbar-input-container {
-  position: relative !important;
-  z-index: 3 !important;
+/* Monochrome favicons, like the rest of MERCURY. */
+.tab-icon-image {
+  filter: grayscale(1) contrast(0.9) !important;
 }
 
-/* MERCURY bronze ring instead of the theme accent. */
-#urlbar {
-  --focus-outline-color: var(--mc-bronze) !important;
-}
-
-/* Search-mode highlight: clip its inner square fill to a pill. */
-.searchmode-switcher {
-  border-radius: 999px !important;
-  overflow: hidden !important;
-}
-
-/* --------------------------------------------------------------------------
-   Menus, panels, popups
-   -------------------------------------------------------------------------- */
-menupopup,
-panel,
-.panel-subview-body,
-#appMenu-popup,
-#tabContextMenu,
-#contentAreaContextMenu {
-  background: var(--mc-ivory) !important;
-  color: var(--mc-ink) !important;
-  border: 1px solid var(--mc-line-strong) !important;
-}
-menuitem,
-menu {
-  color: var(--mc-ink-soft) !important;
-}
-menuitem:hover,
-menu:hover,
-menuitem[_moz-menuactive="true"],
-menu[_moz-menuactive="true"] {
-  background: var(--mc-raised) !important;
-  color: var(--mc-bronze) !important;
+/* History pause indicator (set by chrome-js/mercury.uc.js). */
+.tabbrowser-tab[mercury-history-paused] .tab-label {
+  opacity: 0.6 !important;
 }
