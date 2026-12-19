@@ -356,7 +356,14 @@ toolbarseparator {
 /* The theme's square-geometry reset flattens LibreWolf's own rounded
    shapes; restore the native ones inside the address bar. */
 .urlbar-background {
+  border-radius: var(--urlbar-background-border-radius) !important;
+}
+.urlbar-input-container {
   border-radius: var(--urlbar-border-radius) !important;
+}
+#urlbar[open] > .urlbar-background {
+  border-top-left-radius: var(--urlbar-background-border-top-radius-open) !important;
+  border-top-right-radius: var(--urlbar-background-border-top-radius-open) !important;
 }
 .urlbarView {
   border-radius: var(--urlbarview-border-radius) !important;
