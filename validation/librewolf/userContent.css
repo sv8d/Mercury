@@ -42,10 +42,16 @@
   body {
     background-color: #f4f0e4 !important;
     background-image:
-      radial-gradient(circle at center, #d6d1c4 0.7px, transparent 1px),
-      radial-gradient(circle at center, rgba(214, 209, 196, 0.5) 0.7px, transparent 1px) !important;
+      radial-gradient(circle at center, #d6d1c4 0.8px, transparent 1.1px),
+      radial-gradient(circle at center, rgba(214, 209, 196, 0.5) 0.8px, transparent 1.1px) !important;
     background-size: 3px 3px, 3px 3px !important;
     background-position: 0 0, 1.5px 1.5px !important;
+  }
+  /* The app paints its own background through this token; make it
+     transparent so the paper texture shows through. */
+  :root {
+    --newtab-background-color: transparent !important;
+    --newtab-background-color-secondary: #f6f3ea !important;
   }
   #root,
   #root > *,
