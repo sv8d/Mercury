@@ -129,6 +129,9 @@
 }
 
 /* History pause indicator (set by chrome-js/mercury.uc.js). */
+.tabbrowser-tab[mercury-history-paused] .tab-background {
+  box-shadow: inset 0 0 0 1px var(--mc-bronze) !important;
+}
 .tabbrowser-tab[mercury-history-paused] .tab-label {
   opacity: 0.6 !important;
 }

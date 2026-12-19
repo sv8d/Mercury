@@ -109,10 +109,10 @@
     const hibernate = document.getElementById("mercury-hibernate-tab");
     const host = (tab.linkedBrowser?.currentURI?.host || "").toLowerCase();
     if (pauseTab) {
-      pauseTab.setAttribute("checked", isTabPaused(tab));
+      pauseTab.toggleAttribute("checked", isTabPaused(tab));
     }
     if (pauseSite) {
-      pauseSite.setAttribute("checked", pausedSites.has(host));
+      pauseSite.toggleAttribute("checked", pausedSites.has(host));
       pauseSite.hidden = !host;
     }
     if (hibernate) {

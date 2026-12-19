@@ -1,4 +1,4 @@
-// Verifies MERCURY history pause in LibreWolf via the real context-menu
+﻿// Verifies MERCURY history pause in LibreWolf via the real context-menu
 // commands. Usage: node history-pause-probe.js <port>
 const net = require('net');
 
@@ -59,7 +59,7 @@ const script = `
     const tab = g.selectedTab;
     const menu = document.getElementById("tabContextMenu");
     const syncMenu = () => { menu.dispatchEvent(new Event("popupshowing")); };
-    const checked = () => document.getElementById("mercury-pause-tab").getAttribute("checked") === "true";
+    const checked = () => document.getElementById("mercury-pause-tab").hasAttribute("checked");
     const visits = async (url) => {
       try {
         const entry = await PlacesUtils.history.fetch(url, { includeVisits: true });
@@ -90,6 +90,7 @@ const script = `
     document.getElementById("mercury-pause-tab").dispatchEvent(new Event("command"));
     syncMenu();
     out.pausedAfterUnpause = checked();
+    out.checkedAttrAfterUnpause = document.getElementById("mercury-pause-tab").hasAttribute("checked");
     await load("https://example.com/?mercury=2");
     out.phase2 = await visits("https://example.com/?mercury=2");
     // Phase 3: site pause blocks a different URL on the same host.
@@ -128,3 +129,5 @@ async function run() {
   socket.end();
   process.exit(0);
 }
+
+
