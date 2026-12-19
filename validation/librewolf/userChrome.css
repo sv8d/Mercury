@@ -409,3 +409,46 @@ toolbarseparator {
 .titlebar-buttonbox-container {
   align-self: center !important;
 }
+
+/* Expanded address bar: one paper card with the results sheet attached,
+   no purple focus ring from the default theme. */
+#urlbar {
+  --focus-outline-color: transparent !important;
+}
+/* The purple ring is an outline on the input container, not the pill. */
+#urlbar,
+.urlbar-input-container,
+#urlbar-input {
+  outline: none !important;
+}
+#urlbar[focused] > .urlbar-background,
+#urlbar[open] > .urlbar-background,
+#urlbar[breakout][breakout-extend] > .urlbar-background {
+  border-radius: 14px !important;
+  background: var(--mc-ivory) !important;
+  border: 1px solid var(--mc-line-strong) !important;
+  outline: none !important;
+  box-shadow: 0 6px 24px rgba(43, 43, 40, 0.12) !important;
+}
+#urlbar[open] > .urlbar-background {
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+.urlbarView {
+  background: var(--mc-ivory) !important;
+  color: var(--mc-ink) !important;
+  border: 1px solid var(--mc-line-strong) !important;
+  border-top: none !important;
+  border-radius: 0 0 14px 14px !important;
+}
+.urlbarView-row[selected],
+.urlbarView-row:hover {
+  background: var(--mc-raised) !important;
+}
+.urlbarView-title,
+.urlbarView-url {
+  color: var(--mc-ink) !important;
+}
+#urlbar-input {
+  color: var(--mc-ink) !important;
+}
