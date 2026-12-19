@@ -1,4 +1,4 @@
-// Builds every strip feature at once and audits horizontal geometry.
+﻿// Builds every strip feature at once and audits horizontal geometry.
 // Usage: node full-check-probe.js <port>
 const net = require('net');
 const fs = require('fs');
@@ -170,47 +170,6 @@ const audit = `
         n = n.parentElement;
       }
     }
-    // Paint debug: mark the first tab label so the screenshot shows where
-    // its layout box sits relative to the rendered glyphs.
-    const lab = (() => {
-      const tabs = [...document.querySelectorAll(".tabbrowser-tab")];
-      for (const t of tabs) {
-        const l = t.querySelector(".tab-label");
-        if (l && l.getBoundingClientRect().width > 0 && !t.hasAttribute("zen-essential")) return l;
-      }
-      return null;
-    })();
-    if (lab) {
-      lab.style.setProperty("background", "rgba(255,0,0,0.55)", "important");
-      lab.style.setProperty("outline", "1px solid blue", "important");
-      lab.style.setProperty("line-height", "30px", "important");
-      const cont = lab.closest(".tab-label-container");
-      if (cont) {
-        cont.style.setProperty("background", "rgba(0,128,0,0.35)", "important");
-      }
-      const tc = lab.closest(".tab-content");
-      if (tc) {
-        tc.style.setProperty("outline", "2px solid orange", "important");
-      }
-      // Second labelled tab: test overflow instead of line-height.
-      const tabs2 = [...document.querySelectorAll(".tabbrowser-tab")].filter((t) =>
-        t.querySelector(".tab-label")?.getBoundingClientRect().width > 0 && !t.hasAttribute("zen-essential"));
-      const lab2 = tabs2[1]?.querySelector(".tab-label");
-      if (lab2) {
-        lab2.style.setProperty("background", "rgba(255,0,255,0.5)", "important");
-        lab2.style.setProperty("overflow", "visible", "important");
-        const c2 = lab2.closest(".tab-label-container");
-        if (c2) c2.style.setProperty("overflow", "visible", "important");
-      }
-      // Third: test font normalisation.
-      const lab3 = tabs2[2]?.querySelector(".tab-label");
-      if (lab3) {
-        lab3.style.setProperty("background", "rgba(0,128,255,0.5)", "important");
-        lab3.style.setProperty("font-family", "sans-serif", "important");
-        lab3.style.setProperty("font-size", "12px", "important");
-        lab3.style.setProperty("line-height", "normal", "important");
-      }
-    }
     return JSON.stringify({
       problems: problems,
       diag: diag,
@@ -242,3 +201,4 @@ async function run() {
   socket.end();
   process.exit(0);
 }
+

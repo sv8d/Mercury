@@ -368,13 +368,14 @@ toolbarseparator {
   /* Let the strip containers span the window, not the old sidebar width,
      while keeping the tab area scrollable: the outer tabbrowser scrollbox
      must stay window-width so its scrollport can overflow. */
-  /* The workspace is content-sized so the scrollbox can scroll it when the
-     strip overflows; the sections inside span it. */
+  /* The workspace fills the strip so its tabs can shrink as more are
+     added; the scrollbox still scrolls if even the minimum widths don't
+     fit. */
   zen-workspace {
-    width: max-content !important;
+    width: auto !important;
     max-width: none !important;
     min-width: 0 !important;
-    flex: 0 0 auto !important;
+    flex: 1 1 auto !important;
   }
   .workspace-arrowscrollbox,
   .zen-workspace-tabs-section {
@@ -382,6 +383,12 @@ toolbarseparator {
     max-width: none !important;
     min-width: 0 !important;
     flex: 1 1 auto !important;
+  }
+  /* The pinned section never shrinks below its content (folders there would
+     otherwise paint over the next section's tabs); the normal section
+     absorbs the shrink so its tabs can still compact. */
+  .zen-workspace-pinned-tabs-section {
+    flex: 0 0 auto !important;
   }
   #zen-tabs-wrapper {
     width: auto !important;
@@ -410,15 +417,19 @@ toolbarseparator {
   .tabbrowser-tab {
     height: 30px !important;
     max-width: 240px !important;
-    min-width: 88px !important;
-    /* Content-sized pills like Helium (Zen sets flex-grow:100); they grow
-       no further than 240px and shrink when the strip fills up. */
+    /* Shrink as tabs are added, down to an icon-sized pill; the strip
+       scrolls only if even that doesn't fit. */
+    min-width: 36px !important;
     flex: 0 1 auto !important;
     width: auto !important;
     /* No gap between pills: they touch. First pill inset via section
        padding below. */
     margin-inline: 0 !important;
     margin-block: 0 !important;
+  }
+  .tabbrowser-tab .tab-content,
+  .tabbrowser-tab .tab-stack {
+    min-width: 0 !important;
   }
   .zen-workspace-normal-tabs-section,
   .zen-workspace-pinned-tabs-section {
@@ -616,6 +627,9 @@ toolbarseparator {
   zen-folder {
     flex-direction: row !important;
     align-items: center !important;
+    /* Never shrink below its content: its tabs can shrink inside, but a
+       narrower folder makes them paint over the next tab. */
+    flex: 0 0 auto !important;
     width: auto !important;
     min-width: 0 !important;
     max-width: none !important;
@@ -703,6 +717,29 @@ toolbarseparator {
   }
   /* Single-line tab labels: drop Zen's pinned-url subtitle line. */
   .zen-tab-sublabel {
+    display: none !important;
+  }
+  /* Icon-only pills once a tab is squeezed to the minimum width (the
+     manager marks them): a 36px pill can't fit a label, so show the
+     favicon centered instead of two clipped letters. */
+  .tabbrowser-tab[mercury-narrow] .tab-label-container,
+  .tabbrowser-tab[mercury-narrow] .tab-close-button {
+    display: none !important;
+  }
+  .tabbrowser-tab[mercury-narrow] .tab-icon-stack {
+    margin: 0 auto !important;
+  }
+  /* Icon-only tabs without a favicon would be blank pills; show a neutral
+     site marker instead (guarded so real favicons are untouched). */
+  .tabbrowser-tab[mercury-narrow]:not([image]):not([zen-essential]) .tab-icon-stack::before {
+    content: "◯" !important;
+    font-size: 12px !important;
+    line-height: 16px !important;
+    color: var(--mc-stone) !important;
+  }
+  /* Zen's placeholder tab anchoring pinned containers is hidden in the
+     vertical strip; hide it here too instead of showing a blank pill. */
+  .tabbrowser-tab[zen-empty-tab] {
     display: none !important;
   }
   /* Titlebar spacers (hidden by Zen in vertical mode) show in horizontal
