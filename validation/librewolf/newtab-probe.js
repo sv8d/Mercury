@@ -61,7 +61,7 @@ async function run() {
       return (async () => {
         const tab = gBrowser.addTab("about:newtab", { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
         gBrowser.selectedTab = tab;
-        await new Promise((r) => setTimeout(r, 2500));
+        await new Promise((r) => setTimeout(r, 6000));
         return gBrowser.selectedBrowser.currentURI.spec;
       })();
     `,
@@ -82,6 +82,7 @@ async function run() {
         return JSON.stringify({
           doc: doc, classes: classes,
           bodyBg: String(getComputedStyle(document.body).backgroundImage).slice(0, 90),
+          stack: [100, 300, 900, 500].map((x, i) => [x, [300, 300, 300, 300][i]]).map(([x, y]) => ({ at: [x, y], els: document.elementsFromPoint(x, y).slice(0, 6).map((e) => ({ tag: e.tagName.toLowerCase(), id: e.id || null, cls: (typeof e.className === "string" ? e.className : "").slice(0, 30), bg: getComputedStyle(e).backgroundColor, bgi: String(getComputedStyle(e).backgroundImage).slice(0, 40) })) })),
           bodyBgColor: getComputedStyle(document.body).backgroundColor, hasWordmark: !!wordmark, hasLogo: !!logo, hasSearch: !!search,
           wordmarkBg: cs ? cs.backgroundImage : null,
           wordmarkFont: cs ? cs.fontFamily + " " + cs.fontSize : null,
@@ -100,6 +101,7 @@ async function run() {
   socket.end();
   process.exit(0);
 }
+
 
 
 

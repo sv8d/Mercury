@@ -35,13 +35,14 @@
     box-shadow: none !important;
     color: #2b2b28 !important;
   }
-  /* Paper with the MERCURY halftone screen: two very fine dot grids, the
-     second offset half a cell, like the Zen-era new tab. */
+  /* Paper with the MERCURY halftone screen: two fine dot grids, the
+     second offset half a cell, using the same dot colour as the chrome
+     texture so it reads on the page. */
   body {
     background-color: #f4f0e4 !important;
     background-image:
-      radial-gradient(circle at center, rgba(43, 43, 40, 0.08) 0.5px, transparent 0.8px),
-      radial-gradient(circle at center, rgba(43, 43, 40, 0.04) 0.5px, transparent 0.8px) !important;
+      radial-gradient(circle at center, #d6d1c4 0.6px, transparent 0.9px),
+      radial-gradient(circle at center, rgba(214, 209, 196, 0.5) 0.6px, transparent 0.9px) !important;
     background-size: 3px 3px, 3px 3px !important;
     background-position: 0 0, 1.5px 1.5px !important;
   }
