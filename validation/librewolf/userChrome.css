@@ -367,6 +367,12 @@ toolbarseparator {
 }
 .urlbarView {
   border-radius: var(--urlbarview-border-radius) !important;
+  /* Keep the input pill's bottom edge visible: native LibreWolf leaves a
+     gap between the address row and the results sheet. */
+  margin-block-start: 5px !important;
+}
+.urlbarView-row {
+  border-radius: calc(var(--urlbarview-row-gutter) + var(--urlbar-inner-border-radius)) !important;
 }
 .searchmode-switcher {
   border-radius: 999px !important;

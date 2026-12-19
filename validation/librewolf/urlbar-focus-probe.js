@@ -90,7 +90,7 @@ const dump = `
       containerPosition: ccs ? ccs.position : null,
       styles: (() => {
         const pack = (el) => { if (!el) return null; const cs = getComputedStyle(el); return { outline: cs.outline, outlineColor: cs.outlineColor, boxShadow: String(cs.boxShadow).slice(0, 60), border: cs.border, borderColor: cs.borderColor, borderTopColor: cs.borderTopColor, radius: cs.borderRadius, radiusTL: cs.borderTopLeftRadius, radiusBL: cs.borderBottomLeftRadius }; };
-        return { urlbar: pack(u), bg: pack(bg), inputContainer: pack(u?.querySelector(".urlbar-input-container")), input: pack(input) };
+        return { urlbar: pack(u), bg: pack(bg), view: pack(view), row: pack(u?.querySelector(".urlbarView-row")), inputContainer: pack(u?.querySelector(".urlbar-input-container")), input: pack(input) };
       })(),
       focused: u?.hasAttribute("focused"), open: u?.hasAttribute("open"),
       breakout: u?.getAttribute("breakout-extend"),
@@ -131,6 +131,7 @@ async function run() {
   socket.end();
   process.exit(0);
 }
+
 
 
 
