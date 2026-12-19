@@ -1,0 +1,68 @@
+﻿# Launches portable LibreWolf with the MERCURY profile (theme + chrome JS
+# + prefs). This is the "use it like a normal browser" entry point.
+# Usage: powershell -ExecutionPolicy Bypass -File validation\librewolf\run-librewolf.ps1
+param(
+  [string]$LibreWolfBin = "E:\browsers\firefox-src\firefox-162.0\obj-mercury\dist\bin\firefox.exe",
+  [string]$ProfileDir = "E:\bench\mercury-built-profile",
+  [string]$ThemePath = "E:\mercury\validation\librewolf\userChrome.css"
+)
+$ErrorActionPreference = "Stop"
+$repo = "E:\mercury"
+
+if (-not (Test-Path $LibreWolfBin)) { Write-Error "LibreWolf binary not found: $LibreWolfBin"; exit 1 }
+New-Item -ItemType Directory -Force $ProfileDir | Out-Null
+
+# Theme.
+$chromeDir = Join-Path $ProfileDir "chrome"
+New-Item -ItemType Directory -Force $chromeDir | Out-Null
+Copy-Item $ThemePath (Join-Path $chromeDir "userChrome.css") -Force
+$contentSrc = Join-Path $repo "validation\librewolf\userContent.css"
+if (Test-Path $contentSrc) {
+  Copy-Item $contentSrc (Join-Path $chromeDir "userContent.css") -Force
+}
+
+# Chrome JS (fx-autoconfig).
+$jsSrc = Join-Path $repo "validation\librewolf\chrome-js"
+$jsDst = Join-Path $chromeDir "JS"
+New-Item -ItemType Directory -Force $jsDst | Out-Null
+if (Test-Path $jsSrc) {
+  Copy-Item (Join-Path $jsSrc "*.uc.js") $jsDst -Force
+}
+
+# Prefs.
+Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
+  'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);',
+  'user_pref("browser.shell.checkDefaultBrowser", false);',
+  'user_pref("browser.aboutwelcome.enabled", false);',
+  'user_pref("datareporting.policy.dataSubmissionEnabled", false);',
+  'user_pref("app.update.disabledForTesting", true);',
+  'user_pref("layout.css.prefers-color-scheme.content-override", 1);',
+  'user_pref("browser.theme.content-theme", 1);',
+  'user_pref("browser.theme.toolbar-theme", 1);',
+  'user_pref("ui.systemUsesDarkTheme", 0);',
+  # Ad/tracker blocking: strict content blocking plus a filtering DNS resolver.
+  'user_pref("browser.contentblocking.category", "strict");',
+  'user_pref("privacy.trackingprotection.enabled", true);',
+  'user_pref("privacy.trackingprotection.socialtracking.enabled", true);',
+  'user_pref("network.trr.mode", 2);',
+  'user_pref("network.trr.uri", "https://dns.adguard-dns.com/dns-query");',
+  # Speed / memory: unload idle tabs, drop bfcache viewers, no preloads.
+  'user_pref("browser.tabs.unloadOnLowMemory", true);',
+  'user_pref("browser.tabs.min_inactive_duration_before_unload", 600000);',
+  'user_pref("browser.sessionhistory.max_total_viewers", 0);',
+  'user_pref("browser.newtab.preload", false);',
+  'user_pref("browser.newtabpage.activity-stream.prerender", false);',
+  'user_pref("dom.ipc.processPrelaunch.enabled", false);',
+  'user_pref("dom.ipc.processCount", 4);',
+  'user_pref("media.autoplay.default", 5);',
+  'user_pref("media.autoplay.blocking_policy", 2);'
+) -Encoding ASCII
+
+Get-Process firefox -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 1
+
+$env:MOZ_REMOTE_ALLOW_SYSTEM_ACCESS = "0"
+Start-Process -FilePath $LibreWolfBin -ArgumentList @("-profile", "`"$ProfileDir`"", "-no-remote")
+Write-Output "Launched LibreWolf with MERCURY profile $ProfileDir"
+
+
