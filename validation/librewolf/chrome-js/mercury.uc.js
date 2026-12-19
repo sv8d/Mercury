@@ -6,6 +6,7 @@
 (() => {
   const PAUSED_SITES_PREF = "mercury.history.paused_sites";
   const pausedTabs = new WeakMap(); // tab -> pause start (Date.now())
+  const pausedHosts = new WeakMap(); // tab -> { host, since }
 
   const loadPausedSites = () => {
     const raw = Services.prefs.getStringPref(PAUSED_SITES_PREF, "");
@@ -34,13 +35,34 @@
         String(since)
       );
     } catch (e) {}
+    notePausedTab(tab);
   };
   const unmarkPaused = (tab) => {
     pausedTabs.delete(tab);
+    pausedHosts.delete(tab);
     tab.removeAttribute("mercury-history-paused");
     try {
       SessionStore.setCustomTabValue(tab, "mercury-history-paused", "");
     } catch (e) {}
+  };
+  // Track the host a paused tab is on: visits are matched by host, not only by
+  // exact URL, because search and redirects record URLs the tab never exposes
+  // as its current URI.
+  const notePausedTab = (tab) => {
+    const since = pausedTabs.get(tab);
+    if (!since || !tab?.linkedBrowser) {
+      return;
+    }
+    let uri = null;
+    try {
+      uri = tab.linkedBrowser.currentURI;
+    } catch (e) {}
+    if (!uri || !uri.host) {
+      return;
+    }
+    const host = uri.host.toLowerCase();
+    pausedHosts.set(tab, { host, since });
+    dropVisitsFor(uri.spec, since);
   };
   const restorePaused = (tab) => {
     if (!tab || pausedTabs.has(tab)) {
@@ -79,14 +101,10 @@
         drop = true;
       } else {
         for (const tab of gBrowser.tabs) {
-          const since = pausedTabs.get(tab);
-          if (
-            since &&
-            tab.linkedBrowser &&
-            tab.linkedBrowser.currentURI?.spec === visit.url
-          ) {
-            dropVisitsFor(visit.url, since);
-            drop = false; // removed with the tab's pause window
+          const paused = pausedHosts.get(tab);
+          if (paused && host && host === paused.host) {
+            dropVisitsFor(visit.url, paused.since);
+            drop = false; // removed within the tab's pause window
             break;
           }
         }
@@ -280,7 +298,9 @@
   // Keep the site-pause indicator in sync with navigation.
   gBrowser.addTabsProgressListener({
     onLocationChange(browser) {
-      markSitePaused(gBrowser.getTabForBrowser(browser));
+      const tab = gBrowser.getTabForBrowser(browser);
+      markSitePaused(tab);
+      notePausedTab(tab);
     },
   });
   gBrowser.tabContainer.addEventListener("TabSelect", markAllSitePaused);
