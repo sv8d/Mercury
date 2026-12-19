@@ -133,13 +133,11 @@
    pill background (the tab element itself is square) so the dashes follow
    the pill's rounded shape. */
 .tabbrowser-tab[mercury-history-paused] .tab-background {
-  outline: 2px dashed var(--mc-bronze) !important;
-  outline-offset: -4px !important;
+  border: 2px dashed var(--mc-bronze) !important;
   box-shadow: none !important;
 }
 .tabbrowser-tab[mercury-site-paused]:not([mercury-history-paused]) .tab-background {
-  outline: 2px dashed var(--mc-line-strong) !important;
-  outline-offset: -4px !important;
+  border: 2px dashed var(--mc-line-strong) !important;
 }
 .tabbrowser-tab[mercury-history-paused] .tab-label {
   opacity: 0.6 !important;

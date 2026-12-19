@@ -83,6 +83,7 @@ const script = `
     out.pausedStored = (() => { try { return SessionStore.getCustomTabValue(tab, "mercury-history-paused"); } catch (e) { return "err"; } })();
     out.tabOutline = (() => { const cs = getComputedStyle(tab); return cs.outlineStyle + " " + cs.outlineWidth + " " + cs.outlineColor + " offset=" + cs.outlineOffset; })();
     out.bgOutline = (() => { const bg = tab.querySelector(".tab-background"); if (!bg) return null; const cs = getComputedStyle(bg); return cs.outlineStyle + " " + cs.outlineWidth + " " + cs.outlineColor + " offset=" + cs.outlineOffset + " radius=" + cs.borderRadius; })();
+    out.rings = (() => { const bg = tab.querySelector(".tab-background"); const pack = (el) => { if (!el) return null; const cs = getComputedStyle(el); return { border: cs.border, borderColor: cs.borderColor, boxShadow: String(cs.boxShadow).slice(0, 80), outline: cs.outline }; }; return { tab: pack(tab), bg: pack(bg) }; })();
     g.reloadTab(tab);
     await wait(3500);
     out.phase1b = await visits("https://example.com/?mercury=1");
@@ -133,6 +134,7 @@ async function run() {
   socket.end();
   process.exit(0);
 }
+
 
 
 
