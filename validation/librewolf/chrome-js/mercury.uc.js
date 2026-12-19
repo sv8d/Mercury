@@ -360,6 +360,53 @@
     window.addEventListener("load", setupMode, { once: true });
   }
 
+  // ---- De-branding: LibreWolf -> MERCURY in the chrome --------------------
+  const BRAND_RE = /LibreWolf/g;
+  let deBrandTimer = 0;
+  const renameBrandIn = (root) => {
+    if (!root) {
+      return;
+    }
+    if (root.nodeType === Node.ELEMENT_NODE && root.hasAttribute("label")) {
+      const label = root.getAttribute("label");
+      if (label && label.includes("LibreWolf")) {
+        root.setAttribute("label", label.replace(BRAND_RE, "MERCURY"));
+      }
+    }
+    if (root.nodeType === Node.ELEMENT_NODE) {
+      for (const el of root.querySelectorAll("[label]")) {
+        const label = el.getAttribute("label");
+        if (label && label.includes("LibreWolf")) {
+          el.setAttribute("label", label.replace(BRAND_RE, "MERCURY"));
+        }
+      }
+    }
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.nodeValue && node.nodeValue.includes("LibreWolf")) {
+        node.nodeValue = node.nodeValue.replace(BRAND_RE, "MERCURY");
+      }
+    }
+  };
+  const scheduleDeBrand = () => {
+    clearTimeout(deBrandTimer);
+    deBrandTimer = setTimeout(() => renameBrandIn(document.documentElement), 250);
+  };
+  const initDeBrand = () => {
+    renameBrandIn(document.documentElement);
+    new MutationObserver(scheduleDeBrand).observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+  };
+  if (document.readyState === "complete") {
+    initDeBrand();
+  } else {
+    window.addEventListener("load", initDeBrand, { once: true });
+  }
+
   // Restore paused tabs from the session store and follow newly opened ones.
   for (const tab of gBrowser.tabs) {
     restorePaused(tab);
