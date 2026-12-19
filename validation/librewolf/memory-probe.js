@@ -61,10 +61,13 @@ const memScript = `
   return (async () => {
     if (!ChromeUtils.requestProcInfo) return "no-requestProcInfo";
     const info = await ChromeUtils.requestProcInfo();
-    const procs = Array.isArray(info) ? info : (info.processes || []);
-    const sum = procs.reduce((acc, p) => acc + (p.memory || 0), 0);
-    return JSON.stringify({ count: procs.length, totalMB: Math.round(sum / 1024 / 1024),
-      byType: procs.reduce((acc, p) => { acc[p.type] = (acc[p.type] || 0) + Math.round((p.memory || 0) / 1024 / 1024); return acc; }, {}) });
+    // The API returns a process tree (root with children).
+    const flat = [];
+    const walk = (p) => { flat.push(p); for (const c of p.children || []) walk(c); };
+    walk(info);
+    const sum = flat.reduce((acc, p) => acc + (p.memory || 0), 0);
+    return JSON.stringify({ count: flat.length, totalMB: Math.round(sum / 1024 / 1024),
+      byType: flat.reduce((acc, p) => { acc[p.type] = (acc[p.type] || 0) + Math.round((p.memory || 0) / 1024 / 1024); return acc; }, {}) });
   })();
 `;
 
@@ -101,7 +104,7 @@ async function run() {
       const g = window.gBrowser;
       let n = 0;
       for (const t of g.tabs.slice(1, 7)) {
-        if (!t.selected && t.linkedBrowser) { g.discardBrowser(t.linkedBrowser); n++; }
+        if (!t.selected && g.discardBrowser(t)) { n++; }
       }
       await new Promise((r) => setTimeout(r, 2500));
       return "discarded=" + n;
@@ -113,4 +116,7 @@ async function run() {
   socket.end();
   process.exit(0);
 }
+
+
+
 

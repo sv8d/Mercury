@@ -79,6 +79,8 @@ const script = `
     document.getElementById("mercury-pause-tab").dispatchEvent(new Event("command"));
     syncMenu();
     out.pausedAfterCommand = checked();
+    out.pausedAttr = tab.getAttribute("mercury-history-paused");
+    out.pausedStored = (() => { try { return SessionStore.getCustomTabValue(tab, "mercury-history-paused"); } catch (e) { return "err"; } })();
     g.reloadTab(tab);
     await wait(3500);
     out.phase1b = await visits("https://example.com/?mercury=1");

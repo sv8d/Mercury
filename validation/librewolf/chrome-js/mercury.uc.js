@@ -23,6 +23,38 @@
 
   const isTabPaused = (tab) => pausedTabs.has(tab);
 
+  // Per-tab pause survives restarts through the session store.
+  const markPaused = (tab, since) => {
+    pausedTabs.set(tab, since);
+    tab.setAttribute("mercury-history-paused", "true");
+    try {
+      SessionStore.setCustomTabValue(
+        tab,
+        "mercury-history-paused",
+        String(since)
+      );
+    } catch (e) {}
+  };
+  const unmarkPaused = (tab) => {
+    pausedTabs.delete(tab);
+    tab.removeAttribute("mercury-history-paused");
+    try {
+      SessionStore.setCustomTabValue(tab, "mercury-history-paused", "");
+    } catch (e) {}
+  };
+  const restorePaused = (tab) => {
+    if (!tab || pausedTabs.has(tab)) {
+      return;
+    }
+    let value = "";
+    try {
+      value = SessionStore.getCustomTabValue(tab, "mercury-history-paused");
+    } catch (e) {}
+    if (value) {
+      markPaused(tab, Number(value) || Date.now());
+    }
+  };
+
   const dropVisitsFor = (url, sinceMs) => {
     try {
       PlacesUtils.history
@@ -94,9 +126,9 @@
       return;
     }
     if (pausedTabs.has(tab)) {
-      pausedTabs.delete(tab);
+      unmarkPaused(tab);
     } else {
-      pausedTabs.set(tab, Date.now());
+      markPaused(tab, Date.now());
     }
   };
 
@@ -182,4 +214,12 @@
   } else {
     window.addEventListener("load", setupMenu, { once: true });
   }
+
+  // Restore paused tabs from the session store and follow newly opened ones.
+  for (const tab of gBrowser.tabs) {
+    restorePaused(tab);
+  }
+  gBrowser.tabContainer.addEventListener("TabOpen", (event) =>
+    restorePaused(event.target)
+  );
 })();

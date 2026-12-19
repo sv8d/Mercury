@@ -295,8 +295,12 @@ toolbarseparator {
 /* --------------------------------------------------------------------------
    Horizontal tab strip (native Firefox/LibreWolf layout)
    -------------------------------------------------------------------------- */
+#tabbrowser-tabs {
+  align-items: center !important;
+}
 .tabbrowser-tab {
   height: 32px !important;
+  align-self: center !important;
   margin: 0 !important;
   padding-inline: 2px !important;
   max-width: 240px !important;
@@ -312,6 +316,17 @@ toolbarseparator {
   background: transparent !important;
   box-shadow: none !important;
   transition: background-color 0.12s ease, border-color 0.12s ease !important;
+  /* Match the 32px tab box exactly (Zen-style sizing leaves it offset). */
+  height: 32px !important;
+  min-height: 0 !important;
+  max-height: 32px !important;
+  margin-block: 0 !important;
+}
+.tabbrowser-tab[mercury-history-paused] .tab-background {
+  border: 1px dashed var(--mc-bronze) !important;
+}
+.tabbrowser-tab[mercury-history-paused] .tab-label {
+  opacity: 0.6 !important;
 }
 .tabbrowser-tab:hover .tab-background {
   background: var(--mc-raised) !important;
