@@ -38,9 +38,9 @@
   --toolbarbutton-icon-fill: var(--mc-ink-soft) !important;
   --toolbarbutton-background-color-hover: var(--mc-raised) !important;
   --toolbarbutton-background-color-active: var(--mc-line) !important;
-  --toolbarbutton-outline-color: var(--mc-line-strong) !important;
-  --toolbarbutton-outline-color-hover: var(--mc-line-strong) !important;
-  --toolbarbutton-outline-color-selected: var(--mc-line-strong) !important;
+  --toolbarbutton-outline-color: transparent !important;
+  --toolbarbutton-outline-color-hover: transparent !important;
+  --toolbarbutton-outline-color-selected: var(--mc-bronze) !important;
 
   /* Tabs. */
   --tab-background-color: transparent !important;
