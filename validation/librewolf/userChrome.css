@@ -181,19 +181,10 @@ toolbarbutton .toolbarbutton-icon,
 }
 
 /* --------------------------------------------------------------------------
-   Address field
+   Address field (colours only: LibreWolf keeps its shape and behavior)
    -------------------------------------------------------------------------- */
 .urlbar-background {
   background: var(--mc-field) !important;
-  border: 1px solid var(--mc-line-strong) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  outline: none !important;
-}
-#urlbar[focused] .urlbar-background,
-#urlbar[open] .urlbar-background {
-  border-color: var(--mc-bronze) !important;
-  outline: 1px solid var(--mc-bronze) !important;
 }
 #urlbar:hover .urlbar-background {
   background: var(--mc-field) !important;
@@ -204,35 +195,23 @@ moz-urlbar#urlbar {
 #urlbar-input {
   font-family: var(--mc-mono) !important;
   color: var(--mc-ink) !important;
-  font-size: 12px !important;
 }
 #urlbar-input::placeholder {
   color: var(--mc-stone) !important;
   font-style: italic !important;
-}
-#identity-box {
-  border-right: 1px solid var(--mc-line) !important;
 }
 
 /* URL bar results panel. */
 .urlbarView {
   font-family: var(--mc-sans) !important;
 }
-.urlbarView-row {
-  border-radius: 0 !important;
-}
 .urlbarView-row[selected],
 .urlbarView-row:hover {
   background: var(--mc-raised) !important;
 }
-.urlbarView-row[selected] .urlbarView-title,
-.urlbarView-row:hover .urlbarView-title {
-  color: var(--mc-bronze) !important;
-}
 .urlbarView-url {
   font-family: var(--mc-mono) !important;
   color: var(--mc-stone) !important;
-  font-size: 11px !important;
 }
 
 /* --------------------------------------------------------------------------
