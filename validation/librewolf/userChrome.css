@@ -128,9 +128,15 @@
   filter: grayscale(1) contrast(0.9) !important;
 }
 
-/* History pause indicator (set by chrome-js/mercury.uc.js). */
+/* History pause indicator (set by chrome-js/mercury.uc.js): dashed edge.
+   Bronze = this tab is paused, stone = the whole site is paused. */
 .tabbrowser-tab[mercury-history-paused] .tab-background {
-  box-shadow: inset 0 0 0 1px var(--mc-bronze) !important;
+  border: 1px dashed var(--mc-bronze) !important;
+  box-shadow: none !important;
+}
+.tabbrowser-tab[mercury-site-paused]:not([mercury-history-paused]) .tab-background {
+  border: 1px dashed var(--mc-line-strong) !important;
+  box-shadow: none !important;
 }
 .tabbrowser-tab[mercury-history-paused] .tab-label {
   opacity: 0.6 !important;

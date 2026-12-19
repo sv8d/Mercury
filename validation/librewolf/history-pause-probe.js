@@ -100,6 +100,8 @@ const script = `
     const sitesPref = Services.prefs.getStringPref("mercury.history.paused_sites", "");
     await load("https://example.com/?mercury=3");
     out.phase3 = await visits("https://example.com/?mercury=3");
+    out.sitePausedIndicator = tab.hasAttribute("mercury-site-paused");
+    out.sitePausedBorder = (() => { const bg = tab.querySelector(".tab-background"); const cs = bg ? getComputedStyle(bg) : null; return cs ? cs.borderStyle + " " + cs.borderColor : null; })();
     out.sitesPref = sitesPref;
     // Cleanup: unpause the site.
     document.getElementById("mercury-pause-site").dispatchEvent(new Event("command"));
@@ -129,5 +131,6 @@ async function run() {
   socket.end();
   process.exit(0);
 }
+
 
 

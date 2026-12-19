@@ -144,6 +144,25 @@
       pausedSites.add(host);
     }
     savePausedSites(pausedSites);
+    markAllSitePaused();
+  };
+
+  // Mark every tab that is on a paused site, so the dashed indicator also
+  // covers "paused website" (not just "paused tab").
+  const markSitePaused = (tab) => {
+    if (!tab || !tab.linkedBrowser) {
+      return;
+    }
+    let host = "";
+    try {
+      host = (tab.linkedBrowser.currentURI.host || "").toLowerCase();
+    } catch (e) {}
+    tab.toggleAttribute("mercury-site-paused", !!host && pausedSites.has(host));
+  };
+  const markAllSitePaused = () => {
+    for (const tab of gBrowser.tabs) {
+      markSitePaused(tab);
+    }
   };
 
   const hibernateTab = (force) => {
@@ -257,5 +276,14 @@
   gBrowser.tabContainer.addEventListener("TabOpen", (event) =>
     restorePaused(event.target)
   );
+
+  // Keep the site-pause indicator in sync with navigation.
+  gBrowser.addTabsProgressListener({
+    onLocationChange(browser) {
+      markSitePaused(gBrowser.getTabForBrowser(browser));
+    },
+  });
+  gBrowser.tabContainer.addEventListener("TabSelect", markAllSitePaused);
+  markAllSitePaused();
 })();
 
