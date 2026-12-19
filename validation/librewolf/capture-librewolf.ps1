@@ -8,6 +8,7 @@ param(
   [string]$Url = "",
   [string]$ThemePath = "E:\mercury\validation\librewolf\userChrome.css",
   [switch]$Probe,
+  [switch]$VerticalTabs,
   [string]$ProbeScript = "memory-probe.js"
 )
 $ErrorActionPreference = "Stop"
@@ -42,6 +43,8 @@ $userJs = @(
   'user_pref("marionette.enabled", true);',
   "user_pref(`"marionette.port`", $MarionettePort);",
   'user_pref("remote.experimental.dynamicstart.prompt.enabled", false);',
+  # Vertical tabs sidebar for testing.
+  $(if ($VerticalTabs) { 'user_pref("sidebar.verticalTabs", true);', 'user_pref("sidebar.revamp", true);' }),
   # Ad/tracker blocking: strict content blocking plus a filtering DNS resolver.
   'user_pref("browser.contentblocking.category", "strict");',
   'user_pref("privacy.trackingprotection.enabled", true);',
@@ -89,6 +92,7 @@ if ($Probe) {
 $exit = $LASTEXITCODE
 Get-Process librewolf -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 exit $exit
+
 
 
 

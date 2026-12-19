@@ -66,7 +66,9 @@
 
   /* Panels and menus. */
   --arrowpanel-background: var(--mc-ivory) !important;
-  --arrowpanel-color: var(--mc-ink) !important;
+  /* Vertical tabs sidebar: same paper as the horizontal chrome. */
+  --sidebar-background-color: var(--mc-ivory) !important;
+  --sidebar-text-color: var(--mc-ink) !important;  --arrowpanel-color: var(--mc-ink) !important;
   --arrowpanel-border-color: var(--mc-line-strong) !important;
   --panel-background: var(--mc-ivory) !important;
   --panel-color: var(--mc-ink) !important;
@@ -172,4 +174,16 @@
 #urlbar[focused] .urlbar-input-container {
   outline: 2px solid var(--mc-bronze) !important;
   outline-offset: -2px !important;
+}
+
+/* --------------------------------------------------------------------------
+   Vertical tabs sidebar: same MERCURY paper and dither as the chrome
+   -------------------------------------------------------------------------- */
+#sidebar-box,
+#sidebar-main,
+#sidebar {
+  background-color: var(--mc-ivory) !important;
+  background-image: var(--mc-dither) !important;
+  background-size: var(--mc-dither-size) !important;
+  color: var(--mc-ink) !important;
 }
