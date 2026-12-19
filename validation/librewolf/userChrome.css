@@ -52,11 +52,12 @@
 
   /* Address bar. */
   --urlbar-background-color: #e6e1d2 !important;
+  --urlbar-background-color-focus: #e6e1d2 !important;
   --urlbar-box-bgcolor: var(--mc-raised) !important;
   --urlbar-box-hover-bgcolor: var(--mc-raised) !important;
   --urlbar-box-focus-bgcolor: var(--mc-raised) !important;
   --toolbar-field-background-color: #e6e1d2 !important;
-  --toolbar-field-focus-background-color: var(--mc-field) !important;
+  --toolbar-field-focus-background-color: #e6e1d2 !important;
   --toolbar-field-color: var(--mc-ink) !important;
   --toolbar-field-border-color: var(--mc-line-strong) !important;
   --toolbar-field-focus-border-color: var(--mc-bronze) !important;
