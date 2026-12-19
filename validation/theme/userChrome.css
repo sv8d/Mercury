@@ -420,12 +420,19 @@ toolbarseparator {
     /* Shrink as tabs are added, down to an icon-sized pill; the strip
        scrolls only if even that doesn't fit. */
     min-width: 36px !important;
-    flex: 0 1 auto !important;
+    /* Fill the strip like the horizontal-tabs mod does: tabs share the
+       available width, the selected one gets twice the share. */
+    flex: 1 1 150px !important;
     width: auto !important;
     /* No gap between pills: they touch. First pill inset via section
        padding below. */
     margin-inline: 0 !important;
     margin-block: 0 !important;
+  }
+  .tabbrowser-tab[selected],
+  .tabbrowser-tab[visuallyselected],
+  .tabbrowser-tab[multiselected] {
+    flex: 2 1 150px !important;
   }
   .tabbrowser-tab .tab-content,
   .tabbrowser-tab .tab-stack {
