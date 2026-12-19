@@ -287,6 +287,31 @@
   }
   setTimeout(roundSearchmodeSwitcher, 1500);
 
+  // ---- Search engines ---------------------------------------------------
+  // Google isn't shipped by LibreWolf; add it (with suggestions) if missing.
+  const ensureGoogleEngine = async () => {
+    try {
+      const { SearchService } = ChromeUtils.importESModule(
+        "moz-src:///toolkit/components/search/SearchService.sys.mjs"
+      );
+      const engines = await SearchService.getEngines();
+      if (engines.some((e) => e.name === "Google")) {
+        return;
+      }
+      await SearchService.addUserEngine({
+        name: "Google",
+        alias: "g",
+        url: "https://www.google.com/search",
+        params: new URLSearchParams("q={searchTerms}"),
+        suggestUrl:
+          "https://suggestqueries.google.com/complete/search?client=firefox&q={searchTerms}",
+        charset: "UTF-8",
+        method: "GET",
+      });
+    } catch (e) {}
+  };
+  ensureGoogleEngine();
+
   // Restore paused tabs from the session store and follow newly opened ones.
   for (const tab of gBrowser.tabs) {
     restorePaused(tab);
