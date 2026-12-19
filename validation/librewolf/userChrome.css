@@ -367,9 +367,12 @@ toolbarseparator {
 }
 .urlbarView {
   border-radius: var(--urlbarview-border-radius) !important;
-  /* Keep the input pill's bottom edge visible: native LibreWolf leaves a
-     gap between the address row and the results sheet. */
-  margin-block-start: 5px !important;
+}
+/* Keep the pill's outline above the results sheet instead of adding a gap:
+   the input row paints over the dropdown's top edge. */
+.urlbar-input-container {
+  position: relative !important;
+  z-index: 3 !important;
 }
 .urlbarView-row {
   border-radius: calc(var(--urlbarview-row-gutter) + var(--urlbar-inner-border-radius)) !important;
