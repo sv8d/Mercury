@@ -376,6 +376,17 @@ toolbarseparator {
 }
 .searchmode-switcher {
   border-radius: 999px !important;
+  /* Clip the inner square highlight to the pill. */
+  overflow: hidden !important;
+}
+/* The visible highlight lives in the moz-button shadow part; the host
+   radius alone doesn't shape it. */
+.searchmode-switcher::part(button) {
+  border-radius: 999px !important;
+  background-color: var(--mc-raised) !important;
+}
+.searchmode-switcher:hover::part(button) {
+  background-color: var(--mc-line) !important;
 }
 
 /* Nav buttons keep their native geometry; only the hover fill is ours. */
@@ -420,3 +431,4 @@ toolbarseparator {
 .searchmode-switcher:hover {
   background: var(--mc-raised) !important;
 }
+

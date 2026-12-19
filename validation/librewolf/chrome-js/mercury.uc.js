@@ -1,4 +1,4 @@
-// MERCURY chrome module for LibreWolf/Firefox.
+﻿// MERCURY chrome module for LibreWolf/Firefox.
 // - Pause history per tab or per site (visits are dropped as they happen).
 // - Hibernate (discard) a tab or all other tabs.
 // Deployed to <profile>/chrome/JS/ by validation/librewolf/capture-librewolf.ps1.
@@ -209,11 +209,46 @@
     menu.addEventListener("popupshowing", menuShowing);
   };
 
+  // Round the search-mode switcher highlight. Its visible background lives
+  // in the moz-button shadow tree, which userChrome.css can't reach, so the
+  // shape is injected there directly.
+  const roundSearchmodeSwitcher = () => {
+    const btn = document.querySelector(".searchmode-switcher");
+    if (
+      !btn ||
+      !btn.shadowRoot ||
+      btn.shadowRoot.querySelector("style[data-mercury]")
+    ) {
+      return;
+    }
+    const style = document.createElement("style");
+    style.setAttribute("data-mercury", "true");
+    style.textContent = `
+      span.button-background.labelled[part="button"] {
+        border-radius: 999px !important;
+        background-color: color-mix(in srgb, currentColor 9%, transparent) !important;
+      }
+      :host(:hover) span.button-background.labelled[part="button"] {
+        background-color: color-mix(in srgb, currentColor 16%, transparent) !important;
+      }
+    `;
+    btn.shadowRoot.appendChild(style);
+  };
+
   if (document.readyState === "complete") {
     setupMenu();
+    roundSearchmodeSwitcher();
   } else {
-    window.addEventListener("load", setupMenu, { once: true });
+    window.addEventListener(
+      "load",
+      () => {
+        setupMenu();
+        roundSearchmodeSwitcher();
+      },
+      { once: true }
+    );
   }
+  setTimeout(roundSearchmodeSwitcher, 1500);
 
   // Restore paused tabs from the session store and follow newly opened ones.
   for (const tab of gBrowser.tabs) {
@@ -223,3 +258,4 @@
     restorePaused(event.target)
   );
 })();
+
