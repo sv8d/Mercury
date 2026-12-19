@@ -1,4 +1,4 @@
-# Launches portable LibreWolf with the MERCURY profile (theme + chrome JS
+﻿# Launches portable LibreWolf with the MERCURY profile (theme + chrome JS
 # + prefs). This is the "use it like a normal browser" entry point.
 # Usage: powershell -ExecutionPolicy Bypass -File validation\librewolf\run-librewolf.ps1
 param(
@@ -16,6 +16,10 @@ New-Item -ItemType Directory -Force $ProfileDir | Out-Null
 $chromeDir = Join-Path $ProfileDir "chrome"
 New-Item -ItemType Directory -Force $chromeDir | Out-Null
 Copy-Item $ThemePath (Join-Path $chromeDir "userChrome.css") -Force
+$contentSrc = Join-Path $repo "validation\librewolf\userContent.css"
+if (Test-Path $contentSrc) {
+  Copy-Item $contentSrc (Join-Path $chromeDir "userContent.css") -Force
+}
 
 # Chrome JS (fx-autoconfig).
 $jsSrc = Join-Path $repo "validation\librewolf\chrome-js"
@@ -60,3 +64,4 @@ Start-Sleep -Seconds 1
 $env:MOZ_REMOTE_ALLOW_SYSTEM_ACCESS = "0"
 Start-Process -FilePath $LibreWolfBin -ArgumentList @("-profile", "`"$ProfileDir`"", "-no-remote")
 Write-Output "Launched LibreWolf with MERCURY profile $ProfileDir"
+

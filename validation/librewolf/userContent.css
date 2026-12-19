@@ -1,0 +1,41 @@
+/* MERCURY new-tab page: replace the LibreWolf logo/wordmark with the
+   MERCURY wordmark, keeping the search bar untouched. */
+
+@-moz-document url("about:newtab"), url("about:home") {
+  .logo-and-wordmark {
+    align-items: center !important;
+  }
+  .logo-and-wordmark .logo {
+    display: none !important;
+  }
+  .logo-and-wordmark .wordmark {
+    background-image: none !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    display: inline-block !important;
+    font-family: Georgia, "Times New Roman", serif !important;
+    font-size: 56px !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.3em !important;
+    text-indent: 0.3em !important; /* balance the trailing letter-space */
+    color: #2b2b28 !important;
+    line-height: 1 !important;
+  }
+  .logo-and-wordmark .wordmark::before {
+    content: "MERCURY";
+  }
+
+  /* The search field stays, just dressed in the paper palette. */
+  .search-wrapper .search-handoff-button,
+  .search-wrapper input {
+    border-radius: 999px !important;
+    background: #e6e1d2 !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    color: #2b2b28 !important;
+  }
+  body {
+    background: #f4f0e4 !important;
+  }
+}

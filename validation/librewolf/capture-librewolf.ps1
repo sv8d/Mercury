@@ -18,6 +18,10 @@ New-Item -ItemType Directory -Force $chromeDir | Out-Null
 if (Test-Path $ThemePath) {
   Copy-Item $ThemePath (Join-Path $chromeDir "userChrome.css") -Force
 }
+$contentSrc = Join-Path $repo "validation\librewolf\userContent.css"
+if (Test-Path $contentSrc) {
+  Copy-Item $contentSrc (Join-Path $chromeDir "userContent.css") -Force
+}
 # Deploy MERCURY chrome JS (loaded by fx-autoconfig).
 $jsSrc = Join-Path $repo "validation\librewolf\chrome-js"
 $jsDst = Join-Path $chromeDir "JS"
@@ -85,5 +89,6 @@ if ($Probe) {
 $exit = $LASTEXITCODE
 Get-Process librewolf -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 exit $exit
+
 
 
