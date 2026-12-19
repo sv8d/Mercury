@@ -17,6 +17,7 @@
   --mc-line: #d6d1c4;
   --mc-line-strong: #a9a395;
   --mc-bronze: #8a6a3c;
+  --mc-pill: #e6e1d2;
   --mc-bronze-soft: #b99a6b;
   --mc-serif: Georgia, "Times New Roman", serif;
   --mc-sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -51,13 +52,13 @@
   --tab-icon-margin-inline-end: 6px !important;
 
   /* Address bar. */
-  --urlbar-background-color: #e6e1d2 !important;
-  --urlbar-background-color-focus: #e6e1d2 !important;
+  --urlbar-background-color: var(--mc-pill) !important;
+  --urlbar-background-color-focus: var(--mc-pill) !important;
   --urlbar-box-bgcolor: var(--mc-raised) !important;
   --urlbar-box-hover-bgcolor: var(--mc-raised) !important;
   --urlbar-box-focus-bgcolor: var(--mc-raised) !important;
-  --toolbar-field-background-color: #e6e1d2 !important;
-  --toolbar-field-focus-background-color: #e6e1d2 !important;
+  --toolbar-field-background-color: var(--mc-pill) !important;
+  --toolbar-field-focus-background-color: var(--mc-pill) !important;
   --toolbar-field-color: var(--mc-ink) !important;
   --toolbar-field-border-color: var(--mc-line-strong) !important;
   --toolbar-field-border-color-focus: var(--mc-bronze) !important;
@@ -206,3 +207,43 @@
   background-image: var(--mc-dither) !important;
   background-size: var(--mc-dither-size) !important;
 }
+
+
+/* --------------------------------------------------------------------------
+   Ink mode: the dark counterpart (toggled from the nav bar button added by
+   chrome-js/mercury.uc.js; persisted in mercury.ink)
+   -------------------------------------------------------------------------- */
+:root[mercury-mode="ink"] {
+  --mc-ink: #ece8dc;
+  --mc-ink-soft: #d5d0c3;
+  --mc-ivory: #171613;
+  --mc-raised: #24221f;
+  --mc-field: #1e1c19;
+  --mc-pill: #24221f;
+  --mc-stone: #8f8a7c;
+  --mc-stone-light: #6b675d;
+  --mc-line: #3a3833;
+  --mc-line-strong: #57534a;
+  --mc-bronze: #c9a86b;
+  --mc-bronze-soft: #a98d5c;
+
+  color-scheme: dark !important;
+}
+
+/* Ink-mode toggle button (glyph only). */
+#mercury-ink-button {
+  min-width: 30px !important;
+}
+#mercury-ink-button .toolbarbutton-icon {
+  display: none !important;
+}
+#mercury-ink-button::before {
+  content: "☾" !important;
+  font-size: 15px !important;
+  color: var(--mc-ink-soft) !important;
+}
+:root[mercury-mode="ink"] #mercury-ink-button::before {
+  content: "☀" !important;
+  color: var(--mc-bronze) !important;
+}
+

@@ -72,3 +72,35 @@
     --newtab-background-color-secondary: transparent !important;
   }
 }
+
+/* Ink mode for the new-tab page: follows the browser's content scheme. */
+@media (prefers-color-scheme: dark) {
+  @-moz-document url("about:newtab"), url("about:home") {
+    html,
+    body,
+    #root,
+    .outer-wrapper,
+    .outer-wrapper > main,
+    main,
+    .content {
+      background-color: #171613 !important;
+      background-image: radial-gradient(circle at center, #3a3833 0.6px, transparent 0.9px) !important;
+      background-size: 3px 3px !important;
+      background-position: 0 0 !important;
+    }
+    .logo-and-wordmark .wordmark {
+      color: #c9a86b !important;
+    }
+    .search-wrapper .search-handoff-button,
+    .search-wrapper input {
+      background: #24221f !important;
+      border-color: transparent !important;
+      color: #ece8dc !important;
+    }
+    .search-wrapper .search-handoff-button:focus-within,
+    .search-wrapper input:focus {
+      background: #1e1c19 !important;
+      border-color: #57534a !important;
+    }
+  }
+}

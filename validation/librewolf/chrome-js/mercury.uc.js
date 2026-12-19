@@ -312,6 +312,54 @@
   };
   ensureGoogleEngine();
 
+  // ---- Ink and paper: light ("paper") and dark ("ink") modes --------------
+  const MODE_PREF = "mercury.mode";
+  const applyMode = (mode) => {
+    document.documentElement.setAttribute(
+      "mercury-mode",
+      mode === "ink" ? "ink" : "paper"
+    );
+  };
+  const toggleMode = () => {
+    const goInk = Services.prefs.getStringPref(MODE_PREF, "paper") !== "ink";
+    Services.prefs.setStringPref(MODE_PREF, goInk ? "ink" : "paper");
+    // Web content follows the mode: 0 = dark, 1 = light.
+    Services.prefs.setIntPref(
+      "layout.css.prefers-color-scheme.content-override",
+      goInk ? 0 : 1
+    );
+    applyMode(goInk ? "ink" : "paper");
+  };
+  const setupMode = () => {
+    applyMode(Services.prefs.getStringPref(MODE_PREF, "paper"));
+    if (document.getElementById("mercury-ink-button")) {
+      return;
+    }
+    const target =
+      document.getElementById("nav-bar-customization-target") ||
+      document.getElementById("nav-bar");
+    if (!target) {
+      return;
+    }
+    const btn = document.createXULElement("toolbarbutton");
+    btn.id = "mercury-ink-button";
+    btn.setAttribute("class", "toolbarbutton-1 chromeclass-toolbar-additional");
+    btn.setAttribute("label", "Ink / paper");
+    btn.setAttribute("tooltiptext", "Switch between paper and ink");
+    btn.addEventListener("command", toggleMode);
+    const menu = document.getElementById("PanelUI-menu-button");
+    if (menu && menu.parentElement === target) {
+      target.insertBefore(btn, menu);
+    } else {
+      target.appendChild(btn);
+    }
+  };
+  if (document.readyState === "complete") {
+    setupMode();
+  } else {
+    window.addEventListener("load", setupMode, { once: true });
+  }
+
   // Restore paused tabs from the session store and follow newly opened ones.
   for (const tab of gBrowser.tabs) {
     restorePaused(tab);
