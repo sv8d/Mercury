@@ -248,3 +248,8 @@
 }
 
 
+
+/* Ink mode: native tab text tokens still assume a light pill; use paper ink. */
+:root[mercury-mode="ink"] :is(.tab-label, .tab-close-button, .tab-icon-overlay) {
+  color: var(--mc-ink) !important;
+}
