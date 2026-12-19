@@ -7,7 +7,8 @@ param(
   [int]$MarionettePort = 2829,
   [string]$Url = "",
   [string]$ThemePath = "E:\mercury\validation\librewolf\userChrome.css",
-  [switch]$Probe
+  [switch]$Probe,
+  [string]$ProbeScript = "memory-probe.js"
 )
 $ErrorActionPreference = "Stop"
 $repo = "E:\mercury"
@@ -16,6 +17,13 @@ $chromeDir = Join-Path $ProfileDir "chrome"
 New-Item -ItemType Directory -Force $chromeDir | Out-Null
 if (Test-Path $ThemePath) {
   Copy-Item $ThemePath (Join-Path $chromeDir "userChrome.css") -Force
+}
+# Deploy MERCURY chrome JS (loaded by fx-autoconfig).
+$jsSrc = Join-Path $repo "validation\librewolf\chrome-js"
+$jsDst = Join-Path $chromeDir "JS"
+New-Item -ItemType Directory -Force $jsDst | Out-Null
+if (Test-Path $jsSrc) {
+  Copy-Item (Join-Path $jsSrc "*.uc.js") $jsDst -Force
 }
 $userJs = @(
   'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);',
@@ -70,11 +78,12 @@ if (-not $connected) {
 $node = "C:\Program Files\nodejs\node.exe"
 if (-not (Test-Path $node)) { $node = "node" }
 if ($Probe) {
-  & $node (Join-Path $repo "validation\librewolf\memory-probe.js") $MarionettePort
+  & $node (Join-Path $repo ("validation\librewolf\" + $ProbeScript)) $MarionettePort
 } else {
   & $node (Join-Path $repo "validation\capture-chrome.js") $MarionettePort $Out
 }
 $exit = $LASTEXITCODE
 Get-Process librewolf -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 exit $exit
+
 

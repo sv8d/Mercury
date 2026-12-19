@@ -1,4 +1,4 @@
-# MERCURY requirements (LibreWolf branch)
+﻿# MERCURY requirements (LibreWolf branch)
 
 Base: LibreWolf portable 162.0-1 (`E:\browsers\librewolf`), MERCURY theme in
 `validation/librewolf/userChrome.css`.
@@ -7,15 +7,17 @@ Base: LibreWolf portable 162.0-1 (`E:\browsers\librewolf`), MERCURY theme in
 
 1. **Tab groups** - native Firefox/LibreWolf tab groups.
    Status: available natively.
-2. **Pause history per tab or site** - port the MERCURY Places patch
-   (`History::VisitURI` hook + `MercuryHistoryPolicy` + per-tab/per-site
-   pause) to a LibreWolf source build.
-   Status: blocked on source-build setup (Zen build has it, ALL_PASS).
-3. **Hibernate / shut off unused tabs** - native tab unloading under memory
-   pressure plus manual discard; add a "Discard Tab" context-menu item in the
-   source build.
-   Status: unloading prefs configured; manual discard via about:processes or
-   an extension until the source build lands.
+2. **Pause history per tab or site** - implemented in LibreWolf as chrome
+   JS (`chrome-js/mercury.uc.js` via fx-autoconfig): page-visited events are
+   matched against paused tabs/sites and the visits are removed as they
+   happen; context-menu items toggle per-tab/per-site pause.
+   Status: VERIFIED (`history-pause-probe.js`): paused tab reload records
+   no visit, site pause blocks a new URL on the host, resume records again.
+   The C++ gate remains the implementation on the Zen build (ALL_PASS).
+3. **Hibernate / shut off unused tabs** - context-menu "Hibernate Tab" and
+   "Hibernate Other Tabs" in `mercury.uc.js`, on top of native unloading.
+   Status: VERIFIED (`history-pause-probe.js`): a background tab gets
+   `pending=true` (unloaded) after the command.
 4. **The MERCURY theme** - paper/ink/bronze aesthetic on native horizontal
    chrome.
    Status: ported and rendering; polish pending (selected/hover states,
@@ -43,3 +45,4 @@ Base: LibreWolf portable 162.0-1 (`E:\browsers\librewolf`), MERCURY theme in
 - strict content blocking, AdGuard DoH
 - tab-unload and memory prefs
 - MERCURY theme in `chrome/userChrome.css`
+

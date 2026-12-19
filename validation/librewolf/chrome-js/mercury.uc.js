@@ -1,0 +1,185 @@
+// MERCURY chrome module for LibreWolf/Firefox.
+// - Pause history per tab or per site (visits are dropped as they happen).
+// - Hibernate (discard) a tab or all other tabs.
+// Deployed to <profile>/chrome/JS/ by validation/librewolf/capture-librewolf.ps1.
+
+(() => {
+  const PAUSED_SITES_PREF = "mercury.history.paused_sites";
+  const pausedTabs = new WeakMap(); // tab -> pause start (Date.now())
+
+  const loadPausedSites = () => {
+    const raw = Services.prefs.getStringPref(PAUSED_SITES_PREF, "");
+    return new Set(
+      raw
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean)
+    );
+  };
+  const savePausedSites = (set) =>
+    Services.prefs.setStringPref(PAUSED_SITES_PREF, [...set].join(","));
+
+  let pausedSites = loadPausedSites();
+
+  const isTabPaused = (tab) => pausedTabs.has(tab);
+
+  const dropVisitsFor = (url, sinceMs) => {
+    try {
+      PlacesUtils.history
+        .removeVisitsByFilter({
+          url,
+          beginDate: new Date(sinceMs - 1000),
+        })
+        .catch(() => {});
+    } catch (e) {}
+  };
+
+  // Enforce pause: every visit is checked against paused sites and paused
+  // tabs, and removed immediately when it belongs to one.
+  const onPageVisited = (events) => {
+    for (const visit of events) {
+      let drop = false;
+      let host = "";
+      try {
+        host = Services.io.newURI(visit.url).host.toLowerCase();
+      } catch (e) {}
+      if (host && pausedSites.has(host)) {
+        drop = true;
+      } else {
+        for (const tab of gBrowser.tabs) {
+          const since = pausedTabs.get(tab);
+          if (
+            since &&
+            tab.linkedBrowser &&
+            tab.linkedBrowser.currentURI?.spec === visit.url
+          ) {
+            dropVisitsFor(visit.url, since);
+            drop = false; // removed with the tab's pause window
+            break;
+          }
+        }
+      }
+      if (drop) {
+        dropVisitsFor(visit.url, visit.visitTime || Date.now());
+      }
+    }
+  };
+  PlacesObservers.addListener(["page-visited"], onPageVisited);
+
+  // ---- Tab context menu -------------------------------------------------
+  const menuShowing = () => {
+    const tab = TabContextMenu.contextTab;
+    if (!tab) {
+      return;
+    }
+    const pauseTab = document.getElementById("mercury-pause-tab");
+    const pauseSite = document.getElementById("mercury-pause-site");
+    const hibernate = document.getElementById("mercury-hibernate-tab");
+    const host = (tab.linkedBrowser?.currentURI?.host || "").toLowerCase();
+    if (pauseTab) {
+      pauseTab.setAttribute("checked", isTabPaused(tab));
+    }
+    if (pauseSite) {
+      pauseSite.setAttribute("checked", pausedSites.has(host));
+      pauseSite.hidden = !host;
+    }
+    if (hibernate) {
+      hibernate.disabled = tab.selected || !tab.linkedBrowser;
+    }
+  };
+
+  const toggleTabPause = () => {
+    const tab = TabContextMenu.contextTab;
+    if (!tab) {
+      return;
+    }
+    if (pausedTabs.has(tab)) {
+      pausedTabs.delete(tab);
+    } else {
+      pausedTabs.set(tab, Date.now());
+    }
+  };
+
+  const toggleSitePause = () => {
+    const tab = TabContextMenu.contextTab;
+    const host = (tab?.linkedBrowser?.currentURI?.host || "").toLowerCase();
+    if (!host) {
+      return;
+    }
+    if (pausedSites.has(host)) {
+      pausedSites.delete(host);
+    } else {
+      pausedSites.add(host);
+    }
+    savePausedSites(pausedSites);
+  };
+
+  const hibernateTab = (force) => {
+    const tab = TabContextMenu.contextTab;
+    if (!tab || tab.selected) {
+      return;
+    }
+    if (!gBrowser.discardBrowser(tab) && force) {
+      gBrowser.discardBrowser(tab, { forceDiscard: true });
+    }
+  };
+
+  const hibernateOthers = () => {
+    for (const tab of gBrowser.tabs) {
+      if (!tab.selected && !tab.hidden) {
+        gBrowser.discardBrowser(tab, { forceDiscard: true });
+      }
+    }
+  };
+
+  const addMenuItem = (menu, { id, label, command, key }) => {
+    if (document.getElementById(id)) {
+      return;
+    }
+    const item = document.createXULElement("menuitem");
+    item.id = id;
+    item.setAttribute("label", label);
+    if (key) {
+      item.setAttribute("class", "menuitem-iconic");
+    }
+    item.addEventListener("command", command);
+    menu.appendChild(item);
+  };
+
+  const setupMenu = () => {
+    const menu = document.getElementById("tabContextMenu");
+    if (!menu || document.getElementById("mercury-pause-tab")) {
+      return;
+    }
+    addMenuItem(menu, {
+      id: "mercury-pause-tab",
+      label: "Pause History for This Tab",
+      command: toggleTabPause,
+    });
+    addMenuItem(menu, {
+      id: "mercury-pause-site",
+      label: "Pause History for This Site",
+      command: toggleSitePause,
+    });
+    const sep = document.createXULElement("menuseparator");
+    sep.id = "mercury-menu-separator";
+    menu.appendChild(sep);
+    addMenuItem(menu, {
+      id: "mercury-hibernate-tab",
+      label: "Hibernate Tab",
+      command: () => hibernateTab(true),
+    });
+    addMenuItem(menu, {
+      id: "mercury-hibernate-others",
+      label: "Hibernate Other Tabs",
+      command: hibernateOthers,
+    });
+    menu.addEventListener("popupshowing", menuShowing);
+  };
+
+  if (document.readyState === "complete") {
+    setupMenu();
+  } else {
+    window.addEventListener("load", setupMenu, { once: true });
+  }
+})();
