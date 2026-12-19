@@ -38,28 +38,26 @@
   /* Paper with the MERCURY halftone screen. Painted on the root and the
      page wrappers are cleared, because the rendered app puts its own
      background over the body. */
+  /* Paper with the MERCURY halftone screen. The texture is painted on the
+     root AND on the page wrappers, because the rendered app draws its own
+     background on one of them. */
   html,
-  body {
+  body,
+  #root,
+  .outer-wrapper,
+  .outer-wrapper > main,
+  main,
+  .content {
     background-color: #f4f0e4 !important;
     background-image:
-      radial-gradient(circle at center, #d6d1c4 0.8px, transparent 1.1px),
-      radial-gradient(circle at center, rgba(214, 209, 196, 0.5) 0.8px, transparent 1.1px) !important;
-    background-size: 3px 3px, 3px 3px !important;
-    background-position: 0 0, 1.5px 1.5px !important;
+      radial-gradient(circle at center, #cfc8b6 1px, transparent 1.3px) !important;
+    background-size: 4px 4px !important;
+    background-position: 0 0 !important;
   }
   /* The app paints its own background through this token; make it
      transparent so the paper texture shows through. */
   :root {
     --newtab-background-color: transparent !important;
-    --newtab-background-color-secondary: #f6f3ea !important;
-  }
-  #root,
-  #root > *,
-  .outer-wrapper,
-  .outer-wrapper > main,
-  main,
-  .content {
-    background-color: transparent !important;
-    background-image: none !important;
+    --newtab-background-color-secondary: transparent !important;
   }
 }
