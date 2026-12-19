@@ -134,10 +134,12 @@
    the pill's rounded shape. */
 .tabbrowser-tab[mercury-history-paused] .tab-background {
   border: 2px dashed var(--mc-bronze) !important;
+  outline: none !important;
   box-shadow: none !important;
 }
 .tabbrowser-tab[mercury-site-paused]:not([mercury-history-paused]) .tab-background {
   border: 2px dashed var(--mc-line-strong) !important;
+  outline: none !important;
 }
 .tabbrowser-tab[mercury-history-paused] .tab-label {
   opacity: 0.6 !important;
