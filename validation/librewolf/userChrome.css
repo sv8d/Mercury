@@ -41,6 +41,8 @@
   --toolbarbutton-outline-color: transparent !important;
   --toolbarbutton-outline-color-hover: transparent !important;
   --toolbarbutton-outline-color-selected: var(--mc-bronze) !important;
+  --button-background-color-hover: var(--mc-raised) !important;
+  --button-background-color-active: var(--mc-line) !important;
 
   /* Tabs. */
   --tab-background-color: transparent !important;
@@ -126,4 +128,16 @@
 /* History pause indicator (set by chrome-js/mercury.uc.js). */
 .tabbrowser-tab[mercury-history-paused] .tab-label {
   opacity: 0.6 !important;
+}
+
+/* App menu: the account promo in MERCURY tones instead of lavender. */
+#appMenu-fxa-sign-in-promo {
+  background: var(--mc-raised) !important;
+}
+#appMenu-fxa-sign-in-promo :is(label, description) {
+  color: var(--mc-ink) !important;
+}
+#appMenu-fxa-sign-in-promo .fxa-sign-in-promo-link,
+#appMenu-fxa-sign-in-promo button {
+  color: var(--mc-bronze) !important;
 }
