@@ -187,3 +187,22 @@
   background-size: var(--mc-dither-size) !important;
   color: var(--mc-ink) !important;
 }
+
+/* Vertical tabs: paint the sidebar column paper regardless of which layer
+   supplies the default tint. */
+:root,
+#main-window,
+#browser,
+#appcontent,
+#tabbrowser-tabbox {
+  background-color: var(--mc-ivory) !important;
+}
+#sidebar-main,
+#sidebar-box,
+#sidebar,
+#vertical-tabs,
+#tabbrowser-tabs {
+  background-color: var(--mc-ivory) !important;
+  background-image: var(--mc-dither) !important;
+  background-size: var(--mc-dither-size) !important;
+}
