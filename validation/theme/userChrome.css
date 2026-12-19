@@ -685,6 +685,20 @@ toolbarseparator {
   #identity-box {
     border-right: none !important;
   }
+  /* The urlbar popover is positioned against this container; with no
+     positioned ancestor it falls back to centering itself in the window. */
+  #urlbar-container {
+    position: relative !important;
+    anchor-name: --mercury-urlbar !important;
+  }
+  #urlbar[breakout][breakout-extend] {
+    position-anchor: --mercury-urlbar !important;
+    inset: anchor(start) anchor(end) auto anchor(start) !important;
+    margin: 0 !important;
+    width: auto !important;
+    transform: none !important;
+    translate: none !important;
+  }
   #customizableui-special-spring1 {
     flex: 0 0 6px !important;
   }
