@@ -312,3 +312,13 @@ moz-promo.import-history-promo,
   border: none !important;
   box-shadow: none !important;
 }
+
+/* Linear look, maximum flat: every border in the chrome becomes
+   transparent (layout preserved), no outlines, no shadows. */
+:root[mercury-linear] :is(#navigator-toolbox, #navigator-toolbox *,
+    #sidebar-box, #sidebar-box *, #sidebar-main, #sidebar-main *,
+    #sidebar, #sidebar *) {
+  border-color: transparent !important;
+  outline-color: transparent !important;
+  box-shadow: none !important;
+}
