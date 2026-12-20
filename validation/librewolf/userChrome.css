@@ -333,3 +333,13 @@ moz-promo.import-history-promo,
   background: transparent !important;
   box-shadow: none !important;
 }
+
+/* Keep every chrome surface on the same viewport dot grid, so the texture
+   does not phase-shift from one toolbar row to the next (or into the page). */
+:root #navigator-toolbox,
+:root #titlebar,
+:root #TabsToolbar,
+:root #nav-bar,
+:root #PersonalToolbar {
+  background-attachment: fixed !important;
+}
