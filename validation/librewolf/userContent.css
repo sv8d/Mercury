@@ -43,32 +43,9 @@
   .personalizeButtonWrapper {
     display: none !important;
   }
-  /* Artwork instead of the wordmark, blended into the paper. */
+  /* Artwork/dither come from the chrome layer; the page stays transparent. */
   .logo-and-wordmark-wrapper {
     display: none !important;
-  }
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background-image: var(--mercury-art);
-    /* Slightly smaller than the page and anchored low, so Mercury's head
-       clears the toolbar; the fades hide every edge. */
-    background-size: cover;
-    /* Anchor at the top: the headroom sits under the toolbar, Mercury
-       himself stays below the fade. */
-    background-position: center top;
-    background-repeat: no-repeat;
-    /* Viewport-anchored: the artwork does not rescale when the sidebar
-       opens or closes. */
-    background-attachment: fixed;
-    mix-blend-mode: multiply;
-    /* Fade the top and sides so the artwork melts into the paper. */
-    mask-image:
-      linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.3) 2%, #000 10%, #000 100%),
-      linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
-    mask-composite: intersect;
   }
   /* The search field mirrors the chrome address pill: same paper fill,
      hairline, fully rounded, no shadow. */
@@ -86,11 +63,7 @@
     border-color: #a9a395 !important;
     outline: none !important;
   }
-  /* Paper with the MERCURY halftone screen. Painted on the root and the
-     page wrappers are cleared, because the rendered app puts its own
-     background over the body. */
-  /* Paper with the MERCURY halftone screen, identical to the chrome's so
-     the toolbar flows into the page without a seam. */
+  /* Transparent page: the chrome layer paints the paper, dither and art. */
   html,
   body,
   #root,
@@ -98,13 +71,7 @@
   .outer-wrapper > main,
   main,
   .content {
-    background-color: #efece3 !important;
-    background-image: radial-gradient(circle at center, #d6d1c4 0.5px, transparent 0.5px) !important;
-    background-size: 3px 3px !important;
-    /* Anchor the dot grid to the viewport so it continues the chrome grid
-       across the toolbar/page boundary. */
-    background-attachment: fixed !important;
-    background-position: 0 0 !important;
+    background: transparent !important;
   }
   /* The app paints its own background through this token; make it
      transparent so the paper texture shows through. */

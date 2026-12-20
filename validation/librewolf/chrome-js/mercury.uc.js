@@ -579,12 +579,18 @@
               autoShown = true;
             }
             root.removeAttribute("mercury-sidebar-hidden");
+            root.removeAttribute("mercury-sidebar-hiding");
           }
         } else if (event.clientX > 280 && autoShown && !nativeOpen()) {
           clearTimeout(hideTimer);
           hideTimer = setTimeout(() => {
             if (!nativeOpen()) {
-              root.setAttribute("mercury-sidebar-hidden", "true");
+              // Fade/slide out first, then collapse.
+              root.setAttribute("mercury-sidebar-hiding", "true");
+              setTimeout(() => {
+                root.setAttribute("mercury-sidebar-hidden", "true");
+                root.removeAttribute("mercury-sidebar-hiding");
+              }, 300);
               autoShown = false;
             }
           }, 120);
