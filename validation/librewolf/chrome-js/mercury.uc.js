@@ -324,6 +324,15 @@
   const applyMode = (mode) => {
     const normalized = mode === "ink" ? "ink" : "paper";
     document.documentElement.setAttribute("mercury-mode", normalized);
+    // Chrome documents (like the sidebar) pick their default colours from
+    // the system scheme at load; mirror the mode there so the very first
+    // paint is already dark/light (no white flash on reopen).
+    try {
+      const wanted = normalized === "ink" ? 1 : 0;
+      if (Services.prefs.getIntPref("ui.systemUsesDarkTheme", 0) !== wanted) {
+        Services.prefs.setIntPref("ui.systemUsesDarkTheme", wanted);
+      }
+    } catch (e) {}
     // The sidebar is a separate chrome document: it can't see the main
     // root's attribute (and chrome documents ignore the content scheme
     // override), so propagate the mode into it.
