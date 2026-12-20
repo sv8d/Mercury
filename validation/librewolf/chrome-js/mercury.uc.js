@@ -379,11 +379,33 @@
         sidebar.setAttribute("mercury-mode-hooked", "true");
         sidebar.addEventListener("load", applySoon);
       }
+      // While a panel is (re)loading in ink mode, keep it invisible so the
+      // browser's first white frame can't show; reveal once loaded.
+      const flashGuard = () => {
+        const el = document.getElementById("sidebar");
+        if (!el) {
+          return;
+        }
+        if (document.documentElement.getAttribute("mercury-mode") !== "ink") {
+          el.style.removeProperty("opacity");
+          return;
+        }
+        el.style.setProperty("opacity", "0", "important");
+        const restore = () => {
+          el.style.setProperty("transition", "opacity 120ms ease", "important");
+          el.style.setProperty("opacity", "1", "important");
+        };
+        el.addEventListener("load", restore, { once: true });
+        setTimeout(restore, 700);
+      };
       for (const id of ["sidebar-box", "sidebar-main"]) {
         const box = document.getElementById(id);
         if (box && !box.hasAttribute("mercury-mode-box-hooked")) {
           box.setAttribute("mercury-mode-box-hooked", "true");
-          new MutationObserver(applySoon).observe(box, {
+          new MutationObserver(() => {
+            flashGuard();
+            applySoon();
+          }).observe(box, {
             attributes: true,
             childList: true,
           });
