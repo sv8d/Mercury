@@ -55,11 +55,12 @@
     background-image: var(--mercury-art);
     /* Fill the page: width always covered, edges hidden by the fade. */
     background-size: cover;
-    background-position: center;
+    background-position: center bottom;
     background-repeat: no-repeat;
     mix-blend-mode: multiply;
     opacity: 0.85;
-    mask-image: radial-gradient(ellipse at center, #000 55%, transparent 85%);
+    /* Linear fade: the artwork emerges from the paper at the top. */
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 32%, #000 100%);
   }
   /* The search field mirrors the chrome address pill: same paper fill,
      hairline, fully rounded, no shadow. */
