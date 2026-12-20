@@ -53,14 +53,18 @@
     inset: 0;
     pointer-events: none;
     background-image: var(--mercury-art);
-    /* Fill the page: width always covered, edges hidden by the fade. */
-    background-size: cover;
+    /* Slightly smaller than the page and anchored low, so Mercury's head
+       clears the toolbar; the fades hide every edge. */
+    background-size: 90% auto;
     background-position: center bottom;
     background-repeat: no-repeat;
     mix-blend-mode: multiply;
     opacity: 0.85;
-    /* Linear fade: the artwork emerges from the paper at the top. */
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 32%, #000 100%);
+    /* Slight linear fade on top, soft sides, so it blends into the paper. */
+    mask-image:
+      linear-gradient(to bottom, transparent 0%, #000 12%, #000 100%),
+      linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+    mask-composite: intersect;
   }
   /* The search field mirrors the chrome address pill: same paper fill,
      hairline, fully rounded, no shadow. */
