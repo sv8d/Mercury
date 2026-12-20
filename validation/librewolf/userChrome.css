@@ -1,4 +1,4 @@
-﻿/* ==========================================================================
+/* ==========================================================================
    MERCURY for LibreWolf / Firefox.
 
    Palette mapping over LibreWolf's native design system. Every shape,
@@ -373,9 +373,7 @@ moz-promo.import-history-promo,
    1-2px out of phase with the chrome grid (the toolbar height is not a
    multiple of 3). Fade the chrome texture out over the last 10px so the
    phase jump is invisible, whatever the toolbar height. */
-:root[mercury-linear] #navigator-toolbox {
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent) !important;
-}
+
 
 /* Remove the purple shadow band cast below the toolbar. */
 :root[mercury-linear] :is(#navigator-toolbox, #titlebar, #browser, #appcontent,
@@ -385,4 +383,12 @@ moz-promo.import-history-promo,
 :root[mercury-linear] :is(#navigator-toolbox, #titlebar, #browser, #appcontent,
     #tabbrowser-tabbox, #tabbrowser-tabpanels, .browserContainer)::after {
   box-shadow: none !important;
+}
+
+/* Everything under the toolbar is paper: no layer can show a tint when the
+   chrome edge is faded or rounded. */
+:root :is(#tabbrowser-tabbox, #tabbrowser-tabpanels, .browserContainer,
+    .browserStack, .browserSidebarContainer, #tabpanel-1, #appcontent, #browser) {
+  background-color: var(--mc-ivory) !important;
+  --tabpanel-background-color: var(--mc-ivory) !important;
 }
