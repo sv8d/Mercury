@@ -61,7 +61,11 @@
     background-position: center top;
     background-repeat: no-repeat;
     mix-blend-mode: multiply;
-    /* The artwork already carries its own fade - use it as-is. */
+    /* Fade the top and sides so the artwork melts into the paper. */
+    mask-image:
+      linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.3) 2%, #000 10%, #000 100%),
+      linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+    mask-composite: intersect;
   }
   /* The search field mirrors the chrome address pill: same paper fill,
      hairline, fully rounded, no shadow. */
