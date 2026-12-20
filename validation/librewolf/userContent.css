@@ -60,13 +60,9 @@
   main,
   .content {
     background-color: #efece3 !important;
-    /* First layer: the wallpaper experiment (ignored when absent).
-       Second layer: the MERCURY dither. */
     background-image: radial-gradient(circle at center, #d6d1c4 0.6px, transparent 0.9px) !important;
     background-size: 3px 3px !important;
     background-position: 0 0 !important;
-    background-repeat: no-repeat, repeat !important;
-    background-attachment: fixed, scroll !important;
   }
   /* The app paints its own background through this token; make it
      transparent so the paper texture shows through. */
@@ -90,8 +86,6 @@
       background-image: radial-gradient(circle at center, #383838 0.6px, transparent 0.9px) !important;
       background-size: 3px 3px !important;
       background-position: 0 0 !important;
-      background-repeat: no-repeat, repeat !important;
-      background-attachment: fixed, scroll !important;
     }
     .logo-and-wordmark .wordmark {
       color: #c9a86b !important;
