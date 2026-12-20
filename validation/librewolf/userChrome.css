@@ -266,3 +266,11 @@ moz-promo.import-history-promo,
   --promo-background-color-vibrant: var(--mc-raised) !important;
   --promo-message-text-color-vibrant: var(--mc-ink) !important;
 }
+
+/* Ink mode: make embedded documents start on a dark canvas (the embedder's
+   color-scheme seeds the default background before any paint). */
+:root[mercury-mode="ink"] #sidebar,
+:root[mercury-mode="ink"] #tabbrowser-tabpanels,
+:root[mercury-mode="ink"] #tabbrowser-arrowscrollbox {
+  color-scheme: dark !important;
+}
