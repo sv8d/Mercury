@@ -535,6 +535,43 @@
     window.addEventListener("load", initDeBrand, { once: true });
   }
 
+  // ---- Taskbar-style auto-hide for the sidebar ----------------------------
+  // The sidebar (launcher + panel) is hidden unless the pointer is at the
+  // left edge, and hides again once it leaves - like the Windows taskbar.
+  const setupSidebarAutoHide = () => {
+    if (!Services.prefs.getBoolPref("mercury.sidebar.autohide", true)) {
+      return;
+    }
+    const main = document.getElementById("sidebar-main");
+    const box = document.getElementById("sidebar-box");
+    if (!main || main.hasAttribute("mercury-autohide-hooked")) {
+      return;
+    }
+    main.setAttribute("mercury-autohide-hooked", "true");
+    const setHidden = (hidden) => {
+      main.hidden = hidden;
+      if (box && main.ownerDocument.getElementById("sidebar-box")) {
+        box.hidden = hidden;
+      }
+    };
+    let hideTimer = 0;
+    setHidden(true);
+    window.addEventListener(
+      "mousemove",
+      (event) => {
+        if (event.clientX <= 4) {
+          clearTimeout(hideTimer);
+          setHidden(false);
+        } else if (event.clientX > 280) {
+          clearTimeout(hideTimer);
+          hideTimer = setTimeout(() => setHidden(true), 500);
+        }
+      },
+      true
+    );
+  };
+  setTimeout(setupSidebarAutoHide, 1200);
+
   // Restore paused tabs from the session store and follow newly opened ones.
   for (const tab of gBrowser.tabs) {
     restorePaused(tab);
