@@ -114,6 +114,23 @@ async function run() {
     })();
   `);
   console.log(String(await exec(state('re-expanded'))));
+  const hib = await exec(`
+    return (async () => {
+      const grp = document.querySelector("tab-group");
+      const member = grp ? grp.querySelector(".tabbrowser-tab") : null;
+      if (!member) return "no-member";
+      TabContextMenu.contextTab = member;
+      document.getElementById("tabContextMenu").dispatchEvent(new Event("popupshowing"));
+      const item = document.getElementById("mercury-hibernate-group");
+      if (!item) return "no-item";
+      const visible = !item.hidden;
+      item.dispatchEvent(new Event("command"));
+      await new Promise((r) => setTimeout(r, 2000));
+      const pending = [...grp.querySelectorAll(".tabbrowser-tab")].map((t) => t.hasAttribute("pending"));
+      return JSON.stringify({ itemVisible: visible, groupTabsPending: pending });
+    })();
+  `);
+  console.log('HIBERNATE-GROUP ' + String(hib));
   const shot = await send('WebDriver:TakeScreenshot', { hash: false, full: false, scroll: false });
   const base64 = typeof shot === 'string' ? shot : shot.value;
   fs.writeFileSync(outFile, Buffer.from(base64, 'base64'));

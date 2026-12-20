@@ -143,6 +143,11 @@
     if (hibernate) {
       hibernate.disabled = tab.selected || !tab.linkedBrowser;
     }
+    const hibernateGroupItem = document.getElementById("mercury-hibernate-group");
+    if (hibernateGroupItem) {
+      hibernateGroupItem.hidden = !tab.group;
+      hibernateGroupItem.disabled = !tab.group;
+    }
   };
 
   const toggleTabPause = () => {
@@ -208,6 +213,20 @@
     }
   };
 
+  // Hibernate every tab of the context tab's group.
+  const hibernateGroup = () => {
+    const tab = TabContextMenu.contextTab;
+    const group = tab?.group;
+    if (!group) {
+      return;
+    }
+    for (const member of group.tabs) {
+      if (!member.selected && !member.hidden) {
+        gBrowser.discardBrowser(member, { forceDiscard: true });
+      }
+    }
+  };
+
   const addMenuItem = (menu, { id, label, command, key }) => {
     if (document.getElementById(id)) {
       return;
@@ -249,6 +268,11 @@
       id: "mercury-hibernate-others",
       label: "Hibernate Other Tabs",
       command: hibernateOthers,
+    });
+    addMenuItem(menu, {
+      id: "mercury-hibernate-group",
+      label: "Hibernate Group",
+      command: hibernateGroup,
     });
     menu.addEventListener("popupshowing", menuShowing);
   };
