@@ -322,3 +322,14 @@ moz-promo.import-history-promo,
   outline-color: transparent !important;
   box-shadow: none !important;
 }
+
+/* Linear look: all chrome borders go flat, and the splitters lose their
+   painted background too (they are drawn with a background, not a border). */
+:root[mercury-linear] * {
+  border-color: transparent !important;
+}
+:root[mercury-linear] :is(#sidebar-splitter, #sidebar-launcher-splitter,
+    #vertical-pinned-tabs-splitter, #sidebar-box, #sidebar-main) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
