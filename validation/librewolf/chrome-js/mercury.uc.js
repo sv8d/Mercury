@@ -347,13 +347,27 @@
   };
   const setupMode = () => {
     applyMode(Services.prefs.getStringPref(MODE_PREF, "paper"));
-    const sidebar = document.getElementById("sidebar");
-    if (sidebar && !sidebar.hasAttribute("mercury-mode-hooked")) {
-      sidebar.setAttribute("mercury-mode-hooked", "true");
-      sidebar.addEventListener("load", () =>
-        applyMode(Services.prefs.getStringPref(MODE_PREF, "paper"))
-      );
-    }
+    // The sidebar document can be recreated or reshown without a load
+    // event, so watch its container too and re-apply the mode.
+    const hookSidebar = () => {
+      const apply = () =>
+        applyMode(Services.prefs.getStringPref(MODE_PREF, "paper"));
+      const sidebar = document.getElementById("sidebar");
+      if (sidebar && !sidebar.hasAttribute("mercury-mode-hooked")) {
+        sidebar.setAttribute("mercury-mode-hooked", "true");
+        sidebar.addEventListener("load", apply);
+      }
+      const box = document.getElementById("sidebar-box");
+      if (box && !box.hasAttribute("mercury-mode-box-hooked")) {
+        box.setAttribute("mercury-mode-box-hooked", "true");
+        new MutationObserver(apply).observe(box, {
+          attributes: true,
+          childList: true,
+        });
+      }
+    };
+    hookSidebar();
+    setTimeout(hookSidebar, 1500);
     if (document.getElementById("mercury-ink-button")) {
       return;
     }
