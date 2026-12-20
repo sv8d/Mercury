@@ -1,4 +1,4 @@
-﻿# Launches portable LibreWolf with the MERCURY profile (theme + chrome JS
+# Launches portable LibreWolf with the MERCURY profile (theme + chrome JS
 # + prefs). This is the "use it like a normal browser" entry point.
 # Usage: powershell -ExecutionPolicy Bypass -File validation\librewolf\run-librewolf.ps1
 param(
@@ -32,6 +32,8 @@ if (Test-Path $jsSrc) {
 # Prefs.
 Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
   'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);',
+  # Sidebar auto-hides and expands on hover, like the Windows taskbar.
+  'user_pref("sidebar.visibility", "expand-on-hover");',
   'user_pref("browser.shell.checkDefaultBrowser", false);',
   'user_pref("browser.aboutwelcome.enabled", false);',
   'user_pref("datareporting.policy.dataSubmissionEnabled", false);',
@@ -64,4 +66,5 @@ Start-Sleep -Seconds 1
 $env:MOZ_REMOTE_ALLOW_SYSTEM_ACCESS = "0"
 Start-Process -FilePath $LibreWolfBin -ArgumentList @("-profile", "`"$ProfileDir`"", "-no-remote")
 Write-Output "Launched LibreWolf with MERCURY profile $ProfileDir"
+
 
