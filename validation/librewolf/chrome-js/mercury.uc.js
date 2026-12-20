@@ -358,6 +358,11 @@
       goInk ? 0 : 1
     );
     applyMode(goInk ? "ink" : "paper");
+    // Persist immediately: the launcher may restart the browser by force,
+    // which would otherwise lose the pref before it is flushed.
+    try {
+      Services.prefs.savePrefFile(null);
+    } catch (e) {}
   };
   const setupMode = () => {
     applyMode(Services.prefs.getStringPref(MODE_PREF, "paper"));
