@@ -376,3 +376,13 @@ moz-promo.import-history-promo,
 :root[mercury-linear] #navigator-toolbox {
   mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent) !important;
 }
+
+/* Remove the purple shadow band cast below the toolbar. */
+:root[mercury-linear] :is(#navigator-toolbox, #titlebar, #browser, #appcontent,
+    #tabbrowser-tabbox, #tabbrowser-tabpanels, .browserContainer),
+:root[mercury-linear] :is(#navigator-toolbox, #titlebar, #browser, #appcontent,
+    #tabbrowser-tabbox, #tabbrowser-tabpanels, .browserContainer)::before,
+:root[mercury-linear] :is(#navigator-toolbox, #titlebar, #browser, #appcontent,
+    #tabbrowser-tabbox, #tabbrowser-tabpanels, .browserContainer)::after {
+  box-shadow: none !important;
+}

@@ -32,6 +32,7 @@ if (Test-Path $jsSrc) {
 }
 $userJs = @(
   'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);',
+  'user_pref("browser.toolbars.bookmarks.visibility", "always");',
   'user_pref("browser.shell.checkDefaultBrowser", false);',
   'user_pref("browser.aboutwelcome.enabled", false);',
   'user_pref("datareporting.policy.dataSubmissionEnabled", false);',
@@ -92,6 +93,7 @@ if ($Probe) {
 $exit = $LASTEXITCODE
 Get-Process firefox -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 exit $exit
+
 
 
 
