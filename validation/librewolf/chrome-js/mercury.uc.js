@@ -329,6 +329,11 @@
     // override), so propagate the mode into it.
     try {
       const sidebar = document.getElementById("sidebar");
+      // Let the themed sidebar container show through while a panel loads,
+      // instead of the browser's default white canvas flashing first.
+      if (sidebar && !sidebar.hasAttribute("transparent")) {
+        sidebar.setAttribute("transparent", "true");
+      }
       const doc = sidebar?.contentDocument;
       if (doc?.documentElement) {
         doc.documentElement.setAttribute("mercury-mode", normalized);
