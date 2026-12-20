@@ -332,6 +332,12 @@
       if (Services.prefs.getIntPref("ui.systemUsesDarkTheme", 0) !== wanted) {
         Services.prefs.setIntPref("ui.systemUsesDarkTheme", wanted);
       }
+      // Keep web content in the same scheme on every startup, not only
+      // when the toggle is clicked.
+      Services.prefs.setIntPref(
+        "layout.css.prefers-color-scheme.content-override",
+        normalized === "ink" ? 0 : 1
+      );
     } catch (e) {}
     // The sidebar is a separate chrome document: it can't see the main
     // root's attribute (and chrome documents ignore the content scheme
