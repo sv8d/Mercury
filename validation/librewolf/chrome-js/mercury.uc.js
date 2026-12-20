@@ -556,21 +556,30 @@
       (box && !box.hasAttribute("hidden"));
     root.setAttribute("mercury-sidebar-hidden", "true");
     // Any native open (Ctrl+H, Ctrl+B, sidebar buttons...) always wins and
-    // disables auto-hide until the user closes it again.
-    const observer = new MutationObserver(() => {
-      if (nativeOpen()) {
+    // disables auto-hide; closing the panel resumes auto-hide.
+    new MutationObserver(() => {
+      if (!container.hasAttribute("hidden")) {
         clearTimeout(hideTimer);
         root.removeAttribute("mercury-sidebar-hidden");
         autoShown = false;
       }
+    }).observe(container, {
+      attributes: true,
+      attributeFilter: ["hidden"],
     });
-    for (const el of [container, box]) {
-      if (el) {
-        observer.observe(el, {
-          attributes: true,
-          attributeFilter: ["hidden"],
-        });
-      }
+    if (box) {
+      new MutationObserver(() => {
+        clearTimeout(hideTimer);
+        if (box.hasAttribute("hidden")) {
+          root.setAttribute("mercury-sidebar-hidden", "true");
+        } else {
+          root.removeAttribute("mercury-sidebar-hidden");
+        }
+        autoShown = false;
+      }).observe(box, {
+        attributes: true,
+        attributeFilter: ["hidden"],
+      });
     }
     window.addEventListener(
       "mousemove",

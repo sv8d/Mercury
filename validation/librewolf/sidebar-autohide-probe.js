@@ -86,6 +86,15 @@ async function run() {
           boxHidden: document.getElementById("sidebar-box")?.hasAttribute("hidden"),
           boxDisplay: document.getElementById("sidebar-box") ? getComputedStyle(document.getElementById("sidebar-box")).display : null
         };
+        try {
+          await SidebarController.toggle("viewHistorySidebar");
+        } catch (e) { out.toggleError2 = String(e); }
+        await wait(900);
+        out.nativeClosed = {
+          attr: root.hasAttribute("mercury-sidebar-hidden"),
+          contDisplay: main ? getComputedStyle(main).display : null,
+          boxHidden: document.getElementById("sidebar-box")?.hasAttribute("hidden")
+        };
         return JSON.stringify(out, null, 1);
       })();
     `,
@@ -96,6 +105,7 @@ async function run() {
   socket.end();
   process.exit(0);
 }
+
 
 
 
