@@ -75,6 +75,13 @@ async function run() {
           await wait(150);
           out.displayHidden = getComputedStyle(main).display;
         }
+        // Hover path: edge shows, leaving hides again.
+        window.dispatchEvent(new MouseEvent("mousemove", { clientX: 2, bubbles: true }));
+        await wait(120);
+        out.hoverEdge = { attr: root.hasAttribute("mercury-sidebar-hidden"), display: main ? getComputedStyle(main).display : null };
+        window.dispatchEvent(new MouseEvent("mousemove", { clientX: 400, bubbles: true }));
+        await wait(350);
+        out.hoverAway = { attr: root.hasAttribute("mercury-sidebar-hidden"), display: main ? getComputedStyle(main).display : null };
         // Native open must win over auto-hide.
         try {
           await SidebarController.toggle("viewHistorySidebar");
@@ -105,6 +112,7 @@ async function run() {
   socket.end();
   process.exit(0);
 }
+
 
 
 

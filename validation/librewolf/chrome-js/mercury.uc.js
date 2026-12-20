@@ -551,22 +551,10 @@
     const root = document.documentElement;
     let hideTimer = 0;
     let autoShown = false;
-    const nativeOpen = () =>
-      (container && !container.hasAttribute("hidden")) ||
-      (box && !box.hasAttribute("hidden"));
+    const nativeOpen = () => !!(box && !box.hasAttribute("hidden"));
     root.setAttribute("mercury-sidebar-hidden", "true");
     // Any native open (Ctrl+H, Ctrl+B, sidebar buttons...) always wins and
     // disables auto-hide; closing the panel resumes auto-hide.
-    new MutationObserver(() => {
-      if (!container.hasAttribute("hidden")) {
-        clearTimeout(hideTimer);
-        root.removeAttribute("mercury-sidebar-hidden");
-        autoShown = false;
-      }
-    }).observe(container, {
-      attributes: true,
-      attributeFilter: ["hidden"],
-    });
     if (box) {
       new MutationObserver(() => {
         clearTimeout(hideTimer);
