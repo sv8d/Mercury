@@ -56,13 +56,15 @@
     /* Slightly smaller than the page and anchored low, so Mercury's head
        clears the toolbar; the fades hide every edge. */
     background-size: cover;
-    background-position: center bottom;
+    /* Anchor at the top: the headroom sits under the toolbar, Mercury
+       himself stays below the fade. */
+    background-position: center top;
     background-repeat: no-repeat;
     mix-blend-mode: multiply;
     opacity: 0.85;
     /* Slight linear fade on top, soft sides, so it blends into the paper. */
     mask-image:
-      linear-gradient(to bottom, transparent 0%, #000 12%, #000 100%),
+      linear-gradient(to bottom, transparent 0%, #000 7%, #000 100%),
       linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
     mask-composite: intersect;
   }
