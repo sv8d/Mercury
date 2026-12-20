@@ -141,3 +141,18 @@
     }
   }
 }
+
+/* History sidebar in ink mode (attribute set by chrome-js/mercury.uc.js). */
+@-moz-document url("chrome://browser/content/sidebar/sidebar-history.html") {
+  :root[mercury-mode="ink"],
+  :root[mercury-mode="ink"] body {
+    background-color: #1e1e1e !important;
+    background-image: radial-gradient(circle at center, #383838 0.5px, transparent 0.5px) !important;
+    background-size: 3px 3px !important;
+    color: #e6e4df !important;
+    --promo-background-color-vibrant: #2a2a2a !important;
+    --promo-message-text-color-vibrant: #e6e4df !important;
+    --sidebar-background-color: #1e1e1e !important;
+    --sidebar-text-color: #e6e4df !important;
+  }
+}

@@ -322,10 +322,18 @@
   // ---- Ink and paper: light ("paper") and dark ("ink") modes --------------
   const MODE_PREF = "mercury.mode";
   const applyMode = (mode) => {
-    document.documentElement.setAttribute(
-      "mercury-mode",
-      mode === "ink" ? "ink" : "paper"
-    );
+    const normalized = mode === "ink" ? "ink" : "paper";
+    document.documentElement.setAttribute("mercury-mode", normalized);
+    // The sidebar is a separate chrome document: it can't see the main
+    // root's attribute (and chrome documents ignore the content scheme
+    // override), so propagate the mode into it.
+    try {
+      const sidebar = document.getElementById("sidebar");
+      const doc = sidebar?.contentDocument;
+      if (doc?.documentElement) {
+        doc.documentElement.setAttribute("mercury-mode", normalized);
+      }
+    } catch (e) {}
   };
   const toggleMode = () => {
     const goInk = Services.prefs.getStringPref(MODE_PREF, "paper") !== "ink";
@@ -339,6 +347,13 @@
   };
   const setupMode = () => {
     applyMode(Services.prefs.getStringPref(MODE_PREF, "paper"));
+    const sidebar = document.getElementById("sidebar");
+    if (sidebar && !sidebar.hasAttribute("mercury-mode-hooked")) {
+      sidebar.setAttribute("mercury-mode-hooked", "true");
+      sidebar.addEventListener("load", () =>
+        applyMode(Services.prefs.getStringPref(MODE_PREF, "paper"))
+      );
+    }
     if (document.getElementById("mercury-ink-button")) {
       return;
     }
