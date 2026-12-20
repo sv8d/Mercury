@@ -167,9 +167,13 @@
 
 /* Homepage: no boxes at all - every element transparent over the paper. */
 @-moz-document url("about:newtab"), url("about:home") {
-  body * {
+  body *,
+  body *::before,
+  body *::after {
     background-color: transparent !important;
     background-image: none !important;
     box-shadow: none !important;
+    backdrop-filter: none !important;
+    filter: none !important;
   }
 }
