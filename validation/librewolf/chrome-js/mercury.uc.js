@@ -348,6 +348,11 @@
   const applyMode = (mode) => {
     const normalized = mode === "ink" ? "ink" : "paper";
     document.documentElement.setAttribute("mercury-mode", normalized);
+    // Linear look: one continuous sheet, no seams between the rows.
+    document.documentElement.toggleAttribute(
+      "mercury-linear",
+      Services.prefs.getBoolPref("mercury.linear", true)
+    );
     // Chrome documents (like the sidebar) pick their default colours from
     // the system scheme at load; mirror the mode there so the very first
     // paint is already dark/light (no white flash on reopen).

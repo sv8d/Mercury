@@ -274,3 +274,22 @@ moz-promo.import-history-promo,
 :root[mercury-mode="ink"] #tabbrowser-arrowscrollbox {
   color-scheme: dark !important;
 }
+
+/* --------------------------------------------------------------------------
+   Linear look: the toolbar rows and the page are one continuous sheet.
+   Toggle with mercury.linear (default on for the experiment).
+   -------------------------------------------------------------------------- */
+:root[mercury-linear] #TabsToolbar,
+:root[mercury-linear] #nav-bar,
+:root[mercury-linear] #navigator-toolbox,
+:root[mercury-linear] #titlebar {
+  border-bottom: none !important;
+  border-top: none !important;
+  box-shadow: none !important;
+}
+:root[mercury-linear] #navigator-toolbox {
+  border-bottom: none !important;
+}
+:root[mercury-linear] .urlbar-background {
+  box-shadow: inset 0 0 0 1px var(--mc-line) !important;
+}
