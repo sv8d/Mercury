@@ -60,9 +60,9 @@
   main,
   .content {
     background-color: #efece3 !important;
-    background-image: radial-gradient(circle at center, #d6d1c4 0.6px, transparent 0.9px) !important;
-    background-size: 3px 3px !important;
-    background-position: 0 0 !important;
+    background-image: radial-gradient(circle at center, #cec7b5 0.8px, transparent 1.1px), radial-gradient(circle at center, rgba(206, 199, 181, 0.5) 0.8px, transparent 1.1px) !important;
+    background-size: 3px 3px, 3px 3px !important;
+    background-position: 0 0, 1.5px 1.5px !important;
   }
   /* The app paints its own background through this token; make it
      transparent so the paper texture shows through. */
@@ -83,9 +83,9 @@
     main,
     .content {
       background-color: #1e1e1e !important;
-      background-image: radial-gradient(circle at center, #383838 0.6px, transparent 0.9px) !important;
-      background-size: 3px 3px !important;
-      background-position: 0 0 !important;
+      background-image: radial-gradient(circle at center, #4a4842 0.8px, transparent 1.1px), radial-gradient(circle at center, rgba(74, 72, 66, 0.5) 0.8px, transparent 1.1px) !important;
+      background-size: 3px 3px, 3px 3px !important;
+      background-position: 0 0, 1.5px 1.5px !important;
     }
     .logo-and-wordmark .wordmark {
       color: #c9a86b !important;
