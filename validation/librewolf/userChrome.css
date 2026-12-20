@@ -258,3 +258,11 @@
   color: var(--mc-ink) !important;
 }
 
+
+/* History sidebar import promo: MERCURY tones instead of lavender. */
+.import-history-promo,
+moz-promo.import-history-promo,
+#sidebar-history moz-promo {
+  --promo-background-color-vibrant: var(--mc-raised) !important;
+  --promo-message-text-color-vibrant: var(--mc-ink) !important;
+}
