@@ -392,3 +392,9 @@ moz-promo.import-history-promo,
   background-color: var(--mc-ivory) !important;
   --tabpanel-background-color: var(--mc-ivory) !important;
 }
+
+/* Sidebar auto-hide (chrome-js/mercury.uc.js toggles this attribute). */
+:root[mercury-sidebar-hidden] :is(#sidebar-container, #sidebar-box,
+    #sidebar-launcher-splitter, #sidebar-splitter) {
+  display: none !important;
+}
