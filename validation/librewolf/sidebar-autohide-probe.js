@@ -75,6 +75,17 @@ async function run() {
           await wait(150);
           out.displayHidden = getComputedStyle(main).display;
         }
+        // Native open must win over auto-hide.
+        try {
+          await SidebarController.toggle("viewHistorySidebar");
+        } catch (e) { out.toggleError = String(e); }
+        await wait(900);
+        out.nativeOpen = {
+          attr: root.hasAttribute("mercury-sidebar-hidden"),
+          contDisplay: main ? getComputedStyle(main).display : null,
+          boxHidden: document.getElementById("sidebar-box")?.hasAttribute("hidden"),
+          boxDisplay: document.getElementById("sidebar-box") ? getComputedStyle(document.getElementById("sidebar-box")).display : null
+        };
         return JSON.stringify(out, null, 1);
       })();
     `,
@@ -85,5 +96,6 @@ async function run() {
   socket.end();
   process.exit(0);
 }
+
 
 

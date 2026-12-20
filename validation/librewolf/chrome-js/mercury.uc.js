@@ -547,21 +547,50 @@
       return;
     }
     container.setAttribute("mercury-autohide-hooked", "true");
+    const box = document.getElementById("sidebar-box");
     const root = document.documentElement;
     let hideTimer = 0;
+    let autoShown = false;
+    const nativeOpen = () =>
+      (container && !container.hasAttribute("hidden")) ||
+      (box && !box.hasAttribute("hidden"));
     root.setAttribute("mercury-sidebar-hidden", "true");
+    // Any native open (Ctrl+H, Ctrl+B, sidebar buttons...) always wins and
+    // disables auto-hide until the user closes it again.
+    const observer = new MutationObserver(() => {
+      if (nativeOpen()) {
+        clearTimeout(hideTimer);
+        root.removeAttribute("mercury-sidebar-hidden");
+        autoShown = false;
+      }
+    });
+    for (const el of [container, box]) {
+      if (el) {
+        observer.observe(el, {
+          attributes: true,
+          attributeFilter: ["hidden"],
+        });
+      }
+    }
     window.addEventListener(
       "mousemove",
       (event) => {
         if (event.clientX <= 4) {
           clearTimeout(hideTimer);
-          root.removeAttribute("mercury-sidebar-hidden");
-        } else if (event.clientX > 280) {
+          if (!nativeOpen()) {
+            if (root.hasAttribute("mercury-sidebar-hidden")) {
+              autoShown = true;
+            }
+            root.removeAttribute("mercury-sidebar-hidden");
+          }
+        } else if (event.clientX > 280 && autoShown && !nativeOpen()) {
           clearTimeout(hideTimer);
-          hideTimer = setTimeout(
-            () => root.setAttribute("mercury-sidebar-hidden", "true"),
-            120
-          );
+          hideTimer = setTimeout(() => {
+            if (!nativeOpen()) {
+              root.setAttribute("mercury-sidebar-hidden", "true");
+              autoShown = false;
+            }
+          }, 120);
         }
       },
       true

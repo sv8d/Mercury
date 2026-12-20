@@ -60,6 +60,9 @@
        himself stays below the fade. */
     background-position: center top;
     background-repeat: no-repeat;
+    /* Viewport-anchored: the artwork does not rescale when the sidebar
+       opens or closes. */
+    background-attachment: fixed;
     mix-blend-mode: multiply;
     /* Fade the top and sides so the artwork melts into the paper. */
     mask-image:
