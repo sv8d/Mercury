@@ -560,7 +560,7 @@
           clearTimeout(hideTimer);
           hideTimer = setTimeout(
             () => root.setAttribute("mercury-sidebar-hidden", "true"),
-            500
+            120
           );
         }
       },
@@ -589,4 +589,5 @@
   gBrowser.tabContainer.addEventListener("TabSelect", markAllSitePaused);
   markAllSitePaused();
 })();
+
 
