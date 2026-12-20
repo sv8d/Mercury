@@ -64,7 +64,7 @@
     opacity: 0.85;
     /* Slight linear fade on top, soft sides, so it blends into the paper. */
     mask-image:
-      linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.3) 2%, #000 10%, #000 100%),
+      linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.3) 1%, #000 5%, #000 100%),
       linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
     mask-composite: intersect;
   }
