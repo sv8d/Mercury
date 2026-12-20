@@ -31,6 +31,14 @@
     display: none !important;
   }
 
+  /* Homepage: keep only the MERCURY wordmark. */
+  .search-wrapper,
+  .top-sites,
+  #top-sites,
+  .ds-outer-wrapper-breakpoint-override,
+  .personalizeButtonWrapper {
+    display: none !important;
+  }
   /* The search field mirrors the chrome address pill: same paper fill,
      hairline, fully rounded, no shadow. */
   .search-wrapper .search-handoff-button,
