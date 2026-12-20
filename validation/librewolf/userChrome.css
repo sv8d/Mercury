@@ -343,3 +343,16 @@ moz-promo.import-history-promo,
 :root #PersonalToolbar {
   background-attachment: fixed !important;
 }
+
+/* One texture for the whole chrome: the toolbox paints the dither, every
+   toolbar row is transparent. No row-to-row seams are possible. */
+:root[mercury-linear] #navigator-toolbox {
+  background-color: var(--mc-ivory) !important;
+  background-image: var(--mc-dither) !important;
+  background-size: var(--mc-dither-size) !important;
+  background-attachment: fixed !important;
+}
+:root[mercury-linear] :is(#titlebar, #TabsToolbar, #nav-bar, #PersonalToolbar) {
+  background-image: none !important;
+  background-color: transparent !important;
+}
