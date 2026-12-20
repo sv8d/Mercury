@@ -414,16 +414,4 @@ moz-promo.import-history-promo,
   }
 }
 
-/* Sidebar as an overlay layer (Photoshop-style): it floats above the page
-   instead of shrinking it, so the homepage artwork never rescales. */
-:root #sidebar-container,
-:root #sidebar-box {
-  position: fixed !important;
-  inset-block: 0 !important;
-  inset-inline-start: 0 !important;
-  z-index: 30 !important;
-  height: 100vh !important;
-}
-:root :is(#sidebar-launcher-splitter, #sidebar-splitter) {
-  display: none !important;
-}
+
