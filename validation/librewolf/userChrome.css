@@ -356,3 +356,15 @@ moz-promo.import-history-promo,
   background-image: none !important;
   background-color: transparent !important;
 }
+
+/* The content container painted a purple-gray edge above the page. */
+:root {
+  --tabpanel-background-color: var(--mc-ivory) !important;
+}
+:root #tabbrowser-tabbox,
+:root #tabbrowser-tabpanels,
+:root .browserContainer,
+:root .browserSidebarContainer {
+  background-color: var(--mc-ivory) !important;
+  border-color: transparent !important;
+}
