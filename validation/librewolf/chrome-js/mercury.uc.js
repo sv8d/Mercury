@@ -350,20 +350,30 @@
     // The sidebar document can be recreated or reshown without a load
     // event, so watch its container too and re-apply the mode.
     const hookSidebar = () => {
-      const apply = () =>
-        applyMode(Services.prefs.getStringPref(MODE_PREF, "paper"));
+      // Retry over a short window: on reopen the new document may only
+      // exist a moment after the container mutation fires.
+      const applySoon = () => {
+        const apply = () =>
+          applyMode(Services.prefs.getStringPref(MODE_PREF, "paper"));
+        apply();
+        for (const delay of [200, 600, 1500, 3000]) {
+          setTimeout(apply, delay);
+        }
+      };
       const sidebar = document.getElementById("sidebar");
       if (sidebar && !sidebar.hasAttribute("mercury-mode-hooked")) {
         sidebar.setAttribute("mercury-mode-hooked", "true");
-        sidebar.addEventListener("load", apply);
+        sidebar.addEventListener("load", applySoon);
       }
-      const box = document.getElementById("sidebar-box");
-      if (box && !box.hasAttribute("mercury-mode-box-hooked")) {
-        box.setAttribute("mercury-mode-box-hooked", "true");
-        new MutationObserver(apply).observe(box, {
-          attributes: true,
-          childList: true,
-        });
+      for (const id of ["sidebar-box", "sidebar-main"]) {
+        const box = document.getElementById(id);
+        if (box && !box.hasAttribute("mercury-mode-box-hooked")) {
+          box.setAttribute("mercury-mode-box-hooked", "true");
+          new MutationObserver(applySoon).observe(box, {
+            attributes: true,
+            childList: true,
+          });
+        }
       }
     };
     hookSidebar();
