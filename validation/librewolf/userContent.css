@@ -164,3 +164,12 @@
     --sidebar-text-color: #e6e4df !important;
   }
 }
+
+/* Homepage: no boxes at all - every element transparent over the paper. */
+@-moz-document url("about:newtab"), url("about:home") {
+  body * {
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+}
