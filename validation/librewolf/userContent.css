@@ -55,9 +55,7 @@
     background-image: var(--mercury-art);
     /* Slightly smaller than the page and anchored low, so Mercury's head
        clears the toolbar; the fades hide every edge. */
-    /* Size by height: the content area only changes width when the sidebar
-       opens, so the artwork never rescales. */
-    background-size: auto 100%;
+    background-size: cover;
     /* Anchor at the top: the headroom sits under the toolbar, Mercury
        himself stays below the fade. */
     background-position: center top;
