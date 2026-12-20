@@ -61,9 +61,6 @@
     background-position: center top;
     background-repeat: no-repeat;
     mix-blend-mode: multiply;
-    /* Invert before multiplying: the artwork's dark ground turns into the
-       paper colour (matching the taskbar) and only the figures print as ink. */
-    filter: invert(1);
     /* The artwork already carries its own fade - use it as-is. */
   }
   /* The search field mirrors the chrome address pill: same paper fill,
@@ -131,7 +128,6 @@
     }
     body::after {
       mix-blend-mode: screen !important;
-      filter: none !important;
       opacity: 0.7 !important;
     }
     .logo-and-wordmark .wordmark {
