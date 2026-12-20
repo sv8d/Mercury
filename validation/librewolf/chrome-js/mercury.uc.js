@@ -379,33 +379,39 @@
         sidebar.setAttribute("mercury-mode-hooked", "true");
         sidebar.addEventListener("load", applySoon);
       }
-      // While a panel is (re)loading in ink mode, keep it invisible so the
-      // browser's first white frame can't show; reveal once loaded.
-      const flashGuard = () => {
-        const el = document.getElementById("sidebar");
-        if (!el) {
-          return;
-        }
-        if (document.documentElement.getAttribute("mercury-mode") !== "ink") {
-          el.style.removeProperty("opacity");
-          return;
-        }
-        el.style.setProperty("opacity", "0", "important");
-        const restore = () => {
-          el.style.setProperty("transition", "opacity 120ms ease", "important");
-          el.style.setProperty("opacity", "1", "important");
+      // Set the mode the moment a sidebar document is created, before its
+      // first paint: no white flash and no waiting for load.
+      if (!window.mercuryDocumentObserver) {
+        const observer = {
+          observe(subject) {
+            try {
+              const doc = subject;
+              const href = String(doc?.location?.href || "");
+              if (
+                doc?.documentElement &&
+                href.startsWith("chrome://browser/content/sidebar/")
+              ) {
+                doc.documentElement.setAttribute(
+                  "mercury-mode",
+                  Services.prefs.getStringPref(MODE_PREF, "paper")
+                );
+              }
+            } catch (e) {}
+          },
         };
-        el.addEventListener("load", restore, { once: true });
-        setTimeout(restore, 700);
-      };
+        window.mercuryDocumentObserver = observer;
+        Services.obs.addObserver(observer, "document-element-inserted");
+        window.addEventListener(
+          "unload",
+          () => Services.obs.removeObserver(observer, "document-element-inserted"),
+          { once: true }
+        );
+      }
       for (const id of ["sidebar-box", "sidebar-main"]) {
         const box = document.getElementById(id);
         if (box && !box.hasAttribute("mercury-mode-box-hooked")) {
           box.setAttribute("mercury-mode-box-hooked", "true");
-          new MutationObserver(() => {
-            flashGuard();
-            applySoon();
-          }).observe(box, {
+          new MutationObserver(applySoon).observe(box, {
             attributes: true,
             childList: true,
           });
