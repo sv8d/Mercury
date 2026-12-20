@@ -368,3 +368,11 @@ moz-promo.import-history-promo,
   background-color: var(--mc-ivory) !important;
   border-color: transparent !important;
 }
+
+/* The content document starts below the toolbar, so its 3px dot grid can be
+   1-2px out of phase with the chrome grid (the toolbar height is not a
+   multiple of 3). Fade the chrome texture out over the last 10px so the
+   phase jump is invisible, whatever the toolbar height. */
+:root[mercury-linear] #navigator-toolbox {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 10px), transparent) !important;
+}
