@@ -425,3 +425,14 @@ moz-promo.import-history-promo,
   translate: -8px 0 !important;
   pointer-events: none !important;
 }
+/* Old-Windows pixel folder on the tab group chip. */
+.tab-group-label-container .tab-group-label::before {
+  content: "" !important;
+  display: inline-block !important;
+  width: 14px !important;
+  height: 14px !important;
+  margin-inline-end: 4px !important;
+  vertical-align: -2px !important;
+  background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAACCSURBVDhPzZCxDYAwDAQzHwNQMCEl41AyAwVtkPl/ybEixVTw0gnL5Owo5T+Z51J78Pc4drhea0N6gLadx9Kgfg+qiDXi9hFUERsQt4+gimjAvk0PvTr2qCKZG3jZoIr4Af6QJz1AREE91VQR/wb6eiT5miqSeYMIVcQGvIXq5ynlBtXHiJhRTI47AAAAAElFTkSuQmCC") center / contain no-repeat !important;
+  image-rendering: pixelated !important;
+}
