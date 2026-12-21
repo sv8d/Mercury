@@ -385,27 +385,12 @@ moz-promo.import-history-promo,
   box-shadow: none !important;
 }
 
-/* Artwork is painted by the chrome itself, behind the content, so it is
-   anchored to the window and never rescales with the sidebar. */
-:root #browser {
-  background-color: var(--mc-ivory) !important;
-  background-image: url("file:///E:/mercury/mercury_halftone_recognizable.png") !important;
-  background-size: cover !important;
-  background-position: center top !important;
-  background-repeat: no-repeat !important;
-  background-attachment: fixed !important;
-  background-blend-mode: multiply !important;
-}
-:root[mercury-mode="ink"] #browser {
-  background-color: #1e1e1e !important;
-  background-blend-mode: screen !important;
-}
-/* The content stack must be see-through for the chrome artwork to show. */
+/* Everything under the toolbar is paper: no layer can show a tint when the
+   chrome edge is faded or rounded. */
 :root :is(#tabbrowser-tabbox, #tabbrowser-tabpanels, .browserContainer,
-    .browserStack, .browserSidebarContainer, #tabpanel-1, #appcontent) {
-  background-color: transparent !important;
-  --tabpanel-background-color: transparent !important;
-  --tabpanel-background: transparent !important;
+    .browserStack, .browserSidebarContainer, #tabpanel-1, #appcontent, #browser) {
+  background-color: var(--mc-ivory) !important;
+  --tabpanel-background-color: var(--mc-ivory) !important;
 }
 
 /* Sidebar auto-hide (chrome-js/mercury.uc.js toggles this attribute). */
