@@ -52,7 +52,7 @@ Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
   'user_pref("network.trr.uri", "https://dns.adguard-dns.com/dns-query");',
   # Speed / memory: unload idle tabs, drop bfcache viewers, no preloads.
   'user_pref("browser.tabs.unloadOnLowMemory", true);',
-  'user_pref("browser.tabs.min_inactive_duration_before_unload", 600000);',
+  'user_pref("browser.tabs.min_inactive_duration_before_unload", 300000);',
   'user_pref("browser.sessionhistory.max_total_viewers", 0);',
   'user_pref("browser.newtab.preload", false);',
   'user_pref("browser.newtabpage.activity-stream.prerender", false);',
@@ -67,7 +67,7 @@ Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
   'user_pref("network.prefetch-next", true);',
   'user_pref("network.dns.disablePrefetch", false);',
   'user_pref("browser.tabs.remote.warmup.enabled", false);',
-  'user_pref("dom.ipc.processCount", 6);'
+  'user_pref("dom.ipc.processCount", 4);'
 ) -Encoding ASCII
 
 Get-Process firefox -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
@@ -76,6 +76,7 @@ Start-Sleep -Seconds 1
 $env:MOZ_REMOTE_ALLOW_SYSTEM_ACCESS = "0"
 Start-Process -FilePath $LibreWolfBin -ArgumentList @("-profile", "`"$ProfileDir`"", "-no-remote")
 Write-Output "Launched LibreWolf with MERCURY profile $ProfileDir"
+
 
 
 
