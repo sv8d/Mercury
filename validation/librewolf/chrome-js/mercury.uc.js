@@ -535,72 +535,7 @@
     window.addEventListener("load", initDeBrand, { once: true });
   }
 
-  // ---- Taskbar-style auto-hide for the sidebar ----------------------------
-  // The sidebar (launcher + panel) is hidden unless the pointer is at the
-  // left edge, and hides again once it leaves - like the Windows taskbar.
-  const setupSidebarAutoHide = () => {
-    if (!Services.prefs.getBoolPref("mercury.sidebar.autohide", true)) {
-      return;
-    }
-    const container = document.getElementById("sidebar-container");
-    if (!container || container.hasAttribute("mercury-autohide-hooked")) {
-      return;
-    }
-    container.setAttribute("mercury-autohide-hooked", "true");
-    const box = document.getElementById("sidebar-box");
-    const root = document.documentElement;
-    let hideTimer = 0;
-    let autoShown = false;
-    const nativeOpen = () => !!(box && !box.hasAttribute("hidden"));
-    root.setAttribute("mercury-sidebar-hidden", "true");
-    // Any native open (Ctrl+H, Ctrl+B, sidebar buttons...) always wins and
-    // disables auto-hide; closing the panel resumes auto-hide.
-    if (box) {
-      new MutationObserver(() => {
-        clearTimeout(hideTimer);
-        if (box.hasAttribute("hidden")) {
-          root.setAttribute("mercury-sidebar-hidden", "true");
-        } else {
-          root.removeAttribute("mercury-sidebar-hidden");
-        }
-        autoShown = false;
-      }).observe(box, {
-        attributes: true,
-        attributeFilter: ["hidden"],
-      });
-    }
-    window.addEventListener(
-      "mousemove",
-      (event) => {
-        if (event.clientX <= 4) {
-          clearTimeout(hideTimer);
-          if (!nativeOpen()) {
-            if (root.hasAttribute("mercury-sidebar-hidden")) {
-              autoShown = true;
-            }
-            root.removeAttribute("mercury-sidebar-hidden");
-            root.removeAttribute("mercury-sidebar-hiding");
-          }
-        } else if (event.clientX > 280 && autoShown && !nativeOpen()) {
-          clearTimeout(hideTimer);
-          hideTimer = setTimeout(() => {
-            if (!nativeOpen()) {
-              // Fade/slide out first, then collapse.
-              root.setAttribute("mercury-sidebar-hiding", "true");
-              setTimeout(() => {
-                root.setAttribute("mercury-sidebar-hidden", "true");
-                root.removeAttribute("mercury-sidebar-hiding");
-              }, 300);
-              autoShown = false;
-            }
-          }, 120);
-        }
-      },
-      true
-    );
-  };
-  setTimeout(setupSidebarAutoHide, 1200);
-  setTimeout(setupSidebarAutoHide, 3000);
+
 
   // ---- Memory watchdog: keep long sessions flat --------------------------
   // When the browser's total memory crosses the limit, the least recently
@@ -671,5 +606,6 @@
   gBrowser.tabContainer.addEventListener("TabSelect", markAllSitePaused);
   markAllSitePaused();
 })();
+
 
 

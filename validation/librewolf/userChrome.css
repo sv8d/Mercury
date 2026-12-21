@@ -242,12 +242,12 @@
   display: none !important;
 }
 #mercury-ink-button::before {
-  content: "☾" !important;
+  content: "â˜¾" !important;
   font-size: 15px !important;
   color: var(--mc-ink-soft) !important;
 }
 :root[mercury-mode="ink"] #mercury-ink-button::before {
-  content: "☀" !important;
+  content: "â˜€" !important;
   color: var(--mc-bronze) !important;
 }
 
@@ -393,47 +393,3 @@ moz-promo.import-history-promo,
   --tabpanel-background-color: var(--mc-ivory) !important;
 }
 
-/* Sidebar auto-hide (chrome-js/mercury.uc.js toggles this attribute). */
-:root[mercury-sidebar-hidden] :is(#sidebar-container, #sidebar-box,
-    #sidebar-launcher-splitter, #sidebar-splitter) {
-  display: none !important;
-}
-
-/* Smooth reveal for the auto-hidden sidebar. */
-#sidebar-container {
-  animation: mercury-sidebar-reveal 0.16s ease;
-}
-@keyframes mercury-sidebar-reveal {
-  from {
-    opacity: 0;
-    translate: -6px 0;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-
-
-
-/* Smooth collapse of the auto-hidden sidebar: fade/slide first, then hide. */
-#sidebar-container {
-  transition: opacity 0.3s ease, translate 0.3s ease;
-}
-:root[mercury-sidebar-hiding] #sidebar-container {
-  opacity: 0 !important;
-  translate: -8px 0 !important;
-  pointer-events: none !important;
-}
-
-
-/* Zen-style folder as the tab group chip's logo (MERCURY tones). */
-.tab-group-label-container .tab-group-label::before {
-  content: "" !important;
-  display: inline-block !important;
-  width: 14px !important;
-  height: 14px !important;
-  margin-inline-end: 4px !important;
-  vertical-align: -2px !important;
-  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDI3IDI3Ij48cGF0aCBkPSJNOCA1LjYyNUgxMS45NDczQzEyLjQ4NjYgNS42MjUgMTMuMDEwNSA1LjgwODYxIDEzLjQzMTYgNi4xNDU1MUwxNC4yODgxIDYuODMxMDVDMTQuOTMwOCA3LjM0NTA4IDE1LjcyOTggNy42MjUgMTYuNTUyNyA3LjYyNUgyMEMyMS4zMTE3IDcuNjI1IDIyLjM3NSA4LjY4ODMyIDIyLjM3NSAxMFYyMEMyMi4zNzUgMjEuMzExNyAyMS4zMTE3IDIyLjM3NSAyMCAyMi4zNzVIOEM2LjY4ODMyIDIyLjM3NSA1LjYyNSAyMS4zMTE3IDUuNjI1IDIwVjhDNS42MjUgNi42ODgzMiA2LjY4ODMyIDUuNjI1IDggNS42MjVaIiBmaWxsPSIjYjk5YTZiIiBzdHJva2U9IiM4YTZhM2MiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHJlY3QgeD0iNS42MjUiIHk9IjkuNjI1IiB3aWR0aD0iMTYuNzUiIGhlaWdodD0iMTIuNzUiIHJ4PSIyLjM3NSIgZmlsbD0iI2Q5YzQ5ZSIgc3Ryb2tlPSIjOGE2YTNjIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxnIGZpbGw9IiM4YTZhM2MiPjxlbGxpcHNlIGN4PSIxMCIgY3k9IjE2IiByeD0iMS4yNSIgcnk9IjEuMjUiLz48ZWxsaXBzZSBjeD0iMTQiIGN5PSIxNiIgcng9IjEuMjUiIHJ5PSIxLjI1Ii8+PGVsbGlwc2UgY3g9IjE4IiBjeT0iMTYiIHJ4PSIxLjI1IiByeT0iMS4yNSIvPjwvZz48L3N2Zz4=") center / contain no-repeat !important;
-}
