@@ -602,6 +602,56 @@
   setTimeout(setupSidebarAutoHide, 1200);
   setTimeout(setupSidebarAutoHide, 3000);
 
+  // ---- Memory watchdog: keep long sessions flat --------------------------
+  // When the browser's total memory crosses the limit, the least recently
+  // used background tabs are unloaded until it is back under control.
+  const LIMIT_MB = Services.prefs.getIntPref("mercury.memory.limit_mb", 3500);
+  const PER_TAB_MB = 25;
+  const checkMemory = async () => {
+    if (
+      !Services.prefs.getBoolPref("mercury.memory.watchdog", true) ||
+      !ChromeUtils.requestProcInfo
+    ) {
+      return;
+    }
+    try {
+      const info = await ChromeUtils.requestProcInfo();
+      const flat = [];
+      const walk = (p) => {
+        flat.push(p);
+        for (const child of p.children || []) {
+          walk(child);
+        }
+      };
+      walk(info);
+      const totalMB =
+        flat.reduce((sum, p) => sum + (p.memory || 0), 0) / 1024 / 1024;
+      if (totalMB <= LIMIT_MB) {
+        return;
+      }
+      const excess = Math.min(
+        10,
+        Math.ceil((totalMB - LIMIT_MB) / PER_TAB_MB)
+      );
+      const candidates = [...gBrowser.tabs]
+        .filter(
+          (tab) =>
+            !tab.selected &&
+            !tab.hidden &&
+            !tab.hasAttribute("pending") &&
+            !tab.pinned &&
+            !tab.hasAttribute("mercury-history-paused") &&
+            tab.linkedBrowser
+        )
+        .sort((a, b) => (a.lastAccessed || 0) - (b.lastAccessed || 0))
+        .slice(0, excess);
+      for (const tab of candidates) {
+        gBrowser.discardBrowser(tab);
+      }
+    } catch (e) {}
+  };
+  setInterval(checkMemory, 60000);
+
   // Restore paused tabs from the session store and follow newly opened ones.
   for (const tab of gBrowser.tabs) {
     restorePaused(tab);
