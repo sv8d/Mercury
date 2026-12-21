@@ -400,3 +400,8 @@ moz-promo.import-history-promo,
 :root #sidebar-container {
   background-color: var(--mc-ivory) !important;
 }
+
+/* Sidebery owns the tab list: hide the native vertical tab strip. */
+:root #vertical-tabs {
+  display: none !important;
+}

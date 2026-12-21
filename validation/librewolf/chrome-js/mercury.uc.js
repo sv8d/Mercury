@@ -591,6 +591,21 @@
   };
   setInterval(checkMemory, 60000);
 
+  // ---- Sidebery integration ----------------------------------------------
+  // Sidebery is the tab manager; open its sidebar at startup and let it own
+  // the vertical tab space (the native vertical strip is hidden in CSS).
+  const SIDEBERY_SIDEBAR = "_3c078156-979c-498b-8990-85f7987dd929_-sidebar-action";
+  const setupSidebery = () => {
+    try {
+      if (!window.SidebarController?.sidebars?.has(SIDEBERY_SIDEBAR)) {
+        return;
+      }
+      if (SidebarController.currentID !== SIDEBERY_SIDEBAR) {
+        SidebarController.toggle(SIDEBERY_SIDEBAR);
+      }
+    } catch (e) {}
+  };
+  setTimeout(setupSidebery, 1500);
   // Restore paused tabs from the session store and follow newly opened ones.
   for (const tab of gBrowser.tabs) {
     restorePaused(tab);
@@ -610,6 +625,7 @@
   gBrowser.tabContainer.addEventListener("TabSelect", markAllSitePaused);
   markAllSitePaused();
 })();
+
 
 
 
