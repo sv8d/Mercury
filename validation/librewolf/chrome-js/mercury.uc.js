@@ -1,4 +1,4 @@
-﻿// MERCURY chrome module for LibreWolf/Firefox.
+// MERCURY chrome module for LibreWolf/Firefox.
 // - Pause history per tab or per site (visits are dropped as they happen).
 // - Hibernate (discard) a tab or all other tabs.
 // Deployed to <profile>/chrome/JS/ by validation/librewolf/capture-librewolf.ps1.
@@ -523,11 +523,15 @@
   };
   const initDeBrand = () => {
     renameBrandIn(document.documentElement);
-    new MutationObserver(scheduleDeBrand).observe(document.documentElement, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-    });
+    // Only the menus can lazily render brand text; watching the whole
+    // chrome would rescan the document on every UI change.
+    const observer = new MutationObserver(scheduleDeBrand);
+    for (const id of ["appMenu-popup", "tabContextMenu", "main-menubar", "contentAreaContextMenu"]) {
+      const target = document.getElementById(id);
+      if (target) {
+        observer.observe(target, { childList: true, subtree: true, characterData: true });
+      }
+    }
   };
   if (document.readyState === "complete") {
     initDeBrand();
@@ -606,6 +610,7 @@
   gBrowser.tabContainer.addEventListener("TabSelect", markAllSitePaused);
   markAllSitePaused();
 })();
+
 
 
 
