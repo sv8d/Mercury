@@ -245,6 +245,8 @@
     --s-act-el-bg: #f6f3ea !important;
     --s-act-el-fg: #141414 !important;
     --s-popup-bg: #f6f3ea !important;
+    --general-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif !important;
+    --general-border-radius: 10px !important;
     --s-popup-fg: #141414 !important;
   }
   @media (prefers-color-scheme: dark) {
@@ -257,6 +259,8 @@
       --s-act-el-bg: #2a2a2a !important;
       --s-act-el-fg: #e6e4df !important;
       --s-popup-bg: #2a2a2a !important;
+      --general-font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif !important;
+      --general-border-radius: 10px !important;
       --s-popup-fg: #e6e4df !important;
     }
   }

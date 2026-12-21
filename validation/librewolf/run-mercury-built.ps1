@@ -32,6 +32,8 @@ if (Test-Path $jsSrc) {
 # Prefs.
 Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
   'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);',
+  # Allow our own unsigned extension builds.
+  'user_pref("xpinstall.signatures.required", false);',
   # Let the chrome layer show through the content (homepage artwork).
   'user_pref("browser.tabs.allow_transparent_browser", true);',
   'user_pref("browser.shell.checkDefaultBrowser", false);',
@@ -84,6 +86,7 @@ Start-Sleep -Seconds 1
 $env:MOZ_REMOTE_ALLOW_SYSTEM_ACCESS = "0"
 Start-Process -FilePath $LibreWolfBin -ArgumentList @("-profile", "`"$ProfileDir`"", "-no-remote")
 Write-Output "Launched LibreWolf with MERCURY profile $ProfileDir"
+
 
 
 
