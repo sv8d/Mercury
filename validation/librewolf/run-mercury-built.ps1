@@ -59,7 +59,15 @@ Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
   'user_pref("dom.ipc.processPrelaunch.enabled", false);',
   'user_pref("dom.ipc.processCount", 4);',
   'user_pref("media.autoplay.default", 5);',
-  'user_pref("media.autoplay.blocking_policy", 2);'
+  'user_pref("media.autoplay.blocking_policy", 2);',
+  # Perceived speed: restore tabs lazily, prefetch what you are likely to open.
+  'user_pref("browser.sessionstore.restore_on_demand", true);',
+  'user_pref("browser.sessionstore.restore_tabs_lazily", true);',
+  'user_pref("browser.urlbar.speculativeConnect.enabled", true);',
+  'user_pref("network.prefetch-next", true);',
+  'user_pref("network.dns.disablePrefetch", false);',
+  'user_pref("browser.tabs.remote.warmup.enabled", false);',
+  'user_pref("dom.ipc.processCount", 6);'
 ) -Encoding ASCII
 
 Get-Process firefox -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
@@ -68,6 +76,8 @@ Start-Sleep -Seconds 1
 $env:MOZ_REMOTE_ALLOW_SYSTEM_ACCESS = "0"
 Start-Process -FilePath $LibreWolfBin -ArgumentList @("-profile", "`"$ProfileDir`"", "-no-remote")
 Write-Output "Launched LibreWolf with MERCURY profile $ProfileDir"
+
+
 
 
 
