@@ -232,3 +232,32 @@
     filter: none !important;
   }
 }
+
+/* Sidebery (sidebar tab manager): MERCURY palette via its documented
+   theme variables (--s-*). */
+@-moz-document url-prefix("moz-extension://7329662f-1655-4718-921d-0f12e67919b7/") {
+  :root {
+    --s-toolbar-bg: #efece3 !important;
+    --s-toolbar-fg: #2b2b28 !important;
+    --s-frame-bg: #efece3 !important;
+    --s-frame-fg: #2b2b28 !important;
+    --s-accent: #8a6a3c !important;
+    --s-act-el-bg: #f6f3ea !important;
+    --s-act-el-fg: #141414 !important;
+    --s-popup-bg: #f6f3ea !important;
+    --s-popup-fg: #141414 !important;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --s-toolbar-bg: #1e1e1e !important;
+      --s-toolbar-fg: #e6e4df !important;
+      --s-frame-bg: #1e1e1e !important;
+      --s-frame-fg: #e6e4df !important;
+      --s-accent: #c9a86b !important;
+      --s-act-el-bg: #2a2a2a !important;
+      --s-act-el-fg: #e6e4df !important;
+      --s-popup-bg: #2a2a2a !important;
+      --s-popup-fg: #e6e4df !important;
+    }
+  }
+}

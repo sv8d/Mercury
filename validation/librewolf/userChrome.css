@@ -393,3 +393,10 @@ moz-promo.import-history-promo,
   --tabpanel-background-color: var(--mc-ivory) !important;
 }
 
+
+/* Sidebery lives in its own sidebar document: give the container the same
+   paper so there is no seam around it. */
+:root sidebar-main,
+:root #sidebar-container {
+  background-color: var(--mc-ivory) !important;
+}
