@@ -58,6 +58,11 @@ Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
   'user_pref("browser.newtabpage.activity-stream.prerender", false);',
   'user_pref("dom.ipc.processPrelaunch.enabled", false);',
   'user_pref("dom.ipc.processCount", 4);',
+  # Memory caps that don't change behaviour: smaller in-memory caches and undo buffers.
+  'user_pref("browser.cache.memory.capacity", 65536);',
+  'user_pref("media.memory_cache_max_size", 4096);',
+  'user_pref("browser.sessionstore.max_tabs_undo", 5);',
+  'user_pref("browser.sessionstore.max_windows_undo", 1);',
   'user_pref("media.autoplay.default", 5);',
   'user_pref("media.autoplay.blocking_policy", 2);',
   # Perceived speed: restore tabs lazily, prefetch what you are likely to open.
@@ -67,7 +72,12 @@ Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
   'user_pref("network.prefetch-next", true);',
   'user_pref("network.dns.disablePrefetch", false);',
   'user_pref("browser.tabs.remote.warmup.enabled", false);',
-  'user_pref("dom.ipc.processCount", 4);'
+  'user_pref("dom.ipc.processCount", 4);',
+  # Memory caps that don't change behaviour: smaller in-memory caches and undo buffers.
+  'user_pref("browser.cache.memory.capacity", 65536);',
+  'user_pref("media.memory_cache_max_size", 4096);',
+  'user_pref("browser.sessionstore.max_tabs_undo", 5);',
+  'user_pref("browser.sessionstore.max_windows_undo", 1);'
 ) -Encoding ASCII
 
 Get-Process firefox -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
@@ -76,6 +86,7 @@ Start-Sleep -Seconds 1
 $env:MOZ_REMOTE_ALLOW_SYSTEM_ACCESS = "0"
 Start-Process -FilePath $LibreWolfBin -ArgumentList @("-profile", "`"$ProfileDir`"", "-no-remote")
 Write-Output "Launched LibreWolf with MERCURY profile $ProfileDir"
+
 
 
 
