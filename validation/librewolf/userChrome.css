@@ -425,7 +425,9 @@ moz-promo.import-history-promo,
   translate: -8px 0 !important;
   pointer-events: none !important;
 }
-/* Old-Windows pixel folder on the tab group chip. */
+
+
+/* Zen-style folder as the tab group chip's logo (MERCURY tones). */
 .tab-group-label-container .tab-group-label::before {
   content: "" !important;
   display: inline-block !important;
@@ -433,6 +435,5 @@ moz-promo.import-history-promo,
   height: 14px !important;
   margin-inline-end: 4px !important;
   vertical-align: -2px !important;
-  background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAACCSURBVDhPzZCxDYAwDAQzHwNQMCEl41AyAwVtkPl/ybEixVTw0gnL5Owo5T+Z51J78Pc4drhea0N6gLadx9Kgfg+qiDXi9hFUERsQt4+gimjAvk0PvTr2qCKZG3jZoIr4Af6QJz1AREE91VQR/wb6eiT5miqSeYMIVcQGvIXq5ynlBtXHiJhRTI47AAAAAElFTkSuQmCC") center / contain no-repeat !important;
-  image-rendering: pixelated !important;
+  background: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDI3IDI3Ij48cGF0aCBkPSJNOCA1LjYyNUgxMS45NDczQzEyLjQ4NjYgNS42MjUgMTMuMDEwNSA1LjgwODYxIDEzLjQzMTYgNi4xNDU1MUwxNC4yODgxIDYuODMxMDVDMTQuOTMwOCA3LjM0NTA4IDE1LjcyOTggNy42MjUgMTYuNTUyNyA3LjYyNUgyMEMyMS4zMTE3IDcuNjI1IDIyLjM3NSA4LjY4ODMyIDIyLjM3NSAxMFYyMEMyMi4zNzUgMjEuMzExNyAyMS4zMTE3IDIyLjM3NSAyMCAyMi4zNzVIOEM2LjY4ODMyIDIyLjM3NSA1LjYyNSAyMS4zMTE3IDUuNjI1IDIwVjhDNS42MjUgNi42ODgzMiA2LjY4ODMyIDUuNjI1IDggNS42MjVaIiBmaWxsPSIjYjk5YTZiIiBzdHJva2U9IiM4YTZhM2MiIHN0cm9rZS13aWR0aD0iMS41Ii8+PHJlY3QgeD0iNS42MjUiIHk9IjkuNjI1IiB3aWR0aD0iMTYuNzUiIGhlaWdodD0iMTIuNzUiIHJ4PSIyLjM3NSIgZmlsbD0iI2Q5YzQ5ZSIgc3Ryb2tlPSIjOGE2YTNjIiBzdHJva2Utd2lkdGg9IjEuNSIvPjxnIGZpbGw9IiM4YTZhM2MiPjxlbGxpcHNlIGN4PSIxMCIgY3k9IjE2IiByeD0iMS4yNSIgcnk9IjEuMjUiLz48ZWxsaXBzZSBjeD0iMTQiIGN5PSIxNiIgcng9IjEuMjUiIHJ5PSIxLjI1Ii8+PGVsbGlwc2UgY3g9IjE4IiBjeT0iMTYiIHJ4PSIxLjI1IiByeT0iMS4yNSIvPjwvZz48L3N2Zz4=") center / contain no-repeat !important;
 }
