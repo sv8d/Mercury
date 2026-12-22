@@ -124,34 +124,42 @@
   PlacesObservers.addListener(["page-visited"], onPageVisited);
 
   // ---- Tab context menu -------------------------------------------------
+  // Sidebery owns the tab strip's context menu while it is the tab manager,
+  // so the same actions are also added to the page context menu, acting on
+  // the active tab.
+  let menuTab = null;
+  const targetTab = () => menuTab || TabContextMenu.contextTab || gBrowser.selectedTab;
+
   const menuShowing = () => {
-    const tab = TabContextMenu.contextTab;
+    const tab = targetTab();
     if (!tab) {
       return;
     }
-    const pauseTab = document.getElementById("mercury-pause-tab");
-    const pauseSite = document.getElementById("mercury-pause-site");
-    const hibernate = document.getElementById("mercury-hibernate-tab");
     const host = (tab.linkedBrowser?.currentURI?.host || "").toLowerCase();
-    if (pauseTab) {
-      pauseTab.toggleAttribute("checked", isTabPaused(tab));
-    }
-    if (pauseSite) {
-      pauseSite.toggleAttribute("checked", pausedSites.has(host));
-      pauseSite.hidden = !host;
-    }
-    if (hibernate) {
-      hibernate.disabled = tab.selected || !tab.linkedBrowser;
-    }
-    const hibernateGroupItem = document.getElementById("mercury-hibernate-group");
-    if (hibernateGroupItem) {
-      hibernateGroupItem.hidden = !tab.group;
-      hibernateGroupItem.disabled = !tab.group;
+    for (const prefix of ["mercury", "mercury-page"]) {
+      const pauseTab = document.getElementById(prefix + "-pause-tab");
+      const pauseSite = document.getElementById(prefix + "-pause-site");
+      const hibernate = document.getElementById(prefix + "-hibernate-tab");
+      const hibernateGroupItem = document.getElementById(prefix + "-hibernate-group");
+      if (pauseTab) {
+        pauseTab.toggleAttribute("checked", isTabPaused(tab));
+      }
+      if (pauseSite) {
+        pauseSite.toggleAttribute("checked", pausedSites.has(host));
+        pauseSite.hidden = !host;
+      }
+      if (hibernate) {
+        hibernate.disabled = tab.selected || !tab.linkedBrowser;
+      }
+      if (hibernateGroupItem) {
+        hibernateGroupItem.hidden = !tab.group;
+        hibernateGroupItem.disabled = !tab.group;
+      }
     }
   };
 
   const toggleTabPause = () => {
-    const tab = TabContextMenu.contextTab;
+    const tab = targetTab();
     if (!tab) {
       return;
     }
@@ -163,7 +171,7 @@
   };
 
   const toggleSitePause = () => {
-    const tab = TabContextMenu.contextTab;
+    const tab = targetTab();
     const host = (tab?.linkedBrowser?.currentURI?.host || "").toLowerCase();
     if (!host) {
       return;
@@ -196,7 +204,7 @@
   };
 
   const hibernateTab = (force) => {
-    const tab = TabContextMenu.contextTab;
+    const tab = targetTab();
     if (!tab || tab.selected) {
       return;
     }
@@ -215,7 +223,7 @@
 
   // Hibernate every tab of the context tab's group.
   const hibernateGroup = () => {
-    const tab = TabContextMenu.contextTab;
+    const tab = targetTab();
     const group = tab?.group;
     if (!group) {
       return;
@@ -241,40 +249,59 @@
     menu.appendChild(item);
   };
 
-  const setupMenu = () => {
-    const menu = document.getElementById("tabContextMenu");
-    if (!menu || document.getElementById("mercury-pause-tab")) {
-      return;
-    }
+  const addMercuryItems = (menu, prefix) => {
     addMenuItem(menu, {
-      id: "mercury-pause-tab",
+      id: prefix + "-pause-tab",
       label: "Pause History for This Tab",
       command: toggleTabPause,
     });
     addMenuItem(menu, {
-      id: "mercury-pause-site",
+      id: prefix + "-pause-site",
       label: "Pause History for This Site",
       command: toggleSitePause,
     });
     const sep = document.createXULElement("menuseparator");
-    sep.id = "mercury-menu-separator";
+    sep.id = prefix + "-menu-separator";
     menu.appendChild(sep);
     addMenuItem(menu, {
-      id: "mercury-hibernate-tab",
+      id: prefix + "-hibernate-tab",
       label: "Hibernate Tab",
       command: () => hibernateTab(true),
     });
     addMenuItem(menu, {
-      id: "mercury-hibernate-others",
+      id: prefix + "-hibernate-others",
       label: "Hibernate Other Tabs",
       command: hibernateOthers,
     });
     addMenuItem(menu, {
-      id: "mercury-hibernate-group",
+      id: prefix + "-hibernate-group",
       label: "Hibernate Group",
       command: hibernateGroup,
     });
-    menu.addEventListener("popupshowing", menuShowing);
+  };
+
+  const setupMenu = () => {
+    const menu = document.getElementById("tabContextMenu");
+    if (menu && !document.getElementById("mercury-pause-tab")) {
+      addMercuryItems(menu, "mercury");
+      menu.addEventListener("popupshowing", menuShowing);
+    }
+    // The page context menu works when Sidebery has replaced the tab strip:
+    // it acts on the active tab.
+    const pageMenu = document.getElementById("contentAreaContextMenu");
+    if (pageMenu && !document.getElementById("mercury-page-pause-tab")) {
+      const sep = document.createXULElement("menuseparator");
+      sep.id = "mercury-page-menu-separator";
+      pageMenu.appendChild(sep);
+      addMercuryItems(pageMenu, "mercury-page");
+      pageMenu.addEventListener("popupshowing", () => {
+        menuTab = gBrowser.selectedTab;
+        menuShowing();
+      });
+      pageMenu.addEventListener("popuphidden", () => {
+        menuTab = null;
+      });
+    }
   };
 
   // Round the search-mode switcher highlight. Its visible background lives
