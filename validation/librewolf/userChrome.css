@@ -243,12 +243,12 @@
   display: none !important;
 }
 #mercury-ink-button::before {
-  content: "â˜¾" !important;
+  content: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48cGF0aCBkPSJNMTEgMS41YTYuNSA2LjUgMCAxIDAgMy41IDExLjhBNy41IDcuNSAwIDAgMSAxMSAxLjVaIiBmaWxsPSIjMmIyYjI4Ii8+PC9zdmc+") !important;
   font-size: 15px !important;
   color: var(--mc-ink-soft) !important;
 }
 :root[mercury-mode="ink"] #mercury-ink-button::before {
-  content: "â˜€" !important;
+  content: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgdmlld0JveD0iMCAwIDE2IDE2Ij48Y2lyY2xlIGN4PSI4IiBjeT0iOCIgcj0iMyIgZmlsbD0iI2M5YTg2YiIvPjxnIHN0cm9rZT0iI2M5YTg2YiIgc3Ryb2tlLXdpZHRoPSIxLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PHBhdGggZD0iTTggMS4ydjJNOCAxMi44djJNMS4yIDhoMk0xMi44IDhoMk0zLjIgMy4ybDEuNCAxLjRNMTEuNCAxMS40bDEuNCAxLjRNMTIuOCAzLjJsLTEuNCAxLjRNNC42IDExLjRsLTEuNCAxLjQiLz48L2c+PC9zdmc+") !important;
   color: var(--mc-bronze) !important;
 }
 
