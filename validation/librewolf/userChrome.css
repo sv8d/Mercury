@@ -424,12 +424,6 @@ moz-promo.import-history-promo,
 :root[mercury-sidebery-mode] #sidebar-header {
   display: none !important;
 }
-/* The launcher rail duplicates what the toolbar button and the app menu
-   already do; hide it for a clean edge. */
-:root[mercury-sidebery-mode] #sidebar-container,
-:root[mercury-sidebery-mode] #sidebar-launcher-splitter {
-  display: none !important;
-}
 
 /* --------------------------------------------------------------------------
    Compact chrome: one slim row. Native compact density
