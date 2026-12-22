@@ -1,0 +1,21 @@
+# Installs the MERCURY Sidebery fork into the MERCURY Browser profile and
+# launches it. Requires a build with MOZ_REQUIRE_SIGNING= (unsigned add-ons).
+# Usage: powershell -ExecutionPolicy Bypass -File finalize-sidebery.ps1
+$ErrorActionPreference = "Stop"
+$repo = "E:\mercury"
+$id = "{3c078156-979c-498b-8990-85f7987dd929}"
+$profile = "E:\bench\mercury-built-profile"
+$xpi = Join-Path $profile "extensions\$id.xpi"
+$built = "E:\browsers\sidebery\dist\sidebery-5.7.0.zip"
+$backup = "E:\bench\sidebery-store-backup.xpi"
+
+if (-not (Test-Path $built)) { Write-Error "Sidebery build not found: $built (run npm run build.ext in E:\browsers\sidebery)"; exit 1 }
+Get-Process firefox -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 2
+if ((Test-Path $xpi) -and -not (Test-Path $backup)) {
+  Copy-Item $xpi $backup -Force
+}
+Copy-Item $built $xpi -Force
+Write-Output "Sidebery fork installed into $profile"
+
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo "validation\librewolf\run-mercury-built.ps1")
