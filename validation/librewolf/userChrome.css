@@ -407,16 +407,6 @@ moz-promo.import-history-promo,
   display: none !important;
 }
 
-/* The launcher rail (history, passwords, extensions, panel switcher) is
-   redundant next to Sidebery: hide it and its splitter so the sidebar is
-   just the tab tree. Sidebery stays togglable from the toolbar button. */
-:root #sidebar-container,
-:root #sidebar-main,
-:root sidebar-main,
-:root #sidebar-launcher-splitter {
-  display: none !important;
-}
-
 /* Sidebery mode: Sidebery is the tab manager, so the horizontal tab strip
    is redundant - drop the tab row and the bookmarks row, and let the nav row
    be the titlebar (window controls live in it, see mercury.uc.js). */
