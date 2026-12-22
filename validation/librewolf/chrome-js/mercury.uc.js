@@ -488,6 +488,29 @@
     window.addEventListener("load", setupMode, { once: true });
   }
 
+  // ---- Sidebery layout mode ----------------------------------------------
+  // While Sidebery is the active sidebar, the horizontal tab strip is
+  // redundant: collapse it and let the nav row take the full width.
+  const updateSideberyMode = () => {
+    try {
+      const root = document.documentElement;
+      const active = SidebarController?.currentID === SIDEBERY_SIDEBAR;
+      root.toggleAttribute("mercury-sidebery-mode", !!active);
+    } catch (e) {}
+  };
+  const hookSideberyMode = () => {
+    const box = document.getElementById("sidebar-box");
+    if (box && !box.hasAttribute("mercury-mode-box-observed")) {
+      box.setAttribute("mercury-mode-box-observed", "true");
+      new MutationObserver(updateSideberyMode).observe(box, {
+        attributes: true,
+        childList: true,
+      });
+    }
+    updateSideberyMode();
+  };
+  setTimeout(hookSideberyMode, 1600);
+  setTimeout(hookSideberyMode, 3200);
   // ---- De-branding: LibreWolf -> MERCURY in the chrome --------------------
   const BRAND_RE = /LibreWolf/g;
   let deBrandTimer = 0;
@@ -625,6 +648,7 @@
   gBrowser.tabContainer.addEventListener("TabSelect", markAllSitePaused);
   markAllSitePaused();
 })();
+
 
 
 

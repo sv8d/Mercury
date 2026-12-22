@@ -406,3 +406,18 @@ moz-promo.import-history-promo,
 :root #vertical-tabs {
   display: none !important;
 }
+
+/* Sidebery mode: Sidebery is the tab manager, so the horizontal tab strip
+   is redundant - collapse it and keep only the nav row. */
+:root[mercury-sidebery-mode] #TabsToolbar,
+:root[mercury-sidebery-mode] #titlebar {
+  min-height: 0 !important;
+  height: 0 !important;
+  border: none !important;
+}
+:root[mercury-sidebery-mode] #tabbrowser-tabs {
+  visibility: collapse !important;
+}
+:root[mercury-sidebery-mode] #nav-bar {
+  padding-inline-end: 144px !important;
+}
