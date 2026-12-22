@@ -84,9 +84,15 @@ Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
   'user_pref("browser.sessionstore.max_windows_undo", 1);'
 ) -Encoding ASCII
 
-Get-Process firefox -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-Start-Sleep -Seconds 1
-
+# Stop any running instance: close the window gracefully first, so the
+# session and extension state are written cleanly; force only as a fallback.
+$running = Get-Process firefox -ErrorAction SilentlyContinue
+if ($running) {
+  $running | ForEach-Object { $_.CloseMainWindow() | Out-Null }
+  Start-Sleep -Seconds 4
+  Get-Process firefox -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 1
+}
 $env:MOZ_REMOTE_ALLOW_SYSTEM_ACCESS = "0"
 Start-Process -FilePath $LibreWolfBin -ArgumentList @("-profile", "`"$ProfileDir`"", "-no-remote")
 Write-Output "Launched LibreWolf with MERCURY profile $ProfileDir"

@@ -10,8 +10,13 @@ $built = "E:\browsers\sidebery\dist\sidebery-5.7.0.zip"
 $backup = "E:\bench\sidebery-store-backup.xpi"
 
 if (-not (Test-Path $built)) { Write-Error "Sidebery build not found: $built (run npm run build.ext in E:\browsers\sidebery)"; exit 1 }
-Get-Process firefox -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-Start-Sleep -Seconds 2
+$running = Get-Process firefox -ErrorAction SilentlyContinue
+if ($running) {
+  $running | ForEach-Object { $_.CloseMainWindow() | Out-Null }
+  Start-Sleep -Seconds 4
+  Get-Process firefox -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 1
+}
 if ((Test-Path $xpi) -and -not (Test-Path $backup)) {
   Copy-Item $xpi $backup -Force
 }
