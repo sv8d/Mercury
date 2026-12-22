@@ -496,6 +496,14 @@
       const root = document.documentElement;
       const active = SidebarController?.currentID === SIDEBERY_SIDEBAR;
       root.toggleAttribute("mercury-sidebery-mode", !!active);
+      // Mirror the native "tabs are elsewhere" state: it moves the window
+      // controls into the nav row and collapses the tab strip toolbar.
+      const toolbox = document.getElementById("navigator-toolbox");
+      if (toolbox) toolbox.toggleAttribute("tabs-hidden", !!active);
+      const tabsToolbar = document.getElementById("TabsToolbar");
+      if (tabsToolbar) tabsToolbar.collapsed = !!active;
+      const navBar = document.getElementById("nav-bar");
+      if (navBar) navBar.classList.toggle("browser-titlebar", !!active);
     } catch (e) {}
   };
   const hookSideberyMode = () => {

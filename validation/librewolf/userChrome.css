@@ -408,16 +408,39 @@ moz-promo.import-history-promo,
 }
 
 /* Sidebery mode: Sidebery is the tab manager, so the horizontal tab strip
-   is redundant - collapse it and keep only the nav row. */
+   is redundant - drop the tab row and the bookmarks row, and let the nav row
+   be the titlebar (window controls live in it, see mercury.uc.js). */
 :root[mercury-sidebery-mode] #TabsToolbar,
 :root[mercury-sidebery-mode] #titlebar {
-  min-height: 0 !important;
-  height: 0 !important;
-  border: none !important;
+  display: none !important;
 }
 :root[mercury-sidebery-mode] #tabbrowser-tabs {
   visibility: collapse !important;
 }
-:root[mercury-sidebery-mode] #nav-bar {
-  padding-inline-end: 144px !important;
+:root[mercury-sidebery-mode] #PersonalToolbar {
+  display: none !important;
 }
+
+/* --------------------------------------------------------------------------
+   Compact chrome: one slim row. Native compact density
+   (browser.uidensity=1) does most of it; these trim the rest.
+   -------------------------------------------------------------------------- */
+:root {
+  --urlbar-height: 26px !important;
+  --tab-min-height: 26px !important;
+  --urlbar-padding-block: 2px !important;
+}
+#nav-bar {
+  padding-block: 2px !important;
+  min-height: 0 !important;
+}
+#nav-bar .toolbarbutton-1 {
+  padding-inline: 2px !important;
+}
+#urlbar-container {
+  min-height: 0 !important;
+}
+#urlbar-input {
+  font-size: 12px !important;
+}
+

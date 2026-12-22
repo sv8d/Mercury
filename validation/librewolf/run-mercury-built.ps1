@@ -32,6 +32,10 @@ if (Test-Path $jsSrc) {
 # Prefs.
 Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
   'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);',
+  # Compact chrome: native compact density (slim urlbar, small buttons) and
+  # expose it in the Customize toolbar dropdown.
+  'user_pref("browser.uidensity", 1);',
+  'user_pref("browser.compactmode.show", true);',
   # Allow our own unsigned extension builds.
   'user_pref("xpinstall.signatures.required", false);',
   # Let the chrome layer show through the content (homepage artwork).
