@@ -676,6 +676,44 @@
     }
   };
   setTimeout(setupSidebery, 800);
+
+  // ---- Toolbar shortcuts -------------------------------------------------
+  // The sidebar launcher rail is hidden in CSS, so History and Passwords get
+  // first-class buttons in the nav row instead.
+  const setupNavButtons = () => {
+    const target = document.getElementById("nav-bar-customization-target");
+    if (!target || document.getElementById("mercury-history-button")) {
+      return;
+    }
+    const makeButton = (id, label, icon, command) => {
+      const btn = document.createXULElement("toolbarbutton");
+      btn.id = id;
+      btn.setAttribute("class", "toolbarbutton-1 chromeclass-toolbar-additional");
+      btn.setAttribute("label", label);
+      btn.setAttribute("tooltiptext", label);
+      btn.style.listStyleImage = `url("${icon}")`;
+      btn.style.setProperty("-moz-context-properties", "fill, fill-opacity");
+      btn.style.setProperty("fill", "currentColor");
+      btn.addEventListener("command", command);
+      return btn;
+    };
+    const history = makeButton(
+      "mercury-history-button",
+      "History",
+      "chrome://browser/skin/history.svg",
+      () => SidebarController.toggle("viewHistorySidebar")
+    );
+    const passwords = makeButton(
+      "mercury-logins-button",
+      "Passwords",
+      "chrome://browser/skin/login.svg",
+      () => openTrustedLinkIn("about:logins", "tab")
+    );
+    const urlbar = document.getElementById("urlbar-container");
+    target.insertBefore(history, urlbar ? urlbar.nextSibling : target.firstChild);
+    target.insertBefore(passwords, history.nextSibling);
+  };
+  setTimeout(setupNavButtons, 1200);
   // Restore paused tabs from the session store and follow newly opened ones.
   for (const tab of gBrowser.tabs) {
     restorePaused(tab);
