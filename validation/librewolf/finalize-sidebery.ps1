@@ -18,4 +18,13 @@ if ((Test-Path $xpi) -and -not (Test-Path $backup)) {
 Copy-Item $built $xpi -Force
 Write-Output "Sidebery fork installed into $profile"
 
+# Also ship it with the browser: distribution extensions are installed into
+# every new profile (this is how LibreWolf bundles uBO).
+$dist = "E:\browsers\firefox-src\firefox-162.0\obj-mercury\dist\bin\browser\distribution\extensions"
+if (Test-Path (Split-Path $dist -Parent)) {
+  New-Item -ItemType Directory -Force $dist | Out-Null
+  Copy-Item $built (Join-Path $dist "$id.xpi") -Force
+  Write-Output "Sidebery fork bundled into distribution\extensions"
+}
+
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo "validation\librewolf\run-mercury-built.ps1")
