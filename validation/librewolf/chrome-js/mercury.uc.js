@@ -504,6 +504,11 @@
       if (tabsToolbar) tabsToolbar.collapsed = !!active;
       const navBar = document.getElementById("nav-bar");
       if (navBar) navBar.classList.toggle("browser-titlebar", !!active);
+      // The sidebar panel header ("Tabs" + close) is a shadow-DOM custom
+      // element, unreachable from userChrome.css: hide the whole row while
+      // Sidebery is the panel - the launcher rail still switches panels.
+      const panelHeader = document.querySelector("sidebar-panel-header");
+      if (panelHeader) panelHeader.style.display = active ? "none" : "";
     } catch (e) {}
   };
   const hookSideberyMode = () => {

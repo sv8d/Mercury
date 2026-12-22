@@ -420,6 +420,10 @@ moz-promo.import-history-promo,
 :root[mercury-sidebery-mode] #PersonalToolbar {
   display: none !important;
 }
+/* The sidebar's own header ("Tabs" + close) is redundant in Sidebery mode. */
+:root[mercury-sidebery-mode] #sidebar-header {
+  display: none !important;
+}
 
 /* --------------------------------------------------------------------------
    Compact chrome: one slim row. Native compact density
