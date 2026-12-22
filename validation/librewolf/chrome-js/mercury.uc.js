@@ -332,12 +332,14 @@
 
   if (document.readyState === "complete") {
     setupMenu();
+    setupGlanceMenu();
     roundSearchmodeSwitcher();
   } else {
     window.addEventListener(
       "load",
       () => {
         setupMenu();
+        setupGlanceMenu();
         roundSearchmodeSwitcher();
       },
       { once: true }
@@ -514,6 +516,144 @@
   } else {
     window.addEventListener("load", setupMode, { once: true });
   }
+
+  // ---- Glance ------------------------------------------------------------
+  // A floating preview of a link over the page (like Zen's glance), opened
+  // from a link's context menu: no tab is created. Close returns to the page,
+  // "open in tab" promotes the preview to a real tab.
+  let glanceEl = null;
+  let glanceBrowser = null;
+
+  const placeGlance = () => {
+    if (!glanceEl) return;
+    const box = document.getElementById("tabbrowser-tabbox");
+    if (!box) return;
+    const r = box.getBoundingClientRect();
+    const m = 24;
+    glanceEl.style.left = Math.round(r.left + m) + "px";
+    glanceEl.style.top = Math.round(r.top + m) + "px";
+    glanceEl.style.width = Math.max(320, Math.round(r.width - m * 2)) + "px";
+    glanceEl.style.height = Math.max(200, Math.round(r.height - m * 2)) + "px";
+  };
+
+  const glanceNavigate = (url) => {
+    const label = glanceEl?.querySelector("#mercury-glance-url");
+    if (label) label.textContent = url;
+    try {
+      glanceBrowser.fixupAndLoadURIString(url, {
+        triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
+      });
+    } catch (e) {}
+  };
+
+  const closeGlance = () => {
+    if (!glanceEl) return;
+    glanceEl.hidden = true;
+    try { glanceBrowser.stop(); } catch (e) {}
+    // Unload the preview so it does not keep the page (and its memory) alive.
+    try { glanceBrowser.loadURI(Services.io.newURI("about:blank"), {
+      triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
+    }); } catch (e) {}
+  };
+
+  const openGlanceInTab = () => {
+    let url = "";
+    try { url = glanceBrowser?.currentURI?.spec || ""; } catch (e) {}
+    if (url && url !== "about:blank") {
+      gBrowser.addTab(url, {
+        triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
+      });
+    }
+    closeGlance();
+  };
+
+  const buildGlance = () => {
+    glanceEl = document.createXULElement("vbox");
+    glanceEl.id = "mercury-glance";
+    glanceEl.hidden = true;
+
+    const header = document.createXULElement("hbox");
+    header.id = "mercury-glance-header";
+    const makeBtn = (id, label, icon, command) => {
+      const btn = document.createXULElement("toolbarbutton");
+      btn.id = id;
+      btn.setAttribute("class", "toolbarbutton-1");
+      btn.setAttribute("label", label);
+      btn.setAttribute("tooltiptext", label);
+      btn.style.listStyleImage = `url("${icon}")`;
+      btn.style.setProperty("-moz-context-properties", "fill, fill-opacity");
+      btn.style.setProperty("fill", "currentColor");
+      btn.addEventListener("command", command);
+      return btn;
+    };
+    header.appendChild(makeBtn("mercury-glance-back", "Back", "chrome://browser/skin/back.svg", () => { try { glanceBrowser.goBack(); } catch (e) {} }));
+    header.appendChild(makeBtn("mercury-glance-forward", "Forward", "chrome://browser/skin/forward.svg", () => { try { glanceBrowser.goForward(); } catch (e) {} }));
+    header.appendChild(makeBtn("mercury-glance-reload", "Reload", "chrome://global/skin/icons/reload.svg", () => { try { glanceBrowser.reload(); } catch (e) {} }));
+    const urlLabel = document.createXULElement("label");
+    urlLabel.id = "mercury-glance-url";
+    header.appendChild(urlLabel);
+    header.appendChild(makeBtn("mercury-glance-opentab", "Open in Tab", "chrome://browser/skin/tab.svg", openGlanceInTab));
+    header.appendChild(makeBtn("mercury-glance-close", "Close", "chrome://global/skin/icons/close.svg", closeGlance));
+    glanceEl.appendChild(header);
+
+    glanceBrowser = document.createXULElement("browser");
+    glanceBrowser.id = "mercury-glance-browser";
+    glanceBrowser.setAttribute("type", "content");
+    glanceBrowser.setAttribute("remote", "true");
+    glanceBrowser.setAttribute("maychangeremoteness", "true");
+    glanceBrowser.setAttribute("nodefaultsrc", "true");
+    glanceBrowser.setAttribute("disableglobalhistory", "true");
+    glanceEl.appendChild(glanceBrowser);
+
+    document.getElementById("browser").appendChild(glanceEl);
+
+    // Keep the URL label in sync while the preview navigates.
+    const progress = {
+      onLocationChange(webProgress, request, uri) {
+        const label = glanceEl?.querySelector("#mercury-glance-url");
+        if (label && uri) label.textContent = uri.spec;
+      },
+      QueryInterface: ChromeUtils.generateQI([
+        "nsIWebProgressListener",
+        "nsISupportsWeakReference",
+      ]),
+    };
+    glanceBrowser.webProgress.addProgressListener(
+      progress,
+      Ci.nsIWebProgress.NOTIFY_LOCATION
+    );
+
+    window.addEventListener("resize", () => {
+      if (!glanceEl.hidden) placeGlance();
+    });
+  };
+
+  const openGlance = (url) => {
+    if (!url) return;
+    if (!glanceEl) buildGlance();
+    placeGlance();
+    glanceEl.hidden = false;
+    glanceNavigate(url);
+    try { glanceBrowser.focus(); } catch (e) {}
+  };
+
+  // Debug/automation hook: lets a probe drive the glance.
+  window.mercuryGlance = { open: openGlance, close: closeGlance };
+
+  const setupGlanceMenu = () => {
+    const menu = document.getElementById("contentAreaContextMenu");
+    if (!menu || document.getElementById("mercury-glance-open")) return;
+    const item = document.createXULElement("menuitem");
+    item.id = "mercury-glance-open";
+    item.setAttribute("label", "Open in Glance");
+    item.addEventListener("command", () => openGlance(gContextMenu?.linkURL));
+    const sep = document.getElementById("context-sep-open");
+    if (sep && sep.parentElement === menu) menu.insertBefore(item, sep);
+    else menu.appendChild(item);
+    menu.addEventListener("popupshowing", () => {
+      item.hidden = !gContextMenu?.onLink;
+    });
+  };
 
   // ---- Sidebery layout mode ----------------------------------------------
   // While Sidebery is the active sidebar, the horizontal tab strip is
