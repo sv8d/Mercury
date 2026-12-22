@@ -518,6 +518,7 @@
   // ---- Sidebery layout mode ----------------------------------------------
   // While Sidebery is the active sidebar, the horizontal tab strip is
   // redundant: collapse it and let the nav row take the full width.
+  let lastPanelID = "";
   const updateSideberyMode = () => {
     try {
       const root = document.documentElement;
@@ -536,6 +537,22 @@
       // Sidebery is the panel - the launcher rail still switches panels.
       const panelHeader = document.querySelector("sidebar-panel-header");
       if (panelHeader) panelHeader.style.display = active ? "none" : "";
+      // Returning from another panel (e.g. History via Ctrl+H): when it is
+      // closed, bring Sidebery back - it is the tab manager, and without it
+      // the horizontal tab strip would be the tab UI again.
+      const current = SidebarController?.currentID || "";
+      if (current) {
+        lastPanelID = current;
+      } else if (lastPanelID && lastPanelID !== SIDEBERY_SIDEBAR) {
+        lastPanelID = "";
+        setTimeout(() => {
+          try {
+            if (!SidebarController?.currentID) {
+              SidebarController.toggle(SIDEBERY_SIDEBAR);
+            }
+          } catch (e) {}
+        }, 150);
+      }
     } catch (e) {}
   };
   const hookSideberyMode = () => {
