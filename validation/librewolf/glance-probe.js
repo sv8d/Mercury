@@ -1,4 +1,4 @@
-// Opens the Glance overlay on example.com and checks it is a live browser.
+﻿// Opens the Glance overlay on example.com and checks it is a live browser.
 // Usage: node glance-probe.js <port>
 const net = require('net');
 
@@ -73,6 +73,9 @@ async function run() {
         out.push("uri=" + (br?.currentURI?.spec || "?"));
         out.push("loading=" + (br?.webProgress?.isLoadingDocument ?? "?"));
         out.push("contentTitle=" + (br?.contentTitle || "?"));
+        document.dispatchEvent(new KeyboardEvent("keydown", { keyCode: 27, bubbles: true, cancelable: true }));
+        await sleep(400);
+        out.push("after Esc hidden=" + el?.hidden + " uri=" + (br?.currentURI?.spec || "?"));
         return out.join("\\n");
       })();
     `,
@@ -86,3 +89,4 @@ async function run() {
   socket.end();
   process.exit(0);
 }
+

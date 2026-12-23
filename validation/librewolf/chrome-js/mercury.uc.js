@@ -655,6 +655,19 @@
     menu.addEventListener("popupshowing", () => {
       item.hidden = !gContextMenu?.onLink;
     });
+    // Esc closes the glance even while the preview has focus: a system-group
+    // listener sees the key before the content does (same path as Ctrl+Tab).
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.keyCode !== event.DOM_VK_ESCAPE) return;
+        if (!glanceEl || glanceEl.hidden) return;
+        event.preventDefault();
+        event.stopPropagation();
+        closeGlance();
+      },
+      { mozSystemGroup: true }
+    );
   };
 
   // ---- Tab switching keys -------------------------------------------------
