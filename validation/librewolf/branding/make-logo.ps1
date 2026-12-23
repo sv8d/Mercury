@@ -177,10 +177,14 @@ foreach ($s in $sizes) {
   $mark.Dispose()
   $out = Join-Path $OutDir "mercury-$size.png"
   Save-Png $tile $out
-  Copy-Item $out (Join-Path $BrandingDir "default$size.png") -Force
+  # The favicon PNGs (16/32/48/64/128) are the ASCII identity, owned by
+  # make-ascii-logo.ps1: only the window-icon sizes are copied here.
+  if ($size -in @(22, 24, 256)) {
+    Copy-Item $out (Join-Path $BrandingDir "default$size.png") -Force
+    Write-Output "icon $size -> default$size.png"
+  }
   $iconPngs[$size] = $out
   $tile.Dispose()
-  Write-Output "icon $size -> default$size.png"
 }
 
 # ---- ICO writer (PNG-compressed entries) ------------------------------------
