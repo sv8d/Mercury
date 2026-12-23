@@ -516,3 +516,13 @@ moz-promo.import-history-promo,
 #import-button {
   display: none !important;
 }
+
+/* Paused current tab: the address pill carries the same dashed edge as the
+   tab indicator (Sidebery, being an extension, cannot show browser-side
+   pause state in its own tab rows). */
+:root[mercury-current-tab-paused] #urlbar .urlbar-background {
+  border: 2px dashed var(--mc-bronze) !important;
+}
+:root[mercury-current-site-paused] #urlbar .urlbar-background {
+  border: 2px dashed var(--mc-line-strong) !important;
+}

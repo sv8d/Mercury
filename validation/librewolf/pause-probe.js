@@ -1,4 +1,4 @@
-// Verifies the MERCURY pause/hibernate items in the page context menu.
+﻿// Verifies the MERCURY pause/hibernate items in the page context menu.
 // Usage: node pause-probe.js <port>
 const net = require('net');
 
@@ -71,6 +71,10 @@ async function run() {
         out.push("after pause command, tab paused attr=" + tab.hasAttribute("mercury-history-paused"));
         item.doCommand();
         out.push("after second command, tab paused attr=" + tab.hasAttribute("mercury-history-paused"));
+        out.push("root attr after unpause=" + document.documentElement.hasAttribute("mercury-current-tab-paused"));
+        item.doCommand();
+        out.push("root attr while paused=" + document.documentElement.hasAttribute("mercury-current-tab-paused") + " pill border=" + getComputedStyle(document.querySelector("#urlbar .urlbar-background")).border);
+        item.doCommand();
         return out.join("\\n");
       })();
     `,
@@ -81,3 +85,4 @@ async function run() {
   socket.end();
   process.exit(0);
 }
+

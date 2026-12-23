@@ -40,6 +40,7 @@
       );
     } catch (e) {}
     notePausedTab(tab);
+    updateCurrentPaused();
   };
   const unmarkPaused = (tab) => {
     pausedTabs.delete(tab);
@@ -50,6 +51,26 @@
     } catch (e) {}
     try {
       SessionStore.setCustomTabValue(tab, "mercury-history-paused", "");
+    } catch (e) {}
+    updateCurrentPaused();
+  };
+  // Mirror the selected tab's pause state on the root element, so the
+  // address pill can show the same dashed indicator - the tab strip may be
+  // hidden behind Sidebery, which cannot see browser-side tab attributes.
+  const updateCurrentPaused = () => {
+    try {
+      const tab = gBrowser.selectedTab;
+      let host = "";
+      try {
+        host = (tab?.linkedBrowser?.currentURI?.host || "").toLowerCase();
+      } catch (e) {}
+      const root = document.documentElement;
+      const tabPaused = !!tab && pausedTabs.has(tab);
+      root.toggleAttribute("mercury-current-tab-paused", tabPaused);
+      root.toggleAttribute(
+        "mercury-current-site-paused",
+        !tabPaused && !!host && pausedSites.has(host)
+      );
     } catch (e) {}
   };
   // Track the host a paused tab is on: visits are matched by host, not only by
@@ -183,6 +204,7 @@
     }
     savePausedSites(pausedSites);
     markAllSitePaused();
+    updateCurrentPaused();
   };
 
   // Mark every tab that is on a paused site, so the dashed indicator also
@@ -956,10 +978,13 @@
       const tab = gBrowser.getTabForBrowser(browser);
       markSitePaused(tab);
       notePausedTab(tab);
+      updateCurrentPaused();
     },
   });
   gBrowser.tabContainer.addEventListener("TabSelect", markAllSitePaused);
+  gBrowser.tabContainer.addEventListener("TabSelect", updateCurrentPaused);
   markAllSitePaused();
+  updateCurrentPaused();
 })();
 
 
