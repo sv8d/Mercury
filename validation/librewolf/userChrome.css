@@ -510,3 +510,9 @@ moz-promo.import-history-promo,
 :root[mercury-sidebery-mode][sizemode] #toolbar-menubar ~ #nav-bar > .titlebar-buttonbox-container.titlebar-buttonbox-container {
   display: flex !important;
 }
+
+/* The bookmarks toolbar starts with the bookmarks themselves, not the
+   "Import bookmarks..." placeholder. */
+#import-button {
+  display: none !important;
+}
