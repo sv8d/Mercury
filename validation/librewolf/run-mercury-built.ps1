@@ -41,6 +41,7 @@ Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
   # Let the chrome layer show through the content (homepage artwork).
   'user_pref("browser.tabs.allow_transparent_browser", true);',
   'user_pref("browser.shell.checkDefaultBrowser", false);',
+  'user_pref("browser.toolbars.bookmarks.visibility", "always");',
   'user_pref("browser.aboutwelcome.enabled", false);',
   'user_pref("datareporting.policy.dataSubmissionEnabled", false);',
   'user_pref("app.update.disabledForTesting", true);',

@@ -417,18 +417,15 @@ moz-promo.import-history-promo,
   display: none !important;
 }
 
-/* Sidebery mode: Sidebery is the tab manager, so the horizontal tab strip
-   is redundant - drop the tab row and the bookmarks row, and let the nav row
-   be the titlebar (window controls live in it, see mercury.uc.js). */
+/* Sidebery mode: the horizontal tab strip is redundant - it is collapsed and
+   the nav row keeps the window controls. The bookmarks toolbar stays: it is
+   the quick-access row (middle-click a bookmark opens it in a new tab). */
 :root[mercury-sidebery-mode] #TabsToolbar,
 :root[mercury-sidebery-mode] #titlebar {
   display: none !important;
 }
 :root[mercury-sidebery-mode] #tabbrowser-tabs {
   visibility: collapse !important;
-}
-:root[mercury-sidebery-mode] #PersonalToolbar {
-  display: none !important;
 }
 /* The sidebar's own header ("Tabs" + close) is redundant in Sidebery mode. */
 :root[mercury-sidebery-mode] #sidebar-header {
