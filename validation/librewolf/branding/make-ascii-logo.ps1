@@ -1,12 +1,10 @@
 ﻿# Renders the ASCII Mercury planet as the MERCURY identity:
 #   - about-page logos (paper: bronze, private: ivory)
-#   - the new-tab artwork (paper + ink), re-embedded in userContent.css
+#   - the about:logo card
 #
-#   powershell -ExecutionPolicy Bypass -File make-ascii-logo.ps1 [-SkipHomepage]
+#   powershell -ExecutionPolicy Bypass -File make-ascii-logo.ps1
 param(
-  [string]$BrandingDir = "E:\browsers\firefox-src\firefox-162.0\browser\branding\mercury",
-  [string]$UserContent = "E:\mercury\validation\librewolf\userContent.css",
-  [switch]$SkipHomepage
+  [string]$BrandingDir = "E:\browsers\firefox-src\firefox-162.0\browser\branding\mercury"
 )
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Drawing
@@ -101,37 +99,4 @@ $fmt.Dispose(); $nameFont.Dispose(); $nameBrush.Dispose(); $cg.Dispose()
 $card.Save((Join-Path $content "about.png"), [System.Drawing.Imaging.ImageFormat]::Png)
 $card.Dispose()
 Write-Output "about.png card rendered"
-
-if ($SkipHomepage) { exit 0 }
-
-# ---- New-tab artwork: draw the ASCII planet into the painting --------------
-$css = Get-Content $UserContent -Raw
-function Update-Art([string]$Var, [System.Drawing.Color]$Color, [int]$X, [int]$Y, [int]$Width) {
-  $pattern = '--' + $Var + '"?\s*:\s*url\("data:image/jpeg;base64,([^"]+)"\)'
-  $m = [regex]::Match($script:css, $pattern)
-  if (-not $m.Success) { Write-Error "artwork $Var not found"; return }
-  $bytes = [Convert]::FromBase64String($m.Groups[1].Value)
-  $ms = New-Object IO.MemoryStream(, $bytes)
-  $base = [System.Drawing.Image]::FromStream($ms)
-  $canvas = New-Object System.Drawing.Bitmap($base.Width, $base.Height)
-  $g = [System.Drawing.Graphics]::FromImage($canvas)
-  $g.DrawImage($base, 0, 0)
-  $g.DrawImage((Render-Ascii $Width $Color), $X, $Y)
-  $g.Dispose(); $base.Dispose(); $ms.Dispose()
-  $out = New-Object IO.MemoryStream
-  $codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq "image/jpeg" }
-  $params = New-Object System.Drawing.Imaging.EncoderParameters(1)
-  $params.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, [long]92)
-  $canvas.Save($out, $codec, $params)
-  $canvas.Dispose()
-  $b64 = [Convert]::ToBase64String($out.ToArray())
-  $out.Dispose()
-  $script:css = $script:css.Substring(0, $m.Index) + "--$Var`: url(`"data:image/jpeg;base64,$b64`")" + $script:css.Substring($m.Index + $m.Length)
-  Write-Output "artwork $Var updated"
-}
-Update-Art "mercury-art-paper" $bronze 64 48 240
-Update-Art "mercury-art-ink" $ivory 64 48 240
-[IO.File]::WriteAllText($UserContent, $css, (New-Object System.Text.UTF8Encoding($false)))
-Write-Output "userContent.css updated"
-
 
