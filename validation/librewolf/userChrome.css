@@ -506,3 +506,10 @@ moz-promo.import-history-promo,
   flex: 1;
   min-height: 0;
 }
+
+/* Sidebery mode: the window controls live in the nav row - keep them there
+   even when the menu bar is temporarily shown (a native rule would hide them
+   in that case). The doubled class is only there to outrank that rule. */
+:root[mercury-sidebery-mode][sizemode] #toolbar-menubar ~ #nav-bar > .titlebar-buttonbox-container.titlebar-buttonbox-container {
+  display: flex !important;
+}
