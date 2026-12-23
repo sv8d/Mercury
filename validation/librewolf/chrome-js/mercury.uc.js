@@ -333,6 +333,7 @@
   if (document.readyState === "complete") {
     setupMenu();
     setupGlanceMenu();
+    setupTabKeys();
     roundSearchmodeSwitcher();
   } else {
     window.addEventListener(
@@ -340,6 +341,7 @@
       () => {
         setupMenu();
         setupGlanceMenu();
+        setupTabKeys();
         roundSearchmodeSwitcher();
       },
       { once: true }
@@ -653,6 +655,38 @@
     menu.addEventListener("popupshowing", () => {
       item.hidden = !gContextMenu?.onLink;
     });
+  };
+
+  // ---- Tab switching keys -------------------------------------------------
+  // Alt+Up / Alt+Down walk the tab list (the vertical tree order). A keyset is
+  // used instead of a keydown listener so it also fires while a page has
+  // focus, like the built-in shortcuts.
+  const setupTabKeys = () => {
+    const keyset = document.getElementById("mainKeyset");
+    if (!keyset || document.getElementById("mercury-key-tab-prev")) {
+      return;
+    }
+    const switchTab = (dir) => {
+      const tabs = [...gBrowser.tabs].filter((t) => !t.hidden);
+      if (tabs.length < 2) {
+        return;
+      }
+      const idx = tabs.indexOf(gBrowser.selectedTab);
+      gBrowser.selectedTab = tabs[(idx + dir + tabs.length) % tabs.length];
+    };
+    const make = (id, keycode, dir) => {
+      const key = document.createXULElement("key");
+      key.id = id;
+      key.setAttribute("keycode", keycode);
+      key.setAttribute("modifiers", "alt");
+      // Reserved: handled before the page, so arrow-key scrolling in the
+      // content cannot swallow it.
+      key.setAttribute("reserved", "true");
+      key.addEventListener("command", () => switchTab(dir));
+      keyset.appendChild(key);
+    };
+    make("mercury-key-tab-prev", "VK_UP", -1);
+    make("mercury-key-tab-next", "VK_DOWN", 1);
   };
 
   // ---- Sidebery layout mode ----------------------------------------------
