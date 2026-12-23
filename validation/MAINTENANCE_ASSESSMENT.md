@@ -1,7 +1,7 @@
 # MERCURY — Foundation Maintenance Assessment
 
 **Status:** validation-phase notes, 2026-12-17. Evidence-based where marked.
-**Companion documents:** [BROWSER_FOUNDATION_RESEARCH.md](../BROWSER_FOUNDATION_RESEARCH.md) · [BROWSER_COMPARISON.md](../BROWSER_COMPARISON.md) · [MERCURY_TARGET_ARCHITECTURE.md](../MERCURY_TARGET_ARCHITECTURE.md)
+**Companion documents:** [BROWSER_FOUNDATION_RESEARCH.md](../docs/archive/BROWSER_FOUNDATION_RESEARCH.md) · [BROWSER_COMPARISON.md](../docs/archive/BROWSER_COMPARISON.md) · [MERCURY_TARGET_ARCHITECTURE.md](../docs/archive/MERCURY_TARGET_ARCHITECTURE.md)
 
 Legend: **[V]** verified from source/repo, **[M]** observed on this machine during this
 validation, **[U]** expected but unverified.

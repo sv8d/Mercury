@@ -1,5 +1,9 @@
 # Foundation Validation — Status
 
+> **Historical record.** This is the validation log from the foundation bake-off
+> (Zen vs Brave). The decision was Firefox, and MERCURY is now a Firefox source
+> build - see the root `README.md` for the current state.
+
 Updated: 2026-12-18 (third pass)
 Exit condition: we can build it, customize it, implement the defining feature,
 and demonstrate acceptable performance.

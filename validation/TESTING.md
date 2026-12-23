@@ -1,23 +1,44 @@
-# Launch the MERCURY test build
+# Launch and test the MERCURY build
 
-This starts the source-built Zen with a dedicated test profile that already
-has the MERCURY theme and the history-pause prefs preloaded.
+The current build is the source-built Firefox at
+`E:\browsers\firefox-src\firefox-162.0\obj-mercury\dist\bin\firefox.exe`
+with the profile at `E:\bench\mercury-built-profile`.
 
 ## Run
 
 From the repository root:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File validation\run-mercury-test.ps1
+powershell -ExecutionPolicy Bypass -File validation\librewolf\run-mercury-built.ps1
 ```
 
-The browser opens with the MERCURY monochrome theme.
+It copies the theme (`userChrome.css`, `userContent.css`), the chrome JS
+(`chrome-js/*.uc.js`) and regenerates the profile's `user.js` prefs, then
+launches the browser.
 
-## Test the history pause
+## Automated checks
 
-The tab context menu now has **Pause History for This Tab** and
-**Pause History for This Site** (checkbox items). The same state can be set
-in `about:config`:
+Regression suite (7 checks):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File validation\librewolf\run-all-tests.ps1
+```
+
+One-off probe (launches the build with Marionette, runs the probe, quits):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File validation\librewolf\capture-built-firefox.ps1 -Probe -ProbeScript history-pause-probe.js
+```
+
+Useful probes: `history-pause-probe.js`, `pause-probe.js`, `memory-probe.js`,
+`layout-probe.js`, `glance-probe.js`, `keylogic-probe.js`,
+`sidebar-state-probe.js`, `shot.js` (screenshot).
+
+## Test the history pause by hand
+
+The tab context menu and the page context menu both have **Pause History for
+This Tab** and **Pause History for This Site** (checkbox items). The same
+state is in `about:config`:
 
 | Pref / attribute | Type | Meaning |
 |---|---|---|
@@ -27,14 +48,11 @@ in `about:config`:
 
 Steps:
 
-1. Open a tab, right-click it, choose **Pause History for This Tab**.
+1. Open a tab, right-click it (or the page), choose **Pause History for This Tab**.
 2. Visit any page in that tab (e.g. `https://example.com`).
 3. Open history (`Ctrl+H`): the visit should NOT be listed.
 4. Uncheck the item, visit another page: it appears in history.
-5. For site pause: right-click a tab on a site and choose
-   **Pause History for This Site**; every tab on that host stops recording
-   (still listed in the checked state of the menu).
-6. Cookies and logins are unaffected: a site paused in history still
-   keeps its cookies, logins and storage.
-
-Automated equivalent (Marionette): `validation/history-prototype/firefox/run-test.ps1`.
+5. For site pause: choose **Pause History for This Site**; every tab on that
+   host stops recording (still shown checked in the menu).
+6. Cookies and logins are unaffected: a site paused in history still keeps
+   its cookies, logins and storage.

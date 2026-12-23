@@ -1,85 +1,93 @@
-# MERCURY
+﻿# MERCURY
 
-**Speed without compromise.**
+A personalized browser built from Firefox source: MERCURY branding, a paper/ink
+theme, a native history-pause gate, a Sidebery-based tab manager and a few
+chrome-level conveniences (glance previews, compact one-row chrome).
 
-A standalone, speed-first, privacy-first Windows desktop browser built on Chromium.
+## Where things are
 
-> **Status: Milestone 9 — Database and session persistence COMPLETE.**
-> Tabs, groups, history entries, history rules, history state and settings now persist in a SQLite database (`mercury.db` in the data directory). Legacy text files (`session.txt`, `history.txt`, `history_rules.txt`, `history_state.txt`, `performance.txt`, `privacy.txt`, `permissions.txt`) are imported on first run. Next: Milestone 10 — Testing and optimization.
-> UX overhaul audit (Phase 1) and design system (Phase 2) are documented in [UX_AUDIT.md](UX_AUDIT.md) and [UX_DESIGN.md](UX_DESIGN.md). The redesign direction is proposed for review before implementation.
+| Item | Path |
+|------|------|
+| Source tree + build | `E:\browsers\firefox-src\firefox-162.0` (`obj-mercury\dist\bin\firefox.exe`) |
+| Browser profile | `E:\bench\mercury-built-profile` |
+| Sidebery fork | `E:\browsers\sidebery` (`dist\sidebery-5.7.0.zip`) |
+| This repo | `E:\mercury` |
 
----
+## What is inside
 
-## 1. Product identity (summary)
+Six priorities, all implemented in the current build:
 
-- **Name:** MERCURY (internal/branding namespace: `Mercury`, window titles, installer, metadata).
-- **Tagline:** Speed without compromise.
-- **Platform:** Windows 10/11 (64-bit).
-- **Engine:** Chromium via CEF (baseline: release branch `7871` / CEF 150, accepted architecture).
-- **Philosophy:** Fast by default · Private by default · Minimal by design · Efficient resource consumption · Excellent compatibility · User-controlled browsing.
+1. **Tab groups / tab management** - Sidebery (forked, MIT) is the tab manager:
+   a tree with groups, and it replaces the native vertical tab strip. The fork
+   carries the MERCURY theme (paper/ink palette, halftone dither, dense rows,
+   bronze active outline, JetBrains Mono Nerd Font shipped inside the addon).
+2. **Pause history per tab or site** - enforced in the browser itself, not by
+   a script afterwards: a C++ gate in `History::VisitURI` (single choke point
+   for recorded visits, shared policy in
+   `toolkit/components/places/MercuryHistoryPolicy.h`) plus a native per-tab
+   hook in `BrowserParent::RecvVisitURI`. UI lives in `mercury.uc.js`: pause
+   items in the tab context menu and in the page context menu.
+3. **Hibernate / shut off unused tabs** - Hibernate Tab / Other Tabs / Group
+   commands in both context menus, on top of native discard and
+   unload-on-low-memory prefs.
+4. **The MERCURY theme** - paper/ink/bronze in `userChrome.css` / `userContent.css`
+   as a token mapping over the native design system (shapes and behaviour stay
+   Firefox's): halftone dither, serif/mono type, seamless chrome-to-page look,
+   ink mode toggle, compact one-row chrome with the window controls in the nav
+   row, bookmarks toolbar.
+5. **Maximum ad blocking** - strict content blocking + uBlock Origin +
+   filtering DNS (AdGuard DoH).
+6. **Speed and low memory** - process cap, no bfcache viewers, no preloads,
+   lazy restore, discard tuning, LTO build. Measured ~700 MB clean baseline
+   (stock LibreWolf: 886 MB) and ~146 ms median startup.
 
-Visual direction: minimalist, white-first, clean typography, restrained color, subtle borders/shadows, compact controls, minimal animations. Avoids decorative Roman imagery; only a subtle, abstract wing-inspired mark may be explored later.
+Extras:
 
-## 2. Current phase: Milestone 9 — Database and session persistence (complete)
+- **Glance** - a floating preview of a link over the page: right-click a link
+  (Open in Glance), Alt+Click, or open one and press Esc to close. Back /
+  forward / reload, "open in tab".
+- **Alt+Arrow tab switching** - Alt+Up/Down/Left/Right walk the tab list in
+  tree order (Alt+Left/Right no longer do back/forward while Sidebery manages
+  tabs).
+- **Compact chrome** - native compact density, one slim titlebar row, the
+  sidebar panel header removed in Sidebery mode, History/Passwords toolbar
+  buttons since the sidebar launcher rail is hidden.
 
-Milestone 8 (Performance manager) is **complete** (2026-12-10); Milestone 9 is **complete** (2026-12-11).
+## Using it
 
-**Delivered in Milestone 9:**
+`validation\librewolf\run-mercury-built.ps1` deploys the theme and chrome JS
+into the profile and launches the built browser (it also regenerates the
+profile's `user.js` prefs).
 
-- `src/storage/database.{h,cc}`: SQLite-backed persistence layer (`mercury.db` in the data directory), with the vendored SQLite amalgamation (`third_party/sqlite/sqlite3.c`).
-- Tables: `settings`, `tabs`, `groups`, `history_entries`, `history_rules`, `history_state`, `permissions`.
-- TabManager, HistoryService, PerformanceManager and PrivacyEngine persist through the database instead of the provisional text files.
-- Legacy text files (`session.txt`, `history.txt`, `history_rules.txt`, `history_state.txt`, `performance.txt`, `privacy.txt`, `permissions.txt`) are imported on first run; the database then becomes the source of truth.
-- Private tabs remain excluded from persistence.
+## Building it
 
-**Known limits:** background throttling relies on Chromium defaults (no explicit `WasHidden` call is made); the UIA test harness becomes stale after chrome rebuilds, so tab-activation checks are flaky by nature of the harness.
+See `validation\librewolf\REBUILD.md` - short version: apply
+`validation\librewolf\patches\apply-mercury-patches.ps1` to the source tree,
+then `mach build` with the MozillaBuild toolchain in PATH (stop the browser
+first - the linker needs the DLLs unlocked).
 
-**Next step:** Milestone 10 — Testing and optimization.
+## Testing
 
-| # | Deliverable | Status |
-|---|-------------|--------|
-| 1 | Technical research | ✅ Complete — approved 2026-12-07 (ADR-0001 accepted) |
-| 2 | Architecture comparison | ✅ Complete — approved 2026-12-07 |
-| 3 | Recommended architecture | ✅ Complete — approved 2026-12-07 |
-| 4 | Dependency and SDK requirements | ✅ Complete — approved 2026-12-07 |
-| 5 | Development environment assessment | ✅ Complete — approved 2026-12-07 |
-| 6 | Project structure | ✅ Complete — approved 2026-12-07 |
-| 7 | Security and maintenance risks | ✅ Complete — approved 2026-12-07 |
-| 8 | Phased implementation roadmap | ✅ Complete — approved 2026-12-07 |
+`validation\librewolf\run-all-tests.ps1` for the regression suite;
+`validation\librewolf\capture-built-firefox.ps1 -Probe -ProbeScript <name>.js`
+for one-off automated checks (see `validation\TESTING.md`).
 
-**Next step:** create MERCURY's own C++ browser host on top of this validated engine baseline.
-
-## 3. Repository documentation map
+## Documentation map
 
 | Document | Purpose |
 |----------|---------|
-| [README.md](README.md) | This file — product and repository entry point. |
-| [TECHNICAL_RESEARCH.md](TECHNICAL_RESEARCH.md) | Deep technical research, environment assessment, comparisons, requirements, risks, open questions. |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Proposed target architecture for the browser engine integration and internal layers. |
-| [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md) | Architecture Decision Records (ADRs) with status and validation criteria. |
-| [FEATURE_SPECIFICATION.md](FEATURE_SPECIFICATION.md) | Product pillar → functional requirements → milestone mapping. |
-| [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) | The 11-milestone plan and phased implementation roadmap. |
-| [CHANGELOG.md](CHANGELOG.md) | Change log for documentation and research milestones. |
-| [BUILD.md](BUILD.md) | Build and development environment setup instructions. |
-| [UX_AUDIT.md](UX_AUDIT.md) | UX audit: current problems, severity, and proposed improvements (Phase 1). |
-| [UX_DESIGN.md](UX_DESIGN.md) | UX design system: palette, typography, spacing, components, states, and menus (Phase 2). |
+| [README.md](README.md) | This file - the entry point. |
+| [validation/librewolf/REQUIREMENTS.md](validation/librewolf/REQUIREMENTS.md) | The six priorities and their current status. |
+| [validation/librewolf/REBUILD.md](validation/librewolf/REBUILD.md) | Rebuilding after a Firefox security release. |
+| [validation/librewolf/BRANDING.md](validation/librewolf/BRANDING.md) | How MERCURY branding is applied to the source build. |
+| [validation/TESTING.md](validation/TESTING.md) | How to launch and test the build. |
+| [validation/STATUS.md](validation/STATUS.md) | Historical: the foundation validation record (Firefox chosen over Chromium). |
+| [docs/archive/](docs/archive/) | Historical design documents from the earlier CEF prototype and the browser research - superseded, kept for the record. |
 
-## 4. Working agreements for this project
+## Working agreements
 
-- **Research before implementation.** No browser engine commitment is final until validation is complete.
-- **Never fabricate functionality.** Engineering documentation must reflect verifiable facts only.
-- **Keep the app runnable throughout development.** Architecture milestones must not block on later milestones.
-- **Incremental delivery.** One working, testable artifact per milestone.
-- **Measure, don't claim.** Performance claims in documentation require benchmarks.
+- Research before implementation; no engine or approach commitment without validation.
+- Never fabricate functionality - documentation reflects verifiable facts, and
+  performance claims require measurements.
+- Keep the browser runnable; deliver incrementally.
 
-## 5. Quick facts (development machine, 2026-12-07)
-
-| Item | Value |
-|------|-------|
-| OS | Windows 11 Pro, 64-bit, build 26300 (10.0.26300) |
-| CPU | AMD Ryzen 7 5700X — 8 cores / 16 threads |
-| RAM | ~16.25 GB |
-| Disk (C:) | ~114 GB used / ~4.9 GB free (tight) |
-| Engine candidate | CEF (baseline: branch `7871` / CEF 150 LTS — accepted) |
-| CEF baseline under evaluation | Release branch `7871` (CEF 150 / Chromium 150 LTS) |
-| Toolchain status | CMake install in progress; C++ toolchain + SDK pending (see [BUILD.md](BUILD.md)) |
