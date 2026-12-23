@@ -64,5 +64,47 @@ if ($h -notmatch "MercuryHistoryShouldExcludeURI") {
   Write-Output "History.cpp: already patched"
 }
 
+# 4. Alt+Click opens links in the glance overlay (chrome-js/mercury.uc.js
+#    exposes window.mercuryGlance for this).
+$clicks = Join-Path $Src "browser\actors\ClickHandlerParent.sys.mjs"
+$c = Get-Content $clicks -Raw
+if ($c -notmatch "MERCURY: Alt\+Click") {
+  $anchor = @'
+    if (window.openLinkIn === undefined) {
+      return;
+    }
+'@
+  $replacement = @'
+    if (window.openLinkIn === undefined) {
+      return;
+    }
+
+    // MERCURY: Alt+Click opens the link in the glance overlay instead of the
+    // default action (save / open in current tab).
+    if (
+      data.altKey &&
+      data.href &&
+      !data.ctrlKey &&
+      !data.shiftKey &&
+      !data.metaKey &&
+      data.button == 0
+    ) {
+      try {
+        window.mercuryGlance?.open(data.href);
+      } catch (ex) {
+        console.error(ex);
+      }
+      return;
+    }
+'@
+  $idx = $c.IndexOf($anchor)
+  if ($idx -lt 0) { Write-Error "ClickHandlerParent.sys.mjs: anchor not found"; exit 1 }
+  $c = $c.Substring(0, $idx) + $replacement + $c.Substring($idx + $anchor.Length)
+  [IO.File]::WriteAllText($clicks, $c, (New-Object System.Text.UTF8Encoding($false)))
+  Write-Output "ClickHandlerParent.sys.mjs: glance on Alt+Click inserted"
+} else {
+  Write-Output "ClickHandlerParent.sys.mjs: already patched"
+}
+
 
 
