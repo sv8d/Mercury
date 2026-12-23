@@ -1,6 +1,8 @@
-// Alt+Up / Alt+Down tab switching. Sends real key events through WebDriver.
+// Alt+Arrow tab switching, driven with real OS keystrokes (SendKeys) because
+// WebDriver drops modifier state.
 // Usage: node tabswitch-probe.js <port>
 const net = require('net');
+const { execSync } = require('child_process');
 
 const port = Number(process.argv[2] || 2829);
 const socket = net.connect(port, '127.0.0.1');
@@ -54,57 +56,54 @@ socket.on('error', e => {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function pressAltKey(keyValue) {
-  await send('WebDriver:PerformActions', {
-    actions: [
-      {
-        type: 'key',
-        id: 'keyboard',
-        actions: [
-          { type: 'keyDown', value: '\uE00A' },
-          { type: 'keyDown', value: keyValue },
-          { type: 'keyUp', value: keyValue },
-          { type: 'keyUp', value: '\uE00A' },
-        ],
-      },
-    ],
+async function selected() {
+  await send('Marionette:SetContext', { value: 'chrome' });
+  const res = await send('WebDriver:ExecuteScript', {
+    script: `
+      const tabs = [...gBrowser.tabs].filter(t => !t.hidden);
+      return "selected=" + tabs.indexOf(gBrowser.selectedTab) + " of " + tabs.length;
+    `,
+    args: [],
   });
-  await sleep(500);
+  return String(res && res.value);
 }
 
 async function run() {
   await send('WebDriver:NewSession', { capabilities: {} });
   await send('Marionette:SetContext', { value: 'chrome' });
-  await new Promise(r => setTimeout(r, 4000));
+  await new Promise(r => setTimeout(r, 4500));
   const setup = await send('WebDriver:ExecuteScript', {
     script: `
-      if (gBrowser.tabs.length < 3) {
-        gBrowser.addTab("about:blank", { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
-        gBrowser.addTab("about:blank", { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
-      }
       const tabs = [...gBrowser.tabs].filter(t => !t.hidden);
+      while (tabs.length < 3) {
+        gBrowser.addTab("about:blank", { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
+        tabs.push(gBrowser.tabs[gBrowser.tabs.length - 1]);
+      }
       gBrowser.selectedTab = tabs[1];
-      return "tabs=" + tabs.length + " selected=" + tabs.indexOf(gBrowser.selectedTab);
+      return "setup selected=" + tabs.indexOf(gBrowser.selectedTab) + " of " + tabs.length;
     `,
     args: [],
   });
-  console.log('setup: ' + (setup && setup.value));
-  await send('Marionette:SetContext', { value: 'content' });
-  await pressAltKey('\uE013'); // Alt+Up
-  await send('Marionette:SetContext', { value: 'chrome' });
-  let res = await send('WebDriver:ExecuteScript', {
-    script: `const tabs = [...gBrowser.tabs].filter(t => !t.hidden); return "after Alt+Up selected=" + tabs.indexOf(gBrowser.selectedTab);`,
-    args: [],
-  });
-  console.log(String(res && res.value));
-  await send('Marionette:SetContext', { value: 'content' });
-  await pressAltKey('\uE015'); // Alt+Down
-  await send('Marionette:SetContext', { value: 'chrome' });
-  res = await send('WebDriver:ExecuteScript', {
-    script: `const tabs = [...gBrowser.tabs].filter(t => !t.hidden); return "after Alt+Down selected=" + tabs.indexOf(gBrowser.selectedTab);`,
-    args: [],
-  });
-  console.log(String(res && res.value));
+  console.log(String(setup && setup.value));
+
+  const press = keys =>
+    execSync(
+      `powershell -NoProfile -ExecutionPolicy Bypass -File "E:\\mercury\\validation\\librewolf\\send-keys.ps1" -Keys "${keys}"`,
+      { encoding: 'utf8' }
+    ).trim();
+
+  for (const [label, keys] of [
+    ['Alt+Up', '%{UP}'],
+    ['Alt+Down', '%{DOWN}'],
+    ['Alt+Left', '%{LEFT}'],
+    ['Alt+Right', '%{RIGHT}'],
+  ]) {
+    console.log(press(keys) + ' -> ' + label);
+    await sleep(900);
+    console.log('  ' + (await selected()));
+    await sleep(200);
+  }
+
   await send('Marionette:Quit', { flags: ['eForceQuit'] }).catch(() => {});
   socket.end();
   process.exit(0);
