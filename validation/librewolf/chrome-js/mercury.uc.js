@@ -5,8 +5,12 @@
 
 (() => {
   const PAUSED_SITES_PREF = "mercury.history.paused_sites";
+  // Per-tab pause is persisted by URL, so it survives closing (or crashing)
+  // the tab: a tab opened on that URL is paused again until it is turned off.
+  const PAUSED_TABS_PREF = "mercury.history.paused_tabs";
   const pausedTabs = new WeakMap(); // tab -> pause start (Date.now())
   const pausedHosts = new WeakMap(); // tab -> { host, since }
+  const persistedUrl = new WeakMap(); // tab -> URL stored in PAUSED_TABS_PREF
 
   const loadPausedSites = () => {
     const raw = Services.prefs.getStringPref(PAUSED_SITES_PREF, "");
@@ -20,14 +24,43 @@
   const savePausedSites = (set) =>
     Services.prefs.setStringPref(PAUSED_SITES_PREF, [...set].join(","));
 
+  const loadPausedUrls = () => {
+    try {
+      const raw = Services.prefs.getStringPref(PAUSED_TABS_PREF, "[]");
+      return new Set(JSON.parse(raw).filter((u) => typeof u === "string"));
+    } catch (e) {
+      return new Set();
+    }
+  };
+  const savePausedUrls = (set) =>
+    Services.prefs.setStringPref(PAUSED_TABS_PREF, JSON.stringify([...set]));
+
   let pausedSites = loadPausedSites();
+  let pausedUrls = loadPausedUrls();
+
+  const tabUrl = (tab) => {
+    try {
+      return tab?.linkedBrowser?.currentURI?.spec || "";
+    } catch (e) {
+      return "";
+    }
+  };
 
   const isTabPaused = (tab) => pausedTabs.has(tab);
 
-  // Per-tab pause survives restarts through the session store.
+  // Per-tab pause survives restarts through the session store, and survives
+  // the tab closing through the URL list.
   const markPaused = (tab, since) => {
     pausedTabs.set(tab, since);
     tab.setAttribute("mercury-history-paused", "true");
+    const url = tabUrl(tab);
+    if (url && !url.startsWith("about:")) {
+      if (!pausedUrls.has(url)) {
+        pausedUrls.add(url);
+        savePausedUrls(pausedUrls);
+      }
+      persistedUrl.set(tab, url);
+    }
     // The Places gate reads the <browser> element of the tab's context.
     try {
       tab.linkedBrowser?.setAttribute("mercury-history-paused", "true");
@@ -45,6 +78,12 @@
   const unmarkPaused = (tab) => {
     pausedTabs.delete(tab);
     pausedHosts.delete(tab);
+    const url = persistedUrl.get(tab);
+    if (url) {
+      pausedUrls.delete(url);
+      persistedUrl.delete(tab);
+      savePausedUrls(pausedUrls);
+    }
     tab.removeAttribute("mercury-history-paused");
     try {
       tab.linkedBrowser?.removeAttribute("mercury-history-paused");
@@ -91,6 +130,17 @@
     const host = uri.host.toLowerCase();
     pausedHosts.set(tab, { host, since });
     dropVisitsFor(uri.spec, since);
+    // Follow the tab: the persisted entry moves to the URL the tab is on now,
+    // so a closed tab is remembered where it was.
+    const prev = persistedUrl.get(tab);
+    if (uri.spec !== prev && !uri.spec.startsWith("about:")) {
+      if (prev) {
+        pausedUrls.delete(prev);
+      }
+      pausedUrls.add(uri.spec);
+      persistedUrl.set(tab, uri.spec);
+      savePausedUrls(pausedUrls);
+    }
   };
   const restorePaused = (tab) => {
     if (!tab || pausedTabs.has(tab)) {
@@ -102,6 +152,12 @@
     } catch (e) {}
     if (value) {
       markPaused(tab, Number(value) || Date.now());
+      return;
+    }
+    // The tab was closed while paused: the URL list brings the pause back.
+    const url = tabUrl(tab);
+    if (url && pausedUrls.has(url)) {
+      markPaused(tab, Date.now());
     }
   };
 
@@ -976,8 +1032,19 @@
   gBrowser.addTabsProgressListener({
     onLocationChange(browser) {
       const tab = gBrowser.getTabForBrowser(browser);
+      if (!tab) {
+        return;
+      }
       markSitePaused(tab);
       notePausedTab(tab);
+      // Navigated onto a URL that was paused before (reopened tab, lazy
+      // restore): bring the pause back.
+      if (!pausedTabs.has(tab)) {
+        const url = tabUrl(tab);
+        if (url && pausedUrls.has(url)) {
+          markPaused(tab, Date.now());
+        }
+      }
       updateCurrentPaused();
     },
   });
