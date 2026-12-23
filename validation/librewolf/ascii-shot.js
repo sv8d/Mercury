@@ -80,7 +80,7 @@ async function run() {
   await shot('E:\\mercury\\validation\\ui-prototype\\capture-newtab-ascii.png');
   await send('WebDriver:ExecuteScript', {
     script: `
-      gBrowser.selectedBrowser.loadURI(Services.io.newURI("about:about"), {
+      gBrowser.selectedBrowser.loadURI(Services.io.newURI("about:logo"), {
         triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal(),
       });
       return "about";
@@ -93,4 +93,5 @@ async function run() {
   socket.end();
   process.exit(0);
 }
+
 

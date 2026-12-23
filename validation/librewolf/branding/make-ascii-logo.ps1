@@ -83,6 +83,25 @@ $render = Render-Ascii 384 $ivory
 $render.Save((Join-Path $content "about-logo-private@2x.png"), [System.Drawing.Imaging.ImageFormat]::Png); $render.Dispose()
 Write-Output "about logos rendered"
 
+# ---- about.png: the card on about:logo (ink tile, ASCII planet, name) ------
+$card = New-Object System.Drawing.Bitmap(300, 236)
+$cg = [System.Drawing.Graphics]::FromImage($card)
+$cg.Clear([System.Drawing.ColorTranslator]::FromHtml("#1e1e1e"))
+$dot = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(70, [System.Drawing.ColorTranslator]::FromHtml("#383838")))
+for ($dy = 1; $dy -lt 236; $dy += 3) { for ($dx = 1; $dx -lt 300; $dx += 3) { $cg.FillRectangle($dot, $dx, $dy, 1, 1) } }
+$dot.Dispose()
+$cg.DrawImage((Render-Ascii 150 $ivory), 75, 18)
+$nameFont = New-Object System.Drawing.Font("Georgia", 26, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+$nameBrush = New-Object System.Drawing.SolidBrush([System.Drawing.ColorTranslator]::FromHtml("#e6e4df"))
+$fmt = New-Object System.Drawing.StringFormat
+$fmt.Alignment = [System.Drawing.StringAlignment]::Center
+$cg.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
+$cg.DrawString("MERCURY", $nameFont, $nameBrush, (New-Object System.Drawing.PointF(150, 186)), $fmt)
+$fmt.Dispose(); $nameFont.Dispose(); $nameBrush.Dispose(); $cg.Dispose()
+$card.Save((Join-Path $content "about.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+$card.Dispose()
+Write-Output "about.png card rendered"
+
 if ($SkipHomepage) { exit 0 }
 
 # ---- New-tab artwork: draw the ASCII planet into the painting --------------
@@ -114,4 +133,5 @@ Update-Art "mercury-art-paper" $bronze 64 48 240
 Update-Art "mercury-art-ink" $ivory 64 48 240
 [IO.File]::WriteAllText($UserContent, $css, (New-Object System.Text.UTF8Encoding($false)))
 Write-Output "userContent.css updated"
+
 
