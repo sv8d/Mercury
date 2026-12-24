@@ -18,6 +18,9 @@
     "extension:{3c078156-979c-498b-8990-85f7987dd929}:mercuryPauseGroup";
   const groupPausedTabs = new WeakSet(); // tabs paused via their group
   const groupPauseSince = new WeakMap(); // tab -> group pause start
+  const groupPauseKeyOf = new WeakMap(); // tab -> pause state key (group/panel)
+  const SIDEBERY_DATA_KEY =
+    "extension:{3c078156-979c-498b-8990-85f7987dd929}:data";
 
   const loadPausedSites = () => {
     const raw = Services.prefs.getStringPref(PAUSED_SITES_PREF, "");
@@ -192,9 +195,12 @@
     }
   };
 
-  const applyGroupPause = (tab, since) => {
+  const applyGroupPause = (tab, since, key) => {
     groupPausedTabs.add(tab);
     groupPauseSince.set(tab, since || Date.now());
+    if (key) {
+      groupPauseKeyOf.set(tab, key);
+    }
     tab.setAttribute("mercury-history-paused", "true");
     try {
       tab.linkedBrowser?.setAttribute("mercury-history-paused", "true");
@@ -205,6 +211,7 @@
   const clearGroupPause = (tab) => {
     groupPausedTabs.delete(tab);
     groupPauseSince.delete(tab);
+    groupPauseKeyOf.delete(tab);
     if (!pausedTabs.has(tab)) {
       tab.removeAttribute("mercury-history-paused");
       try {
@@ -214,13 +221,59 @@
     }
   };
 
+  // Sidebery tab data (written by the fork) carries the panel id.
+  const readSideberyPanelId = (tab) => {
+    try {
+      const raw = SessionStore.getCustomTabValue(tab, SIDEBERY_DATA_KEY);
+      if (!raw) {
+        return "";
+      }
+      const data = JSON.parse(raw);
+      return data && typeof data.panelId === "string" ? data.panelId : "";
+    } catch (e) {
+      return "";
+    }
+  };
+
   const syncGroupPauses = () => {
     try {
-      for (const tab of gBrowser.tabs) {
+      const tabs = [...gBrowser.tabs];
+      // Keys with a live flag, and their earliest start. A resumed flag
+      // (tombstone written by the fork) counts as cleared.
+      const active = new Map();
+      const flags = new Map();
+      for (const tab of tabs) {
         const flag = readGroupPauseFlag(tab);
-        if (flag && !groupPausedTabs.has(tab)) {
-          applyGroupPause(tab, Number(flag.since) || Date.now());
-        } else if (!flag && groupPausedTabs.has(tab)) {
+        if (flag && !flag.resumed) {
+          flags.set(tab, flag);
+          const key = String(flag.group ?? "");
+          const since = Number(flag.since) || Date.now();
+          if (!active.has(key) || since < active.get(key)) {
+            active.set(key, since);
+          }
+        }
+      }
+      for (const tab of tabs) {
+        const flag = flags.get(tab);
+        if (flag) {
+          const key = String(flag.group ?? "");
+          if (!groupPausedTabs.has(tab) || groupPauseKeyOf.get(tab) !== key) {
+            applyGroupPause(tab, Number(flag.since) || Date.now(), key);
+          }
+          continue;
+        }
+        // No own flag: inherit a paused panel (covers tabs created inside
+        // an already-paused group, which never got a flag of their own).
+        const panelId = readSideberyPanelId(tab);
+        const panelKey = panelId ? "panel:" + panelId : "";
+        if (panelKey && active.has(panelKey)) {
+          if (
+            !groupPausedTabs.has(tab) ||
+            groupPauseKeyOf.get(tab) !== panelKey
+          ) {
+            applyGroupPause(tab, active.get(panelKey), panelKey);
+          }
+        } else if (groupPausedTabs.has(tab)) {
           clearGroupPause(tab);
         }
       }
