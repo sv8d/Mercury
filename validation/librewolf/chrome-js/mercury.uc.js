@@ -304,10 +304,14 @@
       if (host && pausedSites.has(host)) {
         drop = true;
       } else {
+        // Per-tab pause: drop only when the visit is the current URL of a
+        // paused tab. Matching by host would delete visits from OTHER tabs
+        // on the same host (e.g. a Google search in a fresh tab while
+        // another tab sits paused on google.com).
         for (const tab of gBrowser.tabs) {
-          const paused = pausedHosts.get(tab);
-          if (paused && host && host === paused.host) {
-            dropVisitsFor(visit.url, paused.since);
+          const since = pausedTabs.get(tab) || groupPauseSince.get(tab);
+          if (since && tabUrl(tab) === visit.url) {
+            dropVisitsFor(visit.url, since);
             drop = false; // removed within the tab's pause window
             break;
           }
