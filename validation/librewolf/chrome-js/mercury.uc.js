@@ -21,6 +21,22 @@
   const groupPauseKeyOf = new WeakMap(); // tab -> pause state key (group/panel)
   const SIDEBERY_DATA_KEY =
     "extension:{3c078156-979c-498b-8990-85f7987dd929}:data";
+  // Opener inheritance: a tab opened from a paused tab (link click etc.)
+  // is paused as well, for as long as its opener stays paused.
+  const inheritedPausedTabs = new WeakSet(); // tabs paused via their opener
+  const inheritedPauseSince = new WeakMap(); // tab -> inherited pause start
+  const inheritedFrom = new WeakMap(); // tab -> opener tab
+
+  const isEffectivelyPaused = (tab) =>
+    !!tab &&
+    (pausedTabs.has(tab) ||
+      groupPausedTabs.has(tab) ||
+      inheritedPausedTabs.has(tab));
+  const effectiveSince = (tab) =>
+    pausedTabs.get(tab) ||
+    groupPauseSince.get(tab) ||
+    inheritedPauseSince.get(tab) ||
+    0;
 
   const loadPausedSites = () => {
     const raw = Services.prefs.getStringPref(PAUSED_SITES_PREF, "");
@@ -94,12 +110,12 @@
       persistedUrl.delete(tab);
       savePausedUrls(pausedUrls);
     }
-    // Keep the gate attributes while the tab is group-paused.
-    if (!groupPausedTabs.has(tab)) {
+    // Keep the gate attributes while the tab is group/inherited-paused.
+    if (!groupPausedTabs.has(tab) && !inheritedPausedTabs.has(tab)) {
       tab.removeAttribute("mercury-history-paused");
     }
     try {
-      if (!groupPausedTabs.has(tab)) {
+      if (!groupPausedTabs.has(tab) && !inheritedPausedTabs.has(tab)) {
         tab.linkedBrowser?.removeAttribute("mercury-history-paused");
       }
     } catch (e) {}
@@ -119,8 +135,7 @@
         host = (tab?.linkedBrowser?.currentURI?.host || "").toLowerCase();
       } catch (e) {}
       const root = document.documentElement;
-      const tabPaused =
-        !!tab && (pausedTabs.has(tab) || groupPausedTabs.has(tab));
+      const tabPaused = isEffectivelyPaused(tab);
       root.toggleAttribute("mercury-current-tab-paused", tabPaused);
       root.toggleAttribute(
         "mercury-current-site-paused",
@@ -132,7 +147,7 @@
   // exact URL, because search and redirects record URLs the tab never exposes
   // as its current URI.
   const notePausedTab = (tab) => {
-    const since = pausedTabs.get(tab) || groupPauseSince.get(tab);
+    const since = effectiveSince(tab);
     if (!since || !tab?.linkedBrowser) {
       return;
     }
@@ -212,7 +227,7 @@
     groupPausedTabs.delete(tab);
     groupPauseSince.delete(tab);
     groupPauseKeyOf.delete(tab);
-    if (!pausedTabs.has(tab)) {
+    if (!pausedTabs.has(tab) && !inheritedPausedTabs.has(tab)) {
       tab.removeAttribute("mercury-history-paused");
       try {
         tab.linkedBrowser?.removeAttribute("mercury-history-paused");
@@ -277,6 +292,60 @@
           clearGroupPause(tab);
         }
       }
+      syncInheritedPauses();
+      updateCurrentPaused();
+    } catch (e) {}
+  };
+
+  // ---- Opener inheritance ---------------------------------------------------
+  // A tab opened from a paused tab (link click, target=_blank, ...) inherits
+  // the pause for as long as its opener stays paused. Individual and group
+  // pauses on the child itself always win and are unaffected.
+  const applyInheritedPause = (tab, opener) => {
+    inheritedPausedTabs.add(tab);
+    inheritedFrom.set(tab, opener);
+    inheritedPauseSince.set(tab, effectiveSince(opener) || Date.now());
+    tab.setAttribute("mercury-history-paused", "true");
+    try {
+      tab.linkedBrowser?.setAttribute("mercury-history-paused", "true");
+    } catch (e) {}
+    notePausedTab(tab);
+  };
+
+  const clearInheritedPause = (tab) => {
+    inheritedPausedTabs.delete(tab);
+    inheritedFrom.delete(tab);
+    inheritedPauseSince.delete(tab);
+    if (!pausedTabs.has(tab) && !groupPausedTabs.has(tab)) {
+      tab.removeAttribute("mercury-history-paused");
+      try {
+        tab.linkedBrowser?.removeAttribute("mercury-history-paused");
+      } catch (e) {}
+      pausedHosts.delete(tab);
+    }
+  };
+
+  const syncInheritedPauses = () => {
+    try {
+      for (const tab of gBrowser.tabs) {
+        if (pausedTabs.has(tab) || groupPausedTabs.has(tab)) {
+          if (inheritedPausedTabs.has(tab)) {
+            clearInheritedPause(tab);
+          }
+          continue;
+        }
+        const opener = tab.openerTab || null;
+        if (opener && opener !== tab && isEffectivelyPaused(opener)) {
+          if (
+            !inheritedPausedTabs.has(tab) ||
+            inheritedFrom.get(tab) !== opener
+          ) {
+            applyInheritedPause(tab, opener);
+          }
+        } else if (inheritedPausedTabs.has(tab)) {
+          clearInheritedPause(tab);
+        }
+      }
       updateCurrentPaused();
     } catch (e) {}
   };
@@ -309,7 +378,7 @@
         // on the same host (e.g. a Google search in a fresh tab while
         // another tab sits paused on google.com).
         for (const tab of gBrowser.tabs) {
-          const since = pausedTabs.get(tab) || groupPauseSince.get(tab);
+          const since = effectiveSince(tab);
           if (since && tabUrl(tab) === visit.url) {
             dropVisitsFor(visit.url, since);
             drop = false; // removed within the tab's pause window
@@ -1148,9 +1217,10 @@
   for (const tab of gBrowser.tabs) {
     restorePaused(tab);
   }
-  gBrowser.tabContainer.addEventListener("TabOpen", (event) =>
-    restorePaused(event.target)
-  );
+  gBrowser.tabContainer.addEventListener("TabOpen", (event) => {
+    restorePaused(event.target);
+    syncInheritedPauses();
+  });
 
   // Keep the site-pause indicator in sync with navigation.
   gBrowser.addTabsProgressListener({
