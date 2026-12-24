@@ -54,7 +54,7 @@ $userJs = @(
   'user_pref("network.trr.uri", "https://dns.adguard-dns.com/dns-query");',
   # Speed / memory: unload idle tabs, drop bfcache viewers, no preloads.
   'user_pref("browser.tabs.unloadOnLowMemory", true);',
-  'user_pref("browser.tabs.min_inactive_duration_before_unload", 600000);',
+  'user_pref("browser.tabs.min_inactive_duration_before_unload", 1800000);',
   'user_pref("browser.sessionhistory.max_total_viewers", 0);',
   'user_pref("browser.newtab.preload", false);',
   'user_pref("browser.newtabpage.activity-stream.prerender", false);',

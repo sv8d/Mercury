@@ -913,7 +913,7 @@
   // ---- Memory watchdog: keep long sessions flat --------------------------
   // When the browser's total memory crosses the limit, the least recently
   // used background tabs are unloaded until it is back under control.
-  const LIMIT_MB = Services.prefs.getIntPref("mercury.memory.limit_mb", 3500);
+  const LIMIT_MB = Services.prefs.getIntPref("mercury.memory.limit_mb", 6000);
   const PER_TAB_MB = 25;
   const checkMemory = async () => {
     if (
@@ -938,7 +938,7 @@
         return;
       }
       const excess = Math.min(
-        10,
+        5,
         Math.ceil((totalMB - LIMIT_MB) / PER_TAB_MB)
       );
       const candidates = [...gBrowser.tabs]
