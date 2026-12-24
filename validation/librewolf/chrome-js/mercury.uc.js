@@ -11,6 +11,13 @@
   const pausedTabs = new WeakMap(); // tab -> pause start (Date.now())
   const pausedHosts = new WeakMap(); // tab -> { host, since }
   const persistedUrl = new WeakMap(); // tab -> URL stored in PAUSED_TABS_PREF
+  // Group pause, signalled by the Sidebery fork through tab session values
+  // (browser.sessions.setTabValue("mercuryPauseGroup", ...)), which land
+  // here under the encoded extension key. Synced in syncGroupPauses below.
+  const GROUP_PAUSE_KEY =
+    "extension:{3c078156-979c-498b-8990-85f7987dd929}:mercuryPauseGroup";
+  const groupPausedTabs = new WeakSet(); // tabs paused via their group
+  const groupPauseSince = new WeakMap(); // tab -> group pause start
 
   const loadPausedSites = () => {
     const raw = Services.prefs.getStringPref(PAUSED_SITES_PREF, "");
@@ -84,9 +91,14 @@
       persistedUrl.delete(tab);
       savePausedUrls(pausedUrls);
     }
-    tab.removeAttribute("mercury-history-paused");
+    // Keep the gate attributes while the tab is group-paused.
+    if (!groupPausedTabs.has(tab)) {
+      tab.removeAttribute("mercury-history-paused");
+    }
     try {
-      tab.linkedBrowser?.removeAttribute("mercury-history-paused");
+      if (!groupPausedTabs.has(tab)) {
+        tab.linkedBrowser?.removeAttribute("mercury-history-paused");
+      }
     } catch (e) {}
     try {
       SessionStore.setCustomTabValue(tab, "mercury-history-paused", "");
@@ -104,7 +116,8 @@
         host = (tab?.linkedBrowser?.currentURI?.host || "").toLowerCase();
       } catch (e) {}
       const root = document.documentElement;
-      const tabPaused = !!tab && pausedTabs.has(tab);
+      const tabPaused =
+        !!tab && (pausedTabs.has(tab) || groupPausedTabs.has(tab));
       root.toggleAttribute("mercury-current-tab-paused", tabPaused);
       root.toggleAttribute(
         "mercury-current-site-paused",
@@ -116,7 +129,7 @@
   // exact URL, because search and redirects record URLs the tab never exposes
   // as its current URI.
   const notePausedTab = (tab) => {
-    const since = pausedTabs.get(tab);
+    const since = pausedTabs.get(tab) || groupPauseSince.get(tab);
     if (!since || !tab?.linkedBrowser) {
       return;
     }
@@ -131,7 +144,11 @@
     pausedHosts.set(tab, { host, since });
     dropVisitsFor(uri.spec, since);
     // Follow the tab: the persisted entry moves to the URL the tab is on now,
-    // so a closed tab is remembered where it was.
+    // so a closed tab is remembered where it was. (Individual pause only:
+    // group pause is signalled per tab and must not enter the URL list.)
+    if (!pausedTabs.has(tab)) {
+      return;
+    }
     const prev = persistedUrl.get(tab);
     if (uri.spec !== prev && !uri.spec.startsWith("about:")) {
       if (prev) {
@@ -159,6 +176,56 @@
     if (url && pausedUrls.has(url)) {
       markPaused(tab, Date.now());
     }
+  };
+
+  // ---- Group pause (signalled by Sidebery via tab session values) ----------
+  const readGroupPauseFlag = (tab) => {
+    try {
+      const raw = SessionStore.getCustomTabValue(tab, GROUP_PAUSE_KEY);
+      if (!raw) {
+        return null;
+      }
+      const value = JSON.parse(raw);
+      return value && typeof value === "object" ? value : null;
+    } catch (e) {
+      return null;
+    }
+  };
+
+  const applyGroupPause = (tab, since) => {
+    groupPausedTabs.add(tab);
+    groupPauseSince.set(tab, since || Date.now());
+    tab.setAttribute("mercury-history-paused", "true");
+    try {
+      tab.linkedBrowser?.setAttribute("mercury-history-paused", "true");
+    } catch (e) {}
+    notePausedTab(tab);
+  };
+
+  const clearGroupPause = (tab) => {
+    groupPausedTabs.delete(tab);
+    groupPauseSince.delete(tab);
+    if (!pausedTabs.has(tab)) {
+      tab.removeAttribute("mercury-history-paused");
+      try {
+        tab.linkedBrowser?.removeAttribute("mercury-history-paused");
+      } catch (e) {}
+      pausedHosts.delete(tab);
+    }
+  };
+
+  const syncGroupPauses = () => {
+    try {
+      for (const tab of gBrowser.tabs) {
+        const flag = readGroupPauseFlag(tab);
+        if (flag && !groupPausedTabs.has(tab)) {
+          applyGroupPause(tab, Number(flag.since) || Date.now());
+        } else if (!flag && groupPausedTabs.has(tab)) {
+          clearGroupPause(tab);
+        }
+      }
+      updateCurrentPaused();
+    } catch (e) {}
   };
 
   const dropVisitsFor = (url, sinceMs) => {
@@ -1046,12 +1113,17 @@
         }
       }
       updateCurrentPaused();
+      syncGroupPauses();
     },
   });
   gBrowser.tabContainer.addEventListener("TabSelect", markAllSitePaused);
   gBrowser.tabContainer.addEventListener("TabSelect", updateCurrentPaused);
   markAllSitePaused();
   updateCurrentPaused();
+  // Sidebery signals group pause by writing tab session values; poll for
+  // changes (the extension has no direct channel into the chrome).
+  syncGroupPauses();
+  setInterval(syncGroupPauses, 3000);
 })();
 
 
