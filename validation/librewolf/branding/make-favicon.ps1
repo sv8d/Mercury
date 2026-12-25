@@ -24,12 +24,38 @@ $ivory = [System.Drawing.ColorTranslator]::FromHtml("#e6e4df")
 
 function Load-Square([string]$Path) {
   $img = [System.Drawing.Bitmap]::FromFile($Path)
-  $side = [Math]::Min($img.Width, $img.Height)
-  $x = [int](($img.Width - $side) / 2)
-  $y = [int](($img.Height - $side) / 2)
+  # Trim transparent borders (with a small margin) so the artwork fills the
+  # frame - Windows and browsers display icons full-bleed, and template
+  # padding would make the mark look small next to other apps.
+  $minX = $img.Width; $minY = $img.Height; $maxX = -1; $maxY = -1
+  for ($y = 0; $y -lt $img.Height; $y += 2) {
+    for ($x = 0; $x -lt $img.Width; $x += 2) {
+      if ($img.GetPixel($x, $y).A -gt 8) {
+        if ($x -lt $minX) { $minX = $x }
+        if ($y -lt $minY) { $minY = $y }
+        if ($x -gt $maxX) { $maxX = $x }
+        if ($y -gt $maxY) { $maxY = $y }
+      }
+    }
+  }
+  if ($maxX -lt 0) {
+    $minX = 0; $minY = 0; $maxX = $img.Width - 1; $maxY = $img.Height - 1
+  }
+  $bw = $maxX - $minX + 1
+  $bh = $maxY - $minY + 1
+  $margin = [int][Math]::Ceiling([Math]::Max($bw, $bh) * 0.02)
+  $minX = [Math]::Max(0, $minX - $margin)
+  $minY = [Math]::Max(0, $minY - $margin)
+  $maxX = [Math]::Min($img.Width - 1, $maxX + $margin)
+  $maxY = [Math]::Min($img.Height - 1, $maxY + $margin)
+  $bw = $maxX - $minX + 1
+  $bh = $maxY - $minY + 1
+  $side = [Math]::Min($bw, $bh)
+  $cx = $minX + [int](($bw - $side) / 2)
+  $cy = $minY + [int](($bh - $side) / 2)
   $bmp = New-Object System.Drawing.Bitmap($side, $side)
   $g = [System.Drawing.Graphics]::FromImage($bmp)
-  $g.DrawImage($img, (New-Object System.Drawing.Rectangle(0, 0, $side, $side)), (New-Object System.Drawing.Rectangle($x, $y, $side, $side)), [System.Drawing.GraphicsUnit]::Pixel)
+  $g.DrawImage($img, (New-Object System.Drawing.Rectangle(0, 0, $side, $side)), (New-Object System.Drawing.Rectangle($cx, $cy, $side, $side)), [System.Drawing.GraphicsUnit]::Pixel)
   $g.Dispose()
   $img.Dispose()
   return $bmp
