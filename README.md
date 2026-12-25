@@ -1,8 +1,34 @@
-﻿# MERCURY
+﻿<p align="center">
+  <img src="favicon-roman.png" alt="MERCURY logo" width="128" height="128">
+</p>
 
-A personalized browser built from Firefox source: MERCURY branding, a paper/ink
-theme, a native history-pause gate, a Sidebery-based tab manager and a few
-chrome-level conveniences (glance previews, compact one-row chrome).
+<h1 align="center">MERCURY</h1>
+
+<p align="center">
+  <strong>Speed without compromise.</strong><br>
+  A personalized browser built from Firefox source: MERCURY branding, a paper/ink<br>
+  theme, a native history-pause gate, a Sidebery-based tab manager and a few<br>
+  chrome-level conveniences (glance previews, compact one-row chrome).
+</p>
+
+<p align="center">
+  <img src="docs/assets/screenshot-paper.jpg" alt="MERCURY browser in paper mode" width="900">
+</p>
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/assets/screenshot-ink.jpg" alt="MERCURY browser in ink mode" width="460"><br>
+      <sub>Ink mode</sub>
+    </td>
+    <td align="center">
+      <img src="docs/assets/screenshot-sidebar.jpg" alt="Sidebery tab tree in paper mode" width="300"><br>
+      <sub>Sidebery tab tree (paper mode)</sub>
+    </td>
+  </tr>
+</table>
+
+---
 
 ## Where things are
 
