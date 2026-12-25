@@ -128,8 +128,9 @@
   color: var(--mc-stone) !important;
 }
 
-/* Monochrome favicons, like the rest of MERCURY. */
-.tab-icon-image {
+/* Monochrome favicons, like the rest of MERCURY. (Our own branding favicon
+   keeps its real colors - it is swapped per ink/paper variant by JS.) */
+.tab-icon-image:not([data-mercury-favicon]) {
   filter: grayscale(1) contrast(0.9) !important;
 }
 

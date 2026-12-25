@@ -1,4 +1,4 @@
-﻿# Generates the MERCURY icon set from logo.png (the winged-helmet line art).
+# Generates the MERCURY icon set from logo.png (the winged-helmet line art).
 #
 #   powershell -ExecutionPolicy Bypass -File make-logo.ps1 [-Src E:\mercury\logo.png]
 #
@@ -219,29 +219,10 @@ function Save-Ico([int[]]$Sizes, [string]$Path) {
   $bw.Close()
   $stream.Close()
 }
-Save-Ico @(16, 24, 32, 48, 64, 128, 256) (Join-Path $OutDir "mercury.ico")
-Copy-Item (Join-Path $OutDir "mercury.ico") (Join-Path $BrandingDir "firefox.ico") -Force
-Write-Output "ico -> firefox.ico"
-Save-Ico @(16, 24, 32, 48, 64) (Join-Path $BrandingDir "firefox64.ico")
-Write-Output "ico64 -> firefox64.ico"
-
-# ---- About-page logos: mark only, transparent background --------------------
-$content = Join-Path $BrandingDir "content"
-$about = Render-Mark 256 $bronze 0.94 0.2
-Save-Png $about (Join-Path $content "about-logo.png")
-$about.Dispose()
-$about2 = Render-Mark 512 $bronze 0.94 0.15
-Save-Png $about2 (Join-Path $content "about-logo@2x.png")
-$about2.Dispose()
-$priv = Render-Mark 192 $ivory 0.94 0.25
-Save-Png $priv (Join-Path $content "about-logo-private.png")
-$priv.Dispose()
-$priv2 = Render-Mark 384 $ivory 0.94 0.2
-Save-Png $priv2 (Join-Path $content "about-logo-private@2x.png")
-$priv2.Dispose()
-Write-Output "about logos written"
+# ICOs and about logos are owned by make-favicon.ps1 (user masters).
 
 # ---- Wordmark ---------------------------------------------------------------
+$content = Join-Path $BrandingDir "content"
 $wordmark = @'
 <svg xmlns="http://www.w3.org/2000/svg" width="180" height="40" viewBox="0 0 180 40"><text x="90" y="29" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="24" letter-spacing="8" fill="#8a6a3c">MERCURY</text></svg>
 '@
@@ -249,6 +230,5 @@ $wordmark = @'
 Write-Output "wordmark written"
 
 $mask.Dispose()
+$silhouetteMask.Dispose()
 Write-Output "done"
-
-

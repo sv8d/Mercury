@@ -21,6 +21,13 @@
   const groupPauseKeyOf = new WeakMap(); // tab -> pause state key (group/panel)
   const SIDEBERY_DATA_KEY =
     "extension:{3c078156-979c-498b-8990-85f7987dd929}:data";
+  // MERCURY_FAVICON_DATA_START
+  const MERCURY_FAVICON_DATA = {
+    paper: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAUrSURBVFhH7ZZbbBRlFMchQFAhSi/04kOBlieJvIioT5oaTEgkIdEXX0xM9EEgltIWGwgBQvBFUQjQFqgQo9EIwQdipErMahR72/ttdm7f3Hd3urO7rZQCIezfzDfDbjsttOiLD/yTX85+L3P+e853zsyiRY/1WA9R2uTeyuaEi2qaichagiFKjCFKxEGOMISEGCKHaRRJkBHFACOKQYaQIKMo4bBhxL9TlPA273PnlWmaKw2Tv3LjVhYTkwbGChJMS6yQE2DmeJhjNhyyJlshm0I2y1CKRRHFggBZCnzPlbjl3jxzCsBioiev3r6Xh6wlIKlxSGqsEpVoBTlCIVIYRAo5kGAZUfCDkACmJhXw7OAlb645JanxdyZvm1D0BPITKgoTCvLjNrJDUUK+SNwoIV8gyBdEWHmhgsXDynGwLA65HAsrx6J0z0TpbuZNb75ZImr8ml32RGoEfWdPoPfMcfSdOYE+Gm2+QF+fQ2/v5/RsR4djc/AZek5/im++7sXx459c9uabIZ/Pt1RUonKuICHJjqKlpQUrVqxETU3tf2Q1amtXo7Hx2YQ35wyVSqXlRIlpRpaFVZRw6PA+PPXkCjQ1NWHdunX/iebmZhvWm3OGSiVuOZEjqpFJQdbi0NMM2vfsQkNDA1Y9U4Xq6pp/jV2BpqamlDfnDNmjIpKQamQYCCQERYvRcRv45QccPNSNtrYPsbt9B3a373xAnJs9HbuwY+cH2LDhuXkMcK6BdBIiCUGwR4mEkMmmYOWdm16YNgWFcYmeZzEuV6LNhIw7d8fw40+XFmIgqOpGAqIYhOAiigFqwv43mze/iNbW19Da+qob5+D1adFly5ZWbN36xgIMiH5V1+MQhEAFMYicxePo0QNYsmQZGhoaH5EGewLQ2Ng4vwGBG1U1LQaBH4XA+10DAbrxRBLE9u3b6GjaD7SnY6GsXbvWnoKFGBhWNTVCDfBlE37wgh+aFqfV2Le/E5s2vUD3REtLsxsfzPr167FmzRrU19UvwAA7RA3w3IhbhVFqwK6CbUJWIshZAhh2BP7g74gmBhGNu9i/E0OIJocRY0YRTY7QmOCCiLMBdOzdvTADqhKmBsomXAP0UpIQnYy0yWLg58s41XMM5/pP4mz/SZz78pTD+dM4d76nHPsv9OLbi1/h9JkT8xvgUkOqKofAs8MzDbgm6HSQEB3Dw0f2w36B0nXrWTz2+T73z3Wr6x5uwN6EfGpQKxvgp7WhXAmnAqqRRCR2HRs3Pk8TeFevlwWtYsC3lGWuK5rdAnYIPOeYcC7jfQPOchJIGNmcgGu/XsHLr7yEqlXVqFpVheqqGlRXVc9JfV190ptzltjkXz4zk3AMuG2grXDb4CQPQZTCEKQw/ULiSRj9F3rQva8THV1t6Nzbjq6P29HV3YGu7j00HjxyAG2dH13x5psljrn+3nieA5carJgoV2DaRZTCEOUoRTEYWPbHyw0DhckMpXgzi+LUGIpTJoq3crBVKpXe9uabJeDiEjb55x8TBd5tg9sCWoEAfT/MMKDEQNQ4iJqApCVBdAaSkYKc4R2yPO7gJuSscNWb64FK+X21sjD823hBgJlNQlOjDloMupF0yDAwMiwMk0Pa5JEeE5DOEaQtCWlLRragYvxWDlP4G7qlDHAW97Q3z3xaLIvB91UpcI2IAUkUArog+HXBjmJQF0hYF6SILspRXZRjOtESOtGSOtEZXTJSujYmkkxBGdAKyrveBz+yACwDpCckaT58NAKwWep9zmP9L/UPLsxgJIntczUAAAAASUVORK5CYII=",
+    ink: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAQUSURBVFhH7ZbLbxtVFMav5+F53Znxm9CmSSQiJLZVeRSJ/wBWIJqnk4h0DRJEgLIAVBJcbIpAQmIFS0QRG29ayAKkgAQCobQqT+VRkiipjaskTZuQNM2H7h07M752aqewYJFP+umMvJjv85lzzwwhhzrUXRR26dNhl55XHHpJsa1fPUwfy9hDNhm6Xw19Sja1T2Qj/JR438ZKJqnqOvlwxEHYtaEyHFqLbXnQSjWhcAwoVgUdsqF9SgjRRJv9FFJd+4IWdWoNg6ZBysZeDZibOkc2dUi69ploVFeq43RrUReKbYEQ8l/zpOhXI9WxJxTbROT+FHoHetE/1IfewV5+7dUen3SgcroD1aenvwuDz6UxNJz+XPQTpagOvSqZOiItKRSWZgD8jTtbK/8a4DY21q79LBpWq7NTUx17gQ0dkUJ4eXQEwDZWSwsoFeZQKlzlXC/Xg7C5XsBfy7O/i5bV6iSa6tB5NvlsqGRdQzY3js31InBnHbi9ht3t1buCur+tAdjCSmn+N9GyWiyAbfEAbOIl0+DDc+LxR/DK6Ahy5zLIvjPukfN5O3Bdj8zZM/jo4w8xN32lQQDSqak2nQ8eO34a5JA4zffEo0+cbBCAzYBt+QHYGS/XkCLzf3556jt8MzlxYH78YRJffpFvEIB4j6Bm4TiU/4MXXnoeTGwm2FAdBOzexK3V5cYBFGrO12w6h0K2DBg2RT5/nh/NjRvX+OlYKS3w2oitWyUUl2eaDMDWql0h0AVNhRFx8Nobo7hy+Xt2QxSXZ1FcYnXGr3vM8lpYmsb25nVs3iw2EcAyeAC+24MhynMRMnT+OKxkDEce6EDi2BEk244GaEWyvRWpjmN7Nd52FB0PPYi3smPNBfDeaP4LxgvghQizIGxRqQqOn3wYA8MDONXXha7+AOluj36vdg/0oCvdg8HTg00GKL/NuHklQKALlaEcefVFPpRs1e4KBH/zVvE2tpp5BLKlL/BXKi0H4OZ+CNYBtqjY+6KlrRXTf1zi2y64quux0dQqJkSRTe1P3n7WhUoH+AdHYBZcCvaxQhQJxx87gamfvgV2bgA7a3wV1wU77Dj+IhrWSDH1r/Y+KngnKgNZ/RhYFyohrEQUz/adwpnx13E2N4ZM9k1ksmPI8GuvvvfBObz7fi4v+tVIMrWhqq8a9iiE48g7UA7APl4ktq6l8spllRMCkSUPReJDSwh5RvSrJ1kytEm/C9Ud8E6BH6ASghOLcPR4FHoixjESMZgtSeiJ+AXRaH9RkpAN7WvRnAdgxvuY63HBPJWAeV8SRip+MRaLOaJNI4VUag4r1JhQqDmn2tYix2HQRdW1OWHXWQxHnMVw1OVo8QhHT8Rm9UT8op6MpcUb34tUQojeNO3trCriTQ71v9Q/589H4hZsMewAAAAASUVORK5CYII=",
+    roman: "data:image/png;base64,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",
+  };
+  // MERCURY_FAVICON_DATA_END
   // Opener inheritance: a tab opened from a paused tab (link click etc.)
   // is paused as well, for as long as its opener stays paused.
   const inheritedPausedTabs = new WeakSet(); // tabs paused via their opener
@@ -685,6 +692,7 @@
         doc.documentElement.setAttribute("mercury-mode", normalized);
       }
     } catch (e) {}
+    applyFaviconVariant();
   };
   const toggleMode = () => {
     const goInk = Services.prefs.getStringPref(MODE_PREF, "paper") !== "ink";
@@ -700,6 +708,133 @@
     try {
       Services.prefs.savePrefFile(null);
     } catch (e) {}
+  };
+
+  // ---- Favicon variant (paper / ink / roman, or auto = follow mode) --------
+  const FAVICON_VARIANT_PREF = "mercury.favicon.variant";
+  const FAVICON_ORDER = ["auto", "paper", "ink", "roman"];
+  const getFaviconVariant = () => {
+    const v = Services.prefs.getStringPref(FAVICON_VARIANT_PREF, "auto");
+    return FAVICON_ORDER.includes(v) ? v : "auto";
+  };
+  const effectiveFaviconVariant = () => {
+    const v = getFaviconVariant();
+    if (v !== "auto") {
+      return v;
+    }
+    return document.documentElement.getAttribute("mercury-mode") === "ink"
+      ? "ink"
+      : "paper";
+  };
+  const applyFaviconVariant = () => {
+    try {
+      const variant = effectiveFaviconVariant();
+      const data = MERCURY_FAVICON_DATA[variant];
+      if (!data) {
+        return;
+      }
+      // Publish the choice for the Sidebery fork (window session value).
+      try {
+        SessionStore.setCustomWindowValue(
+          window,
+          "extension:{3c078156-979c-498b-8990-85f7987dd929}:mercuryFaviconVariant",
+          JSON.stringify(getFaviconVariant())
+        );
+      } catch (e) {}
+      // Native tab strip: swap the branding favicon <img> sources.
+      for (const img of document.querySelectorAll(".tab-icon-image")) {
+        const src = img.getAttribute("src") || "";
+        if (
+          img.hasAttribute("data-mercury-favicon") ||
+          src.includes("branding/content/icon")
+        ) {
+          if (img.getAttribute("src") !== data) {
+            img.setAttribute("src", data);
+          }
+          img.setAttribute("data-mercury-favicon", variant);
+        }
+      }
+      // Toolbar button icon + tooltip.
+      const btn = document.getElementById("mercury-favicon-button");
+      if (btn) {
+        btn.style.listStyleImage = `url("${data}")`;
+        btn.setAttribute(
+          "tooltiptext",
+          `Logo: ${getFaviconVariant()} (showing ${variant}) - click to change`
+        );
+      }
+    } catch (e) {}
+  };
+  const cycleFaviconVariant = () => {
+    const cur = getFaviconVariant();
+    const next = FAVICON_ORDER[(FAVICON_ORDER.indexOf(cur) + 1) % FAVICON_ORDER.length];
+    Services.prefs.setStringPref(FAVICON_VARIANT_PREF, next);
+    applyFaviconVariant();
+    try {
+      Services.prefs.savePrefFile(null);
+    } catch (e) {}
+  };
+  let faviconReady = false;
+  const setupFavicon = () => {
+    if (faviconReady) {
+      applyFaviconVariant();
+      return;
+    }
+    faviconReady = true;
+    // Toolbar Logo button next to the ink/paper button.
+    try {
+      const target =
+        document.getElementById("nav-bar-customization-target") ||
+        document.getElementById("nav-bar");
+      if (target && !document.getElementById("mercury-favicon-button")) {
+        const btn = document.createXULElement("toolbarbutton");
+        btn.id = "mercury-favicon-button";
+        btn.setAttribute("class", "toolbarbutton-1 chromeclass-toolbar-additional");
+        btn.setAttribute("label", "Logo");
+        btn.addEventListener("command", cycleFaviconVariant);
+        const inkBtn = document.getElementById("mercury-ink-button");
+        if (inkBtn && inkBtn.parentElement === target) {
+          target.insertBefore(btn, inkBtn);
+        } else {
+          target.appendChild(btn);
+        }
+      }
+    } catch (e) {}
+    // Watch for lazily-created tab favicons.
+    try {
+      const tabsEl = document.getElementById("tabbrowser-tabs");
+      if (tabsEl) {
+        new MutationObserver((mutations) => {
+          for (const m of mutations) {
+            for (const node of m.addedNodes) {
+              if (node.nodeType !== 1) {
+                continue;
+              }
+              const imgs =
+                node.classList?.contains("tab-icon-image")
+                  ? [node]
+                  : node.querySelectorAll?.(".tab-icon-image") || [];
+              for (const img of imgs) {
+                const src = img.getAttribute("src") || "";
+                if (src.includes("branding/content/icon")) {
+                  applyFaviconVariant();
+                  return;
+                }
+              }
+            }
+          }
+        }).observe(tabsEl, { childList: true, subtree: true });
+      }
+    } catch (e) {}
+    // React to pref changes from about:config or the button.
+    try {
+      Services.prefs.addObserver(FAVICON_VARIANT_PREF, {
+        observe() {
+          applyFaviconVariant();
+        },
+      });
+    } catch (e) {}
+    applyFaviconVariant();
   };
   const setupMode = () => {
     applyMode(Services.prefs.getStringPref(MODE_PREF, "paper"));
@@ -786,9 +921,18 @@
   };
   if (document.readyState === "complete") {
     setupMode();
+    setupFavicon();
   } else {
-    window.addEventListener("load", setupMode, { once: true });
+    window.addEventListener(
+      "load",
+      () => {
+        setupMode();
+        setupFavicon();
+      },
+      { once: true }
+    );
   }
+  setTimeout(setupFavicon, 1500);
 
   // ---- Glance ------------------------------------------------------------
   // A floating preview of a link over the page (like Zen's glance), opened
