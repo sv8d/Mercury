@@ -30,6 +30,19 @@
 
 ---
 
+## Download
+
+**[MERCURY-Setup.exe](https://github.com/sv8d/Mercury/releases/latest/download/MERCURY-Setup.exe)**
+(Windows 10/11, 64-bit, per-user install, no admin needed)
+
+The installer is unsigned, so SmartScreen may warn on first run: choose
+**More info**, then **Run anyway**. Your profile is seeded at
+`%LOCALAPPDATA%\MERCURY\profile` on first install and kept on uninstall
+(the uninstaller offers to delete it). Source and build instructions are
+below; the installer sources live in `installer/`.
+
+---
+
 ## Where things are
 
 | Item | Path |

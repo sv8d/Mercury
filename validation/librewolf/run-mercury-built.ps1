@@ -38,6 +38,8 @@ Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
   'user_pref("browser.compactmode.show", true);',
   # Allow our own unsigned extension builds.
   'user_pref("xpinstall.signatures.required", false);',
+  # Auto-enable the Sidebery drop-in (foreign installs are disabled by default).
+  'user_pref("extensions.autoDisableScopes", 0);',
   # Let the chrome layer show through the content (homepage artwork).
   'user_pref("browser.tabs.allow_transparent_browser", true);',
   'user_pref("browser.shell.checkDefaultBrowser", false);',
