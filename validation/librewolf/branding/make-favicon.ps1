@@ -133,6 +133,11 @@ foreach ($s in @(16, 32, 48, 64, 128)) {
 Save-IcoFrom $masters.roman @(16, 24, 32, 48, 64, 128, 256) (Join-Path $BrandingDir "firefox.ico")
 Save-IcoFrom $masters.roman @(16, 24, 32, 48, 64) (Join-Path $BrandingDir "firefox64.ico")
 Write-Output "firefox.ico + firefox64.ico (roman)"
+# Standalone per-version ICOs (e.g. for the desktop shortcut icon location).
+foreach ($k in @("paper", "ink", "roman")) {
+  Save-IcoFrom $masters[$k] @(16, 24, 32, 48, 64, 128, 256) (Join-Path $PSScriptRoot "mercury-$k.ico")
+}
+Write-Output "standalone mercury-{paper,ink,roman}.ico"
 
 # ---- About logos --------------------------------------------------------------
 $content = Join-Path $BrandingDir "content"
