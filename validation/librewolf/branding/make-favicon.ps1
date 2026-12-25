@@ -63,7 +63,7 @@ function Save-IcoFrom([System.Drawing.Bitmap]$Src, [int[]]$Sizes, [string]$Path)
   $blobs = @()
   foreach ($s in $Sizes) {
     $bmp = Resize-To $Src $s
-    $blobs += ,((Get-PngBytes $bmp))
+    $blobs += ,([byte[]](Get-PngBytes $bmp))
     $bmp.Dispose()
   }
   $stream = [IO.File]::Create($Path)
