@@ -28,11 +28,32 @@ so it does **not** update itself. When Firefox ships a security release:
    `powershell -ExecutionPolicy Bypass -File validation\librewolf\run-all-tests.ps1 -Full`
 8. **Profile assets** (theme, userContent, chrome JS, autoconfig) live in
    `validation/librewolf/` and are deployed by `run-mercury-built.ps1`.
-9. **Sidebery**: rebuild the fork (`E:\browsers\sidebery`: `npm run build.styles`
-   then `npm run build.ext`) and install it with
-   `validation\librewolf\finalize-sidebery.ps1` (it also bundles it as a
-   distribution extension in the build output).
+9. **Sidebery**: rebuild the fork (`E:\browsers\sidebery`: `npm run build.scripts`,
+   `npm run build.styles`, `npm run build.copy`, then `npm run build.ext`)
+   and install it with `validation\librewolf\finalize-sidebery.ps1` (it also
+   bundles it as a distribution extension in the build output).
 10. Update the desktop shortcut to the new `firefox.exe` if the tree moved.
+
+Icon-only changes: regenerate branding first (`validation\librewolf\branding\make-logo.ps1`,
+then `make-favicon.ps1` from the `favicon-*.png` masters), then touch
+`browser\app\splash.rc` and `browser\app\desktop-launcher\desktop-launcher.rc`
+before `mach build` - incremental builds otherwise reuse the stale exe icon
+resource and never relink it.
+
+Windows shell notes:
+
+- The exe is not an installer build, so its taskbar AppUserModelID is the
+  install-directory hash stored in
+  `HKCU\Software\Mozilla\Firefox\TaskBarIDs`. Register the display name
+  under `HKCU\Software\Classes\AppUserModelId\<hash>` (`DisplayName=MERCURY`)
+  or pins/grouping fall back to stale "Firefox Nightly" metadata.
+- A taskbar pin created from the running app carries **no arguments** and
+  opens the default profile instead of the MERCURY one. Edit the pinned
+  `.lnk` (`%APPDATA%\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\`)
+  to add `-profile "E:\bench\mercury-built-profile" -no-remote`.
+- Stale desktop/taskbar icons after an icon change: clear the shell icon
+  cache (delete `%LOCALAPPDATA%\IconCache.db` and `...\Microsoft\Windows\Explorer\iconcache_*.db`,
+  restart Explorer) - `ie4uinit -show` alone is not enough.
 
 Practical cadence: security releases land every 4 weeks (plus occasional
 chemspills). Rebuilding is a ~1 hour job on this machine (longer with LTO) and

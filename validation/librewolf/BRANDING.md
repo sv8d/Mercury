@@ -14,6 +14,12 @@ Identities, generated from the masters in `E:\mercury` by the scripts in
     pref `mercury.favicon.variant` = auto/paper/ink/roman, auto follows the
     ink/paper mode; the Sidebery fork mirrors it via a window session value)
   - Sidebery assets `src/assets/favicons/` (48px)
+  - standalone `mercury-paper.ico` / `mercury-ink.ico` / `mercury-roman.ico`
+    (for the desktop shortcut's icon location; taskbar uses the exe's roman ICO)
+  Masters are trimmed of transparent borders (2% margin) in `Load-Square` so
+  the artwork fills the frame at every size. Beware editing `Save-IcoFrom`:
+  PowerShell unrolls `byte[]` on function return - cast with `[byte[]]` or
+  icons silently truncate to the header.
 - **App/window icon sizes** - `default22/24/256.png` and the serif wordmark
   (`about-wordmark.svg`) from the winged helmet (`logo.png`) - `make-logo.ps1`.
 - **ASCII planet** - retained only as a reference renderer in
@@ -27,7 +33,13 @@ Run order when regenerating: `make-logo.ps1`, then `make-favicon.ps1`.
      `-brand-full-name`, `-brand-product-name`, `-vendor-short-name` = `MERCURY`.
 3. `mozconfig`: `ac_add_options --with-branding=browser/branding/mercury`
 4. Rebuild: `mach build --jobs 8` (stop the browser first - the linker needs
-   the DLLs unlocked).
+   the DLLs unlocked). For icon-only changes, touch `browser\app\splash.rc`
+   and `browser\app\desktop-launcher\desktop-launcher.rc` first or the exe
+   keeps its stale icon resource.
+5. Taskbar identity: the portable build's AppUserModelID is the install hash
+   in `HKCU\Software\Mozilla\Firefox\TaskBarIDs`; register
+   `DisplayName=MERCURY` under `HKCU\Software\Classes\AppUserModelId\<hash>`
+   so pins and grouping show MERCURY (see REBUILD.md shell notes).
 
 Runtime chrome theming is separate (`validation/librewolf/userChrome.css`,
 `userContent.css`, `chrome-js/mercury.uc.js` via fx-autoconfig).

@@ -21,20 +21,31 @@ Six priorities, all implemented in the current build:
    a tree with groups, and it replaces the native vertical tab strip. The fork
    carries the MERCURY theme (paper/ink palette, halftone dither, dense rows,
    bronze active outline, JetBrains Mono Nerd Font shipped inside the addon).
-2. **Pause history per tab or site** - enforced in the browser itself, not by
-   a script afterwards: a C++ gate in `History::VisitURI` (single choke point
-   for recorded visits, shared policy in
+   Panels act as flat groups; the tab menu can unload a whole group/branch and
+   pause history for a whole group (see below). A recently-closed panel
+   (bronze trash button at the sidebar bottom) reopens closed tabs, seeded
+   from the session store at startup.
+2. **Pause history per tab, site or group** - enforced in the browser itself,
+   not by a script afterwards: a C++ gate in `History::VisitURI` (single choke
+   point for recorded visits, shared policy in
    `toolkit/components/places/MercuryHistoryPolicy.h`) plus a native per-tab
    hook in `BrowserParent::RecvVisitURI`. UI lives in `mercury.uc.js`: pause
-   items in the tab context menu and in the page context menu.
+   items in the tab context menu and in the page context menu (dashed tab
+   indicator; dashed address pill while Sidebery owns the tab list). Per-tab
+   pause persists by URL across tab close/restart; Sidebery group pause and
+   opener inheritance (tabs opened from a paused tab are paused too) bridge
+   through tab session values synced by the chrome module.
 3. **Hibernate / shut off unused tabs** - Hibernate Tab / Other Tabs / Group
-   commands in both context menus, on top of native discard and
-   unload-on-low-memory prefs.
+   commands in both context menus, "Unload group/branch" in Sidebery's tab
+   menu, on top of native discard. Tuning is intentionally calm: idle tabs
+   unload after 30 min, the memory watchdog (6 GB budget) discards at most
+   5 tabs per minute.
 4. **The MERCURY theme** - paper/ink/bronze in `userChrome.css` / `userContent.css`
    as a token mapping over the native design system (shapes and behaviour stay
    Firefox's): halftone dither, serif/mono type, seamless chrome-to-page look,
    ink mode toggle, compact one-row chrome with the window controls in the nav
-   row, bookmarks toolbar.
+   row, bookmarks toolbar. Favicon/logo comes in paper, ink and roman
+   versions with a Logo toolbar setting (auto follows the mode).
 5. **Maximum ad blocking** - strict content blocking + uBlock Origin +
    filtering DNS (AdGuard DoH).
 6. **Speed and low memory** - process cap, no bfcache viewers, no preloads,
@@ -52,6 +63,11 @@ Extras:
 - **Compact chrome** - native compact density, one slim titlebar row, the
   sidebar panel header removed in Sidebery mode, History/Passwords toolbar
   buttons since the sidebar launcher rail is hidden.
+- **Favicon variants** - paper/ink/roman logos (masters in the repo root);
+  the Logo toolbar button cycles Auto (=follow mode) / Paper / Ink / Roman.
+  The taskbar/shortcut ICO is statically roman.
+- **Recently closed tabs** - bronze trash button at the sidebar bottom lists
+  closed tabs (seeded from the session store); click to reopen.
 
 ## Using it
 

@@ -30,9 +30,12 @@ One-off probe (launches the build with Marionette, runs the probe, quits):
 powershell -ExecutionPolicy Bypass -File validation\librewolf\capture-built-firefox.ps1 -Probe -ProbeScript history-pause-probe.js
 ```
 
-Useful probes: `history-pause-probe.js`, `pause-probe.js`, `memory-probe.js`,
-`layout-probe.js`, `glance-probe.js`, `keylogic-probe.js`,
-`sidebar-state-probe.js`, `shot.js` (screenshot).
+Useful probes: `history-pause-probe.js`, `pause-probe.js`, `pause-persist-probe.js`,
+`group-pause-probe.js`, `inherit-probe.js`, `search-drop-probe.js`,
+`favicon-probe.js`, `rcl-probe.js`, `memory-probe.js`, `layout-probe.js`,
+`glance-probe.js`, `keylogic-probe.js`, `sidebar-state-probe.js`, `shot.js`
+(screenshot). `decode-session.js` (not a Marionette probe) reads
+`sessionstore` `.jsonlz4` files directly to inspect/restore sessions.
 
 ## Test the history pause by hand
 
@@ -44,7 +47,9 @@ state is in `about:config`:
 |---|---|---|
 | `mercury-history-paused` (tab attribute) | bool-like | Pause history for one tab (set via the menu) |
 | `mercury.history.paused_sites` | string | Comma-separated sites to pause, e.g. `example.com,bbc.co.uk` |
+| `mercury.history.paused_tabs` | string (JSON) | URLs with per-tab pause persisted across tab close/restart |
 | `mercury.history.pause_all` | bool | Pause history globally |
+| `mercury.favicon.variant` | string | `auto` (default, follows ink/paper) / `paper` / `ink` / `roman` |
 
 Steps:
 
@@ -56,3 +61,23 @@ Steps:
    host stops recording (still shown checked in the menu).
 6. Cookies and logins are unaffected: a site paused in history still keeps
    its cookies, logins and storage.
+7. Per-tab pause persists: close a paused tab and reopen the same URL - it
+   comes back paused until you unpause it. Searches in *other* tabs record
+   normally even while a Google tab is paused (per-tab matching is by exact
+   URL, site pause is the host-wide one).
+8. Group pause: right-click a Sidebery group/panel tab (or any tab inside
+   it) → **Pause history for group**; the whole panel/branch pauses (dashed
+   pill on the active tab), **Resume history for group** clears it.
+9. Opener inheritance: open a link (new tab) from a paused tab - the child
+   is paused too, and clears when the opener is unpaused.
+
+## Session rescue
+
+If a force-quit loses the live session, older snapshots usually survive in
+`<profile>\sessionstore-backups\` (`upgrade.jsonlz4-*`, `previous.jsonlz4`).
+Inspect them with `validation\librewolf\decode-session.js <file>...` (pure-JS
+mozLz40 reader; lists tabs and Sidebery extData), then restore by copying
+the chosen backup to `<profile>\sessionstore.jsonlz4`, moving
+`recovery*.jsonlz4` aside, and adding
+`user_pref("browser.sessionstore.resume_session_once", true);` to `prefs.js`
+before launching.
