@@ -106,5 +106,27 @@ if ($c -notmatch "MERCURY: Alt\+Click") {
   Write-Output "ClickHandlerParent.sys.mjs: already patched"
 }
 
+# 5. Windows Hello largeBlob: do not forward largeBlob requests to the
+#    platform authenticator (it rejects them with InvalidStateError, which
+#    breaks passkey creation for RPs that ask for it, e.g. Google).
+$waService = Join-Path $Src "dom\webauthn\WinWebAuthnService.cpp"
+$w = Get-Content $waService -Raw
+if ($w -notmatch "MERCURY: leave largeBlobSupport") {
+  $pairs = @(
+    @("largeBlobSupport = WEBAUTHN_LARGE_BLOB_SUPPORT_REQUIRED;", "/* MERCURY: largeBlob not forwarded to Windows Hello. */ (void)largeBlobSupportRequired;"),
+    @("largeBlobSupport = WEBAUTHN_LARGE_BLOB_SUPPORT_PREFERRED;", "/* MERCURY: see REQUIRED replacement above. */"),
+    @("credLargeBlobOperation = WEBAUTHN_CRED_LARGE_BLOB_OPERATION_GET;", "/* MERCURY: operation stays NONE. */"),
+    @("credLargeBlobOperation = WEBAUTHN_CRED_LARGE_BLOB_OPERATION_SET;", "/* MERCURY: operation stays NONE. */")
+  )
+  foreach ($pair in $pairs) {
+    if ($w.IndexOf($pair[0]) -lt 0) { Write-Output "WinWebAuthnService.cpp: pattern not found (skipped): $($pair[0])"; continue }
+    $w = $w.Replace($pair[0], $pair[1])
+  }
+  [IO.File]::WriteAllText($waService, $w, (New-Object System.Text.UTF8Encoding($false)))
+  Write-Output "WinWebAuthnService.cpp: largeBlob forwarding disabled"
+} else {
+  Write-Output "WinWebAuthnService.cpp: already patched"
+}
+
 
 
