@@ -57,6 +57,11 @@ Set-Content -Path (Join-Path $ProfileDir "user.js") -Value @(
   'user_pref("privacy.trackingprotection.socialtracking.enabled", true);',
   'user_pref("network.trr.mode", 2);',
   'user_pref("network.trr.uri", "https://dns.adguard-dns.com/dns-query");',
+  # Stronger blocking: no third-party cookies, no notification/geo prompts.
+  'user_pref("network.cookie.cookieBehavior", 5);',
+  'user_pref("permissions.default.desktop-notification", 2);',
+  'user_pref("geo.enabled", false);',
+  'user_pref("dom.disable_window_move_resize", true);',
   # Speed / memory: unload idle tabs, drop bfcache viewers, no preloads.
   'user_pref("browser.tabs.unloadOnLowMemory", true);',
   'user_pref("browser.tabs.min_inactive_duration_before_unload", 1800000);',

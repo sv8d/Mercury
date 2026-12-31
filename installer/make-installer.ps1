@@ -66,7 +66,25 @@ if (-not $SkipTemplate) {
   Copy-Item $sideberyXpi (Join-Path $extDir "{3c078156-979c-498b-8990-85f7987dd929}.xpi") -Force
   Write-Output "sidebery xpi seeded into template profile"
 
+  # 2c. Same drop-in for uBlock Origin (from the bench profile), so fresh
+  #     installs get ad blocking out of the box.
+  $uboSrc = Join-Path $BenchProfile "extensions\uBlock0@raymondhill.net.xpi"
+  if (Test-Path $uboSrc) {
+    Copy-Item $uboSrc (Join-Path $extDir "uBlock0@raymondhill.net.xpi") -Force
+    Write-Output "ublock xpi seeded into template profile"
+  } else {
+    Write-Output "WARNING: uBlock XPI not found at $uboSrc - template will ship without it"
+  }
+
   # 3. Deploy theme + chrome JS + user.js via the launcher (it also launches).
+  & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo "validation\librewolf\run-mercury-built.ps1") -ProfileDir $templateDir
+  Start-Sleep -Seconds 12
+  Stop-Mercury
+
+  # 3b. Apply the strengthened uBO filter selection to the template profile
+  #     (persists in its extension storage, kept during cleanup below).
+  & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo "validation\librewolf\capture-built-firefox.ps1") -ProfileDir $templateDir -Probe -ProbeScript ubo-fix-probe.js
+  # Restore the full user.js (the capture harness writes a subset).
   & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo "validation\librewolf\run-mercury-built.ps1") -ProfileDir $templateDir
   Start-Sleep -Seconds 12
   Stop-Mercury
@@ -77,7 +95,7 @@ if (-not $SkipTemplate) {
   if ($uc -notmatch "userChromeJS\.enabled") {
     Add-Content -Path $userJs -Value 'user_pref("userChromeJS.enabled", true);' -Encoding ASCII
   }
-  foreach ($junk in @("cache2", "startupCache", "safebrowsing", "thumbnails", "shadercache", "storage", "sessionstore-backups")) {
+  foreach ($junk in @("cache2", "startupCache", "safebrowsing", "thumbnails", "shadercache", "sessionstore-backups")) {
     $j = Join-Path $templateDir $junk
     if (Test-Path $j) { Remove-Item $j -Recurse -Force }
   }
@@ -94,6 +112,16 @@ if (-not $SkipTemplate) {
     $_.Name -like "*.sqlite-wal" -or $_.Name -like "*.sqlite-shm" -or $_.Name -like "*.sqlite-journal"
   } | Remove-Item -Force -ErrorAction SilentlyContinue
   Write-Output "template ready: $templateDir"
+}
+
+# Bundle uBO into the app's distribution/extensions as well (redundant with
+# the seeded profile drop-in; helps profiles created outside the template).
+$distExt = Join-Path $AppDir "browser\distribution\extensions"
+New-Item -ItemType Directory -Force $distExt | Out-Null
+$uboAppSrc = Join-Path $BenchProfile "extensions\uBlock0@raymondhill.net.xpi"
+if (Test-Path $uboAppSrc) {
+  Copy-Item $uboAppSrc (Join-Path $distExt "uBlock0@raymondhill.net.xpi") -Force
+  Write-Output "ublock bundled into distribution\extensions"
 }
 
 # Locate Inno Setup compiler.
