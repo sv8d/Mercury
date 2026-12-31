@@ -48,11 +48,30 @@ Source: "{#TemplateDir}\chrome\*"; DestDir: "{localappdata}\MERCURY\profile\chro
 Source: "{#TemplateDir}\user.js"; DestDir: "{localappdata}\MERCURY\profile"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\MERCURY"; Filename: "{app}\{#AppExe}"; Parameters: "-profile ""{localappdata}\MERCURY\profile"" -no-remote"; WorkingDir: "{app}"; IconFilename: "{app}\{#AppExe}"; Comment: "MERCURY Browser"
-Name: "{autodesktop}\MERCURY"; Filename: "{app}\{#AppExe}"; Parameters: "-profile ""{localappdata}\MERCURY\profile"" -no-remote"; WorkingDir: "{app}"; IconFilename: "{app}\{#AppExe}"; Comment: "MERCURY Browser"; Tasks: desktopicon
+Name: "{autoprograms}\MERCURY"; Filename: "{app}\{#AppExe}"; Parameters: "-profile ""{localappdata}\MERCURY\profile"""; WorkingDir: "{app}"; IconFilename: "{app}\{#AppExe}"; Comment: "MERCURY Browser"
+Name: "{autodesktop}\MERCURY"; Filename: "{app}\{#AppExe}"; Parameters: "-profile ""{localappdata}\MERCURY\profile"""; WorkingDir: "{app}"; IconFilename: "{app}\{#AppExe}"; Comment: "MERCURY Browser"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Parameters: "-profile ""{localappdata}\MERCURY\profile"" -no-remote"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Parameters: "-profile ""{localappdata}\MERCURY\profile"""; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent
+
+[Registry]
+; Register MERCURY as a selectable default browser (per-user). Picking it in
+; Settings > Default apps enables web + PDF associations; the ProgID commands
+; carry the -profile argument so external launches land in the MERCURY profile.
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\MERCURY\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "MERCURY"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\MERCURY\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "MERCURY Browser"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\MERCURY\Capabilities"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: "{app}\{#AppExe},0"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\MERCURY\Capabilities\FileAssociations"; ValueType: string; ValueName: ".pdf"; ValueData: "MERCURY.HTML"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\MERCURY\Capabilities\FileAssociations"; ValueType: string; ValueName: ".htm"; ValueData: "MERCURY.HTML"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\MERCURY\Capabilities\FileAssociations"; ValueType: string; ValueName: ".html"; ValueData: "MERCURY.HTML"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\MERCURY\Capabilities\URLAssociations"; ValueType: string; ValueName: "http"; ValueData: "MERCURY.URL"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\MERCURY\Capabilities\URLAssociations"; ValueType: string; ValueName: "https"; ValueData: "MERCURY.URL"; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\MERCURY\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" -profile ""{localappdata}\MERCURY\profile"""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\MERCURY.HTML\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" -profile ""{localappdata}\MERCURY\profile"" -url ""%1"""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\MERCURY.URL\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExe}"" -profile ""{localappdata}\MERCURY\profile"" -url ""%1"""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\MERCURY.HTML\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\MERCURY.URL\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#AppExe},0"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "MERCURY"; ValueData: "Software\Clients\StartMenuInternet\MERCURY"; Flags: uninsdeletevalue
 
 [Code]
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
